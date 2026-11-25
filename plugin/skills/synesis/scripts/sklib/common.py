@@ -17,6 +17,8 @@ PROTOCOL_VERSION = "synesis-skill/1"
 # Files that make up the state of a Synesis project. Generated folders are
 # excluded so that a rebuild never changes the state it is measured against.
 STATE_SUFFIXES = {".synp", ".synt", ".syn", ".syno", ".bib", ".toml"}
+# A folder with this file holds raw material waiting to be prepared (sk.py intake): not project state yet.
+INBOX_MARKER = ".synesis-inbox.json"
 EXCLUDED_DIRS = {"runs", "saida", "output", "dashboard", ".git", "__pycache__", "_skill", "view"}
 
 
@@ -87,7 +89,8 @@ def rel(path: Any, base: Path) -> str:
 def iter_state_files(project_dir: Path) -> Iterable[Path]:
     project_dir = Path(project_dir)
     for root, dirs, files in os.walk(project_dir):
-        dirs[:] = sorted(d for d in dirs if d not in EXCLUDED_DIRS and not d.startswith("."))
+        dirs[:] = sorted(d for d in dirs if d not in EXCLUDED_DIRS and not d.startswith(".")
+                         and not (Path(root) / d / INBOX_MARKER).exists())
         for name in sorted(files):
             p = Path(root) / name
             if p.suffix.lower() in STATE_SUFFIXES and not name.endswith(".bak"):

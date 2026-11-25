@@ -10,7 +10,7 @@ Commands
     check     PROJECT            GUIDELINES in every field; multi-line values (only for synesis < 0.16.0)
     validate  PROJECT [--out F]  diagnostics as JSON (never blocks on errors)
     anchor    PROJECT [--out F] [--literal]
-    code      PROJECT --backend api|handoff --mode document|abstract|ontology --target KEY
+    code      PROJECT --backend api|handoff --mode document|abstract|dataset|ontology --target KEY
               [--input FILE] [--model M] [--env-file F] [--run ID] [--language L]
     accept    PROJECT --run ID [--note TEXT]
     decide    PROJECT --type TYPE [--class C] [--item ID] [--run ID] --note TEXT
@@ -18,8 +18,11 @@ Commands
     dashboard PROJECT [--out FILE]
     rebuild   PROJECT --out DIR   regenerate analytic, validation, anchoring and dashboard
     runs      PROJECT            list runs and their status
-    view      PROJECT [--out DIR] [--lang en|pt] [--open]
+    view      PROJECT [--out DIR] [--lang L] [--open]
                                  friendly offline HTML view of the Synesis files
+    intake    FOLDER|PROJECT     inventory of the raw source files; [--lang L] [--names] [--open] [--inbox NAME]
+              [--join]           joins NAME.p001-010.md, NAME.p011-020.md... (PDF converted in parts)
+              PROJECT --apply [--keys name|neutral] [--prefix P] [--only FILE]...  prepare what was approved
     locale    [PROJECT]          language of the environment and of the project (JSON)
     help      WORDS...           search synesis-help (JSON); --lookup ID for one entry
 """
@@ -43,6 +46,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from sklib import anchor as anchor_mod  # noqa: E402
 from sklib import dashboard as dash  # noqa: E402
+from sklib import intake  # noqa: E402
 from sklib import runs  # noqa: E402
 from sklib import view as viewer  # noqa: E402
 from sklib.common import read_json, write_json  # noqa: E402
@@ -139,9 +143,59 @@ def cmd_code(a: argparse.Namespace) -> int:
 
 def cmd_view(a: argparse.Namespace) -> int:
     target = viewer.build_view(_p(a.project), Path(a.out) if a.out else None, a.lang)
-    print(f"view: {target}")
+    lang, why = (a.lang, "--lang") if a.lang else viewer.page_language(_p(a.project))
+    print(f"view: {target}  (language: {lang}, from {why})")
     if a.open:
         viewer.open_in_browser(target)
+    return 0
+
+
+def cmd_intake(a: argparse.Namespace) -> int:
+    """Counts only by default: file names may identify people, and what is printed is read by Claude."""
+    target = Path(a.target)
+    if target.suffix.lower() == ".synp":
+        synp = _p(a.target)
+        folder = synp.parent
+    else:
+        target.mkdir(parents=True, exist_ok=True)
+        folder = target.resolve()
+        found = sorted(folder.glob("*.synp"))
+        if len(found) > 1:
+            print(f"error: {len(found)} projects in this folder; give the .synp file", file=sys.stderr)
+            return 2
+        synp = found[0] if found else None
+    if a.apply and synp is None:
+        print("error: --apply needs the project file (.synp); create the project first", file=sys.stderr)
+        return 2
+    lang = a.lang or (viewer.page_language(synp)[0] if synp else viewer.default_language())
+    inbox = intake.make_inbox(folder, a.inbox or viewer.SOURCES[lang]["inbox"])
+    if a.join:
+        j = intake.join_parts(folder)
+        print(f"joined={j['joined']} incomplete={j['incomplete']} exists={j['exists']}")
+    if a.apply:
+        r = intake.apply(synp, keys=a.keys, prefix=a.prefix, only=a.only)
+        print(f"prepared: texts={len(r['texts'])} references={len(r['references'])} records={len(r['records'])} "
+              f"already={r['skipped']} left={r['left']} conflicts={len(r['conflicts'])}")
+        if a.names or a.keys == "neutral":
+            for kind in ("texts", "records"):
+                for key in r[kind]:
+                    print(f"  {kind[:-1]:<7} fontes/{key}")
+        if r["conflicts"]:
+            print("  CONFLICT: reference keys already in the project with different content were left as they are"
+                  + (": " + ", ".join(sorted(set(r["conflicts"]))) if a.names else " (--names lists them)"))
+    inv = intake.scan(folder)
+    print(f"inbox: {inbox.name}/  files={len(inv['files'])}")
+    for kind, n in intake.counts(inv).items():
+        print(f"  {kind:<12} {n}")
+    if a.names:
+        for f in inv["files"]:
+            print(f"    {f['kind']:<12} {f['name']}")
+    if intake.gitignore_hint(folder, inbox):
+        print(f"note: if this folder goes to git, add {inbox.name}/ to .gitignore (raw material may have personal data)")
+    page = viewer.build_view(synp, None, a.lang) if synp else viewer.build_intake(folder, lang)
+    print(f"view: {page}  (language: {lang})")
+    if a.open:
+        viewer.open_in_browser(page)
     return 0
 
 
@@ -237,8 +291,20 @@ def main() -> int:
     s.add_argument("--language", help='output language of the coder, e.g. "Brazilian Portuguese"')
     s.set_defaults(fn=cmd_code)
     s = sub.add_parser("view"); s.add_argument("project"); s.add_argument("--out")
-    s.add_argument("--lang", choices=["en", "pt"]); s.add_argument("--open", action="store_true")
+    s.add_argument("--lang", choices=sorted(viewer.LANGS)); s.add_argument("--open", action="store_true")
     s.set_defaults(fn=cmd_view)
+    s = sub.add_parser("intake")
+    s.add_argument("target")
+    s.add_argument("--lang", choices=sorted(viewer.LANGS))
+    s.add_argument("--inbox")
+    s.add_argument("--names", action="store_true", help="print file names (never in modality B)")
+    s.add_argument("--join", action="store_true", help="join the parts of PDFs converted by a connector")
+    s.add_argument("--apply", action="store_true")
+    s.add_argument("--keys", choices=["name", "neutral"], default="name")
+    s.add_argument("--prefix", default="src")
+    s.add_argument("--only", action="append")
+    s.add_argument("--open", action="store_true")
+    s.set_defaults(fn=cmd_intake)
     s = sub.add_parser("locale"); s.add_argument("project", nargs="?"); s.set_defaults(fn=cmd_locale)
     s = sub.add_parser("help"); s.add_argument("words", nargs="*")
     s.add_argument("--lookup"); s.add_argument("--category"); s.set_defaults(fn=cmd_help)

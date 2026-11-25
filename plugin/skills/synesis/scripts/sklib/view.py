@@ -1,6 +1,6 @@
 # Copyright 2026 Christian Maciel De Britto
 # SPDX-License-Identifier: Apache-2.0
-"""Researcher-friendly view of the Synesis files of a project: one offline HTML page.
+"""Researcher-friendly view of a Synesis project: one offline HTML page.
 
 Each block of a file (SOURCE, ITEM, ONTOLOGY, FIELD, PROJECT...) is shown as a card.
 The block lines (`ITEM @key` ... `END ITEM`) stay visible, in a subtle style, and the
@@ -16,14 +16,22 @@ Python 3.10+, standard library only. No network: the page has inline CSS and JS 
 
 from __future__ import annotations
 
+import hashlib
 import html
+import json
+import os
 import re
 import webbrowser
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
+from . import intake
+from . import view_guide as guide
 from .common import iter_state_files, read_json
+from .intake_text import EXAMPLES, SOURCES
+from .view_assets import COMP_CSS, EXTRA_CSS, EXTRA_JS, GH_SVG, PAGE, THEME_CSS
+from .view_text import DOCS_URL, GITHUB_URL, GUIDE, HELP, KW, LANGS, LINKS, RUN_STATUS, STRINGS, TAB_SHORT, S, lang_of
 
 # --------------------------------------------------------------------------- parsing
 
@@ -49,83 +57,78 @@ class Node:
     children: List["Node"] = field(default_factory=list)
     closed: bool = False
     end: str = ""
+    line: int = 0                   # line where the node starts (1-based)
+    end_line: int = 0               # line of END ... for blocks
 
 
 def parse(text: str) -> List[Node]:
+    """Line-based, tolerant parser. Each node keeps its line; each block also its closing line."""
     root = Node("block", "ROOT")
-    stack: List[Node] = [root]
-    base_indent: Dict[int, int] = {}
+    stack = [root]
+    base_indent = {}
 
-    for raw in text.replace("\r\n", "\n").split("\n"):
+    def add(top, node, i):
+        node.line = i
+        top.children.append(node)
+        return node
+
+    for i, raw in enumerate(text.replace("\r\n", "\n").split("\n"), 1):
         line = raw.rstrip()
         top = stack[-1]
         if not line.strip():
             continue
-
         end = _END.match(line)
         if end and any(n.kw == end.group(1) for n in stack[1:]):
             while stack[-1].kw != end.group(1):
                 stack.pop()
             closing = stack.pop()
-            closing.closed = True
-            closing.end = line.strip()
+            closing.closed, closing.end, closing.end_line = True, line.strip(), i
             continue
-
         if top.kw in _TEXTUAL:
-            top.children.append(Node("text", text=line.strip()))
+            add(top, Node("text", text=line.strip()), i)
             continue
-
         if line.lstrip().startswith("#"):
-            top.children.append(Node("comment", text=line.strip()))
+            add(top, Node("comment", text=line.strip()), i)
             continue
-
         opened = _OPEN.match(line)
         if opened:
             kw, rest = opened.group(1), opened.group(2).strip()
-            alone = rest == ""
             is_block = True
             if kw in ("DESCRIPTION", "RELATIONS", "VALUES", "GUIDELINES"):
-                is_block = alone and (kw == "DESCRIPTION" or top.kw == "FIELD")
+                is_block = rest == "" and (kw == "DESCRIPTION" or top.kw == "FIELD")
             if kw in _DATA and top.kw in _DATA:
-                is_block = False          # a field line that happens to start with a keyword
+                is_block = False
             if is_block:
-                node = Node("block", kw, rest)
-                top.children.append(node)
-                stack.append(node)
+                stack.append(add(top, Node("block", kw, rest), i))
                 continue
-
         if top.kw in _DATA:
             m = _FIELD.match(line)
-            key = id(top)
-            indent = len(line) - len(line.lstrip())
+            key, indent = id(top), len(line) - len(line.lstrip())
             if m and (key not in base_indent or indent <= base_indent[key]):
                 base_indent.setdefault(key, indent)
-                top.children.append(Node("field", m.group(2), m.group(3)))
+                add(top, Node("field", m.group(2), m.group(3)), i)
                 continue
             if top.children and top.children[-1].kind == "field":
                 top.children[-1].extra.append(line.strip())
                 continue
-            top.children.append(Node("text", text=line.strip()))
+            add(top, Node("text", text=line.strip()), i)
             continue
-
         stmt = _STATEMENT.match(line)
         if stmt:
-            top.children.append(Node("prop", stmt.group(1), stmt.group(2).strip()))
+            add(top, Node("prop", stmt.group(1), stmt.group(2).strip()), i)
             continue
-
         if top.kw in ("RELATIONS", "VALUES", "QUESTIONS", "METADATA"):
             m = _ENTRY.match(line)
             if m:
                 label = ((m.group(1) or "").strip() + " " + m.group(2).strip()).strip()
-                top.children.append(Node("entry", label, m.group(3)))
+                add(top, Node("entry", label, m.group(3)), i)
                 continue
-        if top.kw in ("ROOT", "PROJECT", "EXPORT", "PHASE", "FIELD", "SOURCE FIELDS", "ITEM FIELDS",
-                      "ONTOLOGY FIELDS"):
+        if top.kw in ("ROOT", "PROJECT", "EXPORT", "PHASE", "FIELD", "SOURCE FIELDS", "ITEM FIELDS", "ONTOLOGY FIELDS"):
             m = _PROP.match(line)
             if m:
-                top.children.append(Node("prop", m.group(1), (m.group(2) or "").strip()))
+                add(top, Node("prop", m.group(1), (m.group(2) or "").strip()), i)
                 continue
-        top.children.append(Node("text", text=line.strip()))
+        add(top, Node("text", text=line.strip()), i)
     return root.children
 
 
@@ -160,31 +163,6 @@ def parse_toml(text: str) -> List[Node]:
 
 
 # --------------------------------------------------------------------------- rendering
-
-STRINGS = {
-    "en": {
-        "title": "Project view", "files": "Files", "awaiting": "Awaiting your acceptance",
-        "awaiting_hint": "Written by the coder; not part of the project until you accept the run.",
-        "project": "Project", "template": "Template", "ontology": "Ontology", "annotations": "Annotations",
-        "records": "Records", "references": "References", "search": "Search in all files…",
-        "code_lines": "Code lines", "theme": "Light / dark", "empty": "Nothing to show yet.",
-        "blocks": ("block", "blocks"), "sources": ("source", "sources"), "items": ("item", "items"),
-        "concepts": ("concept", "concepts"), "fields": ("field", "fields"), "run": "run", "no_match": "No block matches the search.",
-        "hint": "Read-only view of the Synesis files. Edit the files, not this page.",
-        "correct": "Correct", "wrong": "Wrong",
-    },
-    "pt": {
-        "title": "Visão do projeto", "files": "Arquivos", "awaiting": "Aguardando sua aceitação",
-        "awaiting_hint": "Escrito pelo coder; só entra no projeto quando você aceitar a execução.",
-        "project": "Projeto", "template": "Template", "ontology": "Ontologia", "annotations": "Anotações",
-        "records": "Registros", "references": "Referências", "search": "Buscar em todos os arquivos…",
-        "code_lines": "Linhas de código", "theme": "Claro / escuro", "empty": "Nada para mostrar ainda.",
-        "blocks": ("bloco", "blocos"), "sources": ("fonte", "fontes"), "items": ("item", "itens"),
-        "concepts": ("conceito", "conceitos"), "fields": ("campo", "campos"), "run": "execução", "no_match": "Nenhum bloco corresponde à busca.",
-        "hint": "Visão somente de leitura dos arquivos Synesis. Edite os arquivos, não esta página.",
-        "correct": "Correto", "wrong": "Errado",
-    },
-}
 
 _E = lambda s: html.escape(s, quote=True)  # noqa: E731
 _REL = re.compile(r"^[A-Z][A-Z0-9_]*$")
@@ -371,76 +349,979 @@ def _counts(nodes: List[Node], s: Dict[str, str]) -> str:
     return " · ".join(shown) or (f"{total} {s['blocks'][0 if total == 1 else 1]}" if c else "")
 
 
-def render(project_name: str, entries: List[Entry], pending: List[Entry], lang: str = "en") -> str:
-    s = STRINGS.get(lang, STRINGS["en"])
-    types = _types(entries + pending)
-    nav: List[str] = []
-    sections: List[str] = []
-    seq = 0
-
-    def section(e: Entry, anchor: str, extra_badge: str = "") -> None:
-        nonlocal seq
-        text = e.path.read_text(encoding="utf-8", errors="replace")
-        suffix = e.path.suffix.lower()
-        nodes = parse_bib(text) if suffix == ".bib" else parse_toml(text) if suffix == ".toml" else parse(text)
-        cards = []
-        for n in nodes:
-            if n.kind == "block":
-                seq += 1
-                cards.append(_block(n, types, s, ident=f"c{seq}", badge=extra_badge))
-        body = _loose([n for n in nodes if n.kind != "block"], types, s) + "".join(cards)
-        counts = _counts(nodes, s)
-        nav.append(f'<a href="#{anchor}" title="{_E(e.label)}"><span>{_E(e.label)}</span>'
-                   f'<small>{_E(counts)}</small></a>')
-        sections.append(
-            f'<details class="file" id="{anchor}" open><summary><span class="fn">{_E(e.label)}</span>'
-            f'<span class="cnt">{_E(counts)}</span></summary>{body or "<p class=empty>" + _E(s["empty"]) + "</p>"}</details>')
-
-    groups = ["project", "template", "ontology", "annotations", "records", "references"]
-    if pending:
-        nav.append(f'<h3 class="pend">{_E(s["awaiting"])}</h3>')
-        sections.append(f'<div class="banner"><b>{_E(s["awaiting"])}.</b> {_E(s["awaiting_hint"])}</div>')
-        for i, e in enumerate(pending):
-            section(e, f"p{i}", f'<span class="badge">{_E(s["run"])} {_E(e.run)}</span>')
-    for g in groups:
-        files = [e for e in entries if e.group == g]
-        if not files:
-            continue
-        nav.append(f'<h3>{_E(s[g])}</h3>')
-        sections.append(f'<h2 class="grp">{_E(s[g])}</h2>')
-        for i, e in enumerate(files):
-            section(e, f"{g[0]}{g}-{i}")
-
-    return _PAGE.format(lang=lang, title=_E(project_name), s_title=_E(s["title"]), s_files=_E(s["files"]),
-                        s_search=_E(s["search"]), s_code=_E(s["code_lines"]), s_theme=_E(s["theme"]),
-                        s_hint=_E(s["hint"]), s_nomatch=_E(s["no_match"]),
-                        nav="".join(nav), body="".join(sections), css=_CSS, js=_JS)
-
-
 def default_language() -> str:
     try:
         from . import locale as loc
 
-        tag = (loc.report(None).get("system_locale") or "en").lower()
+        tag = loc.report(None).get("system_locale") or "en"
     except Exception:  # noqa: BLE001
         tag = "en"
-    return "pt" if tag.startswith("pt") else "en"
+    return lang_of(tag) or "en"
 
 
-def build_view(synp: Path, out_dir: Optional[Path] = None, lang: Optional[str] = None) -> Path:
+# The page is written in the language of the project, which is the researcher's language (SKILL.md
+# section 0b). The languages of the page are those of view_text.LANGS; any other falls back to English.
+
+
+def _ui_lang(name: Optional[str]) -> Optional[str]:
+    """'Brazilian Portuguese', 'pt-BR', 'español', '中文' -> a page language; unknown or empty -> None."""
+    return lang_of(name)
+
+
+def _prose_language(synp: Path) -> Optional[str]:
+    """Portuguese or English from the project's own prose.
+
+    Read: the .synp (description, questions) with weight 3, the template (descriptions, guidelines)
+    with weight 2, annotations and ontology with weight 1. Never read: the sources, the keywords
+    (always English) and the values of QUOTATION fields, which are in the language of the source,
+    not of the researcher. QUOTATION fields are found by their TYPE in the template."""
+    files = [p for p in iter_state_files(synp.parent) if p.suffix.lower() in (".synt", ".syn", ".syno")]
+    quotation = set()
+    for path in files:
+        if path.suffix.lower() == ".synt":
+            quotation |= set(re.findall(r"^\s*FIELD\s+(\S+)\s+TYPE\s+QUOTATION",
+                                        path.read_text(encoding="utf-8", errors="replace"), re.M))
+    score = {code: 0 for code in LANGS}
+    stop = {code: set(meta["stop"]) for code, meta in LANGS.items()}
+    seen = 0
+    for path in [synp] + files[:200]:
+        weight = 3 if path.suffix.lower() == ".synp" else 2 if path.suffix.lower() == ".synt" else 1
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for line in text.splitlines():
+            s = line.strip()
+            if not s or s.startswith("#") or re.match(r"^(END\s|[A-Z][A-Z_ ]+$)", s):
+                continue
+            field_name = re.match(r"^([\w.-]+)\s*:", s)
+            if field_name and field_name.group(1) in quotation:
+                continue
+            s = re.sub(r"^[A-Z][A-Z_]+(\s+[A-Z][A-Z_]+)*\s+", "", s)      # a keyword before the text
+            s = re.sub(r"^[\w.-]+\s*:\s*", "", s)                          # a field name before the value
+            words = re.findall(r"[a-zà-ÿß]+", s.lower())
+            seen += len(words)
+            for code, sw in stop.items():
+                if sw:
+                    score[code] += weight * sum(w in sw for w in words)
+            han = len(re.findall(r"[一-鿿]", s))          # Chinese: about two characters a word
+            score["zh"] += weight * han // 2
+            seen += han // 2
+        if seen > 8000:
+            break
+    ranked = sorted(score.items(), key=lambda kv: -kv[1])
+    (best, top), (_, second) = ranked[0], ranked[1]
+    if top < 12 or top < second * 1.5:
+        return None
+    return best
+
+
+def page_language(synp: Path) -> Tuple[str, str]:
+    """Language of the page and where it came from, in this order:
+    the project_language decision, SYNESIS_CODER_LANGUAGE in the project .env, the language of the
+    latest coder run, the project's own prose, and only then the operating system."""
     synp = Path(synp).resolve()
-    out = Path(out_dir).resolve() if out_dir else synp.parent / "view"
-    out.mkdir(parents=True, exist_ok=True)
-    entries, pending = collect(synp)
-    lang = "pt" if (lang or default_language()).lower().startswith("pt") else "en"
-    page = render(synp.stem, entries, pending, lang)
-    target = out / "index.html"
-    target.write_text(page, encoding="utf-8", newline="\n")
-    return target
+    decisions = synp.parent / "runs" / "decisions.jsonl"
+    if decisions.exists():
+        chosen = None
+        for line in decisions.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            if d.get("type") == "project_language":
+                chosen = _ui_lang(str(d.get("language") or d.get("note") or "").split(";")[0]) or chosen
+        if chosen:
+            return chosen, "project_language decision"
+    try:
+        from . import locale as loc
+
+        env = _ui_lang(loc.project_language(synp))
+    except Exception:  # noqa: BLE001
+        env = None
+    if env:
+        return env, "SYNESIS_CODER_LANGUAGE in the project .env"
+    runs = synp.parent / "runs"
+    if runs.is_dir():
+        for mf in sorted(runs.glob("*/manifest.json"), reverse=True):
+            lang = _ui_lang(_manifest(mf).get("output_language"))
+            if lang:
+                return lang, f"language of run {mf.parent.name}"
+    prose = _prose_language(synp)
+    if prose:
+        return prose, "the project's own text"
+    return default_language(), "the operating system"
 
 
 def open_in_browser(path: Path) -> bool:
     return webbrowser.open(Path(path).resolve().as_uri())
+
+
+# --------------------------------------------------------------------------- project data and page
+# The page is built from the project itself: field names, types, scopes, relations and values come
+# from the compiled template; concepts from the ontology; problems from the compiler; anchoring from
+# sk.py anchor's own check; provenance from the run manifests. No field name is written in this code.
+
+E = _E
+OCC: Dict[str, List[Dict[str, Any]]] = {}          # concept -> occurrences (filled while rendering)
+CONCEPTS_SEEN: Dict[str, Any] = {}
+UNDEF: set = set()          # codes the compiler reports as undefined (UndefinedCode); the page never decides alone
+_CUR = {"field": ""}
+_base_value, _base_row = _value, _field_row
+
+# Very large projects: the matrix shows the most frequent concepts and the sources with most items.
+MATRIX_MAX_ROWS = 40
+MATRIX_MAX_COLS = 16
+
+CITATION = {   # Synesis itself; the version comes from the installed compiler
+    "family": "De Britto", "given": "Christian Maciel", "year": "2026",
+    "title": "Synesis: A DSL compiler for knowledge engineering", "repo": GITHUB_URL,
+}
+
+
+def _compile(synp: Path) -> Dict[str, Any]:
+    """Compile for diagnostics and analytic data. Without a working compiler the page still renders."""
+    try:
+        from .project import compile_project
+
+        return compile_project(synp)
+    except Exception as exc:  # noqa: BLE001
+        return {"validation": {"diagnostics": []}, "analytic": None, "template": None, "state": "",
+                "error": f"{type(exc).__name__}: {exc}"}
+
+
+def _anchor(base: Path, analytic: Any, state: str) -> Dict[str, Any]:
+    try:
+        from . import anchor
+
+        return anchor.check(base, analytic or {}, state)
+    except Exception:  # noqa: BLE001
+        return {"results": [], "summary": {}}
+
+
+def _manifest(path: Path) -> Dict[str, Any]:
+    try:
+        data = read_json(path)
+        return data if isinstance(data, dict) else {}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def citation(lang: str) -> Tuple[str, str]:
+    """Citation of Synesis (ABNT for Portuguese, APA for English) and a BibTeX entry."""
+    try:
+        from importlib.metadata import version
+
+        ver = version("synesis")
+    except Exception:  # noqa: BLE001
+        ver = ""
+    c = CITATION
+    initials = " ".join(w[0] + "." for w in c["given"].split())
+    v_pt = f" Versão {ver}." if ver else ""
+    v_en = f" (Version {ver})" if ver else ""
+    if lang == "pt":
+        text = (f"{c['family'].upper()}, {c['given']}. {c['title']}.{v_pt} [S. l.], {c['year']}. Software. "
+                f"Disponível em: {c['repo']}. Acesso em: [data de acesso].")
+    else:
+        text = f"{c['family']}, {initials} ({c['year']}). {c['title']}{v_en} [Computer software]. {c['repo']}"
+    key = re.sub(r"[^a-z]", "", c["family"].lower()) + "_synesis_" + c["year"]
+    version_line = f"  version = {{{ver}}},\n" if ver else ""
+    bib = (f"@software{{{key},\n  author  = {{{c['family']}, {c['given']}}},\n  title   = {{{c['title']}}},\n"
+           f"{version_line}  year    = {{{c['year']}}},\n  url     = {{{c['repo']}}}\n}}")
+    return text, bib
+
+
+def kwize(h, fld, where, block_kw="", block_val=""):
+    """Mark the words of the language with data-k, for the hover help."""
+    fa = f' data-kf="{E(fld)}"' if fld else ""
+
+    def key(k):
+        if k == "DESCRIPTION" and not fld:
+            return "DESCRIPTION@P"
+        if k == "ONTOLOGY" and where == "body":
+            return "INC:ONTOLOGY"
+        return k
+
+    h = re.sub(r'<span class="kw">END ([^<]+)</span>',
+               lambda m: f'<span class="kw" data-k="END" data-kv="{m.group(1)}" tabindex="0">END {m.group(1)}</span>', h)
+    def prop(m):
+        k, v = m.group(1), m.group(2).strip()
+        if " " in k and k not in KW["pt"]:      # the parser gives "SCOPE ITEM" whole: word + value
+            k, v = k.split(" ", 1)[0], (k.split(" ", 1)[1] + " " + v).strip()
+        return (f'<span class="k"><span class="kw pk" data-k="{key(k)}" data-kv="{v}"{fa} tabindex="0">'
+                f'{m.group(1)}</span></span><span class="fval">{m.group(2)}</span>')
+    h = re.sub(r'<span class="k"><span class="kw pk">([^<]+)</span></span><span class="fval">([^<]*)</span>', prop, h)
+    h = re.sub(r'<span class="kw pk">([^<]+)</span>',
+               lambda m: f'<span class="kw pk" data-k="{key(m.group(1))}"{fa} tabindex="0">{m.group(1)}</span>', h)
+    h = re.sub(r'<span class="ftype">([^<]+)</span>',
+               lambda m: f'<span class="ftype" data-k="T:{m.group(1)}"{fa} tabindex="0">{m.group(1)}</span>', h)
+    h = re.sub(r'<span class="chip">BUNDLE</span>', '<span class="chip" data-k="BUNDLE" tabindex="0">BUNDLE</span>', h)
+
+    def plain_kw(m):
+        k = m.group(1)
+        kv = E(block_val) if (where == "head" and k == block_kw) else (m.group(3) or "")
+        return f'<span class="kw" data-k="{key(k)}" data-kv="{kv}"{fa} tabindex="0">{k}</span>' + (m.group(2) or "")
+    return re.sub(r'<span class="kw">([^<]+)</span>( <span class="name"[^>]*>([^<]+)</span>)?', plain_kw, h)
+
+
+def help_html(lang, s, name, n_src, n_items, n_conc, problems, has_pending, pending_label, poss_label, anc, top, hint, no_source=""):
+    """The "Where to start" tab: what this project needs now, and where to do it."""
+    h = HELP[lang]
+
+    def pl(pair, n):
+        return (pair[0] if n == 1 else pair[1]).replace("{n}", str(n))
+
+    def link(target, label):
+        return f'<a href="#{target}">{E(label)}</a>'
+    e = sum(p[0] == "error" for p in problems)
+    w = sum(p[0] == "warning" for p in problems)
+    nf = sum(p[0] == "anchor" for p in problems)
+    ed = sum(p[0] == "edit" for p in problems)
+    tips = [no_source] if no_source else []
+    if e:
+        tips.append(h["start_err"].replace("{e}", E(pl(h["err"], e))).replace("{link}", link("review", h["review_link"])))
+    if w:
+        tips.append(h["start_warn"].replace("{w}", E(pl(h["warn"], w))).replace("{link}", link("review", h["review_link"])))
+    if nf:
+        tips.append(E(h["nf"].replace("{n}", pl(h["q"], nf))))
+    if has_pending:
+        tips.append(h["pending"].replace("{link}", link("tab-pending", pending_label)))
+    if ed:
+        tips.append(E(h["edits"].replace("{n}", pl(h["files"], ed))))
+    undef = sorted(UNDEF)
+    if undef:
+        tips.append(E(h["undef"][0 if len(undef) == 1 else 1].replace("{codes}", ", ".join(f"«{c}»" for c in undef))))
+    if not tips:
+        tips.append(E(h["clear"]))
+    if top:
+        tips.append(h["explore"].replace("{link}", link("matrix", h["matrix_link"])).replace("{top}", E(top[0])).replace("{n}", str(top[1])))
+    tips.append(h["learn"].replace("{link}", link("tab-poss", poss_label)))
+    about = E(h["about"].format(name=name, src=n_src, items=n_items, conc=n_conc))
+    items = "".join(f"<li><span>{x}</span></li>" for x in tips)
+    return len(tips), (f'<section class="start"><div class="eyebrow">{E(h["tab"])}</div><h1>{E(name)}</h1><p class="about">{about}</p>'
+                       f'<ol class="steps">{items}</ol><p class="muted small">{E(hint)}</p></section>')
+
+
+def support_html(lang):
+    L = LINKS[lang]
+    text, bib = citation(lang)
+    return (f'<section class="support" id="support"><h2>{E(L["support_t"])}</h2><p>{E(L["support"])}</p><ul>'
+            f'<li><a class="sbtn" href="{GITHUB_URL}" target="_blank" rel="noopener">{GH_SVG}<span>★ {E(L["star"])}</span></a>'
+            f'<span>{E(L["star_why"])}</span></li>'
+            f'<li><span class="sbtns"><button class="act ask sbtn2" type="button" data-ask="{E(text)}" data-msg="{E(L["copied_cite"])}">{E(L["copy_cite"])}</button>'
+            f'<button class="act ask sbtn2" type="button" data-ask="{E(bib)}" data-msg="{E(L["copied_bib"])}">{E(L["copy_bib"])}</button></span>'
+            f'<span>{E(L["cite_why"])}</span></li>'
+            f'<li><a class="sbtn3" href="{GITHUB_URL}/issues" target="_blank" rel="noopener">{E(L["issue"])} ↗</a>'
+            f'<span>{E(L["issue_why"])}</span></li></ul><p class="cite-txt mono">{E(text)}</p></section>')
+
+
+def short_msg(d, lang):
+    """Short message in the page language; the full compiler text stays under technical details."""
+    s = S[lang]
+    names = re.findall(r"`([^`]+)`", d["message"])
+    tpl = s["short"].get(d["code"])
+    if tpl and names:
+        return re.sub(r"`([^`]+)`", lambda m: "«" + m.group(1) + "»", tpl.format(*names))
+    first = re.split(r"(?<=[.])\s", one_line(d["message"]))[0]
+    return s["short_fallback"].format(code=d["code"]) if s["short_fallback"] else first
+
+
+def plural(pair, n):
+    return pair[0] if n == 1 else pair[1]
+
+
+def plain(n):
+    return re.sub(r"\s+", " ", _plain(n)).strip()
+
+
+def gather(synp):
+    comp = _compile(synp)
+    base = synp.parent
+    analytic = comp["analytic"] or {}
+    tpl = comp["template"]
+
+    fields, relations, types = {}, {}, {}
+    for name, sp in (tpl.field_specs if tpl else {}).items():
+        rels = {k: str(v).strip() for k, v in (sp.relations or {}).items()}
+        fields[name] = {
+            "t": sp.type.value, "s": sp.scope.value, "d": (sp.description or "").strip(),
+            "g": [ln.strip() for ln in (sp.guidelines or "").splitlines() if ln.strip()],
+            "r": rels, "v": [[getattr(v, "label", str(v)), getattr(v, "description", "")] for v in (sp.values or [])],
+        }
+        relations[name] = rels
+        types[name] = sp.type.value
+
+    code_fields = [f for f, t in types.items() if t in ("CODE", "CHAIN")]
+    uses = {}
+    for item in analytic.get("corpus") or []:
+        seen = set()
+        for f in code_fields:
+            raw = (item.get("data") or {}).get(f)
+            for v in (raw if isinstance(raw, list) else [raw]):
+                if isinstance(v, dict):
+                    v = " ".join(str(x) for x in v.values())
+                for tok in re.findall(r"[\w.-]+", str(v or "")):
+                    seen.add(tok)
+        for tok in seen:
+            uses[tok] = uses.get(tok, 0) + 1
+    concepts = {}
+    for code, data in (analytic.get("ontology") or {}).items():
+        loc = data.get("location") or {}
+        concepts[code] = {
+            "f": [[k, v if isinstance(v, str) else ", ".join(map(str, v)) if isinstance(v, list) else str(v)]
+                  for k, v in data.items() if k not in ("concept", "location") and v not in (None, "", [])],
+            "n": uses.get(code, 0), "file": loc.get("file"), "line": loc.get("line"),
+        }
+
+    anc = _anchor(base, analytic, comp.get("state", ""))
+    anchors = {}
+    for r in anc["results"]:
+        anchors.setdefault((r["file"], r["line"]), []).append(r)
+
+    prov = {}
+    for mf in sorted((base / "runs").glob("*/manifest.json")):
+        m = _manifest(mf)
+        if m.get("status") != "accepted":
+            continue
+        out_by_sha = {sha: rel for rel, sha in (m.get("outputs") or {}).items()}
+        for rel, sha in (m.get("accepted_files") or {}).items():
+            cur = base / rel
+            if not cur.exists():
+                continue
+            out = out_by_sha.get(sha)
+            accepted_blocks = set()
+            if out and (mf.parent / out).exists():
+                accepted_blocks = {plain(n) for n in parse((mf.parent / out).read_text(encoding="utf-8")) if n.kind == "block"}
+            prov[rel] = {"run": m["id"], "date": m.get("accepted_on", ""), "blocks": accepted_blocks,
+                         "changed": hashlib.sha256(cur.read_bytes()).hexdigest() != sha}
+    return comp, fields, relations, types, concepts, anchors, anc, prov
+
+
+def _row(n, types):
+    _CUR["field"] = n.kw
+    return _base_row(n, types)
+
+
+def make_value(concepts, relations, fields):
+    def concept(name, cls):
+        extra = " undef" if name in UNDEF else ""
+        return f'<span class="{cls}{extra}" data-c="{E(name)}" tabindex="0">{E(name)}</span>'
+
+    def value(text, ftype):
+        out = _base_value(text, ftype)
+        fld = _CUR["field"]
+        if ftype == "CODE":
+            out = re.sub(r'<span class="pill">([^<]+)</span>', lambda m: concept(html.unescape(m.group(1)), "pill"), out)
+        elif ftype == "CHAIN":
+            out = re.sub(r'<span class="concept">([^<]+)</span>', lambda m: concept(html.unescape(m.group(1)), "concept"), out)
+            rels = relations.get(fld, {})
+
+            def rel(m):
+                name = html.unescape(m.group(1))
+                bad = " undef" if rels and name not in rels else ""
+                return f'<span class="rel{bad}" data-r="{E(name)}" data-rf="{E(fld)}" tabindex="0">{E(name)}</span>'
+            out = re.sub(r'<span class="rel">([^<]+)</span>', rel, out)
+        return out
+    return value
+
+
+def hoverize(body, fields):
+    body = re.sub(r'<span class="fname">([^<]+)</span>',
+                  lambda m: f'<span class="fname" data-f="{m.group(1)}" tabindex="0">{m.group(1)}</span>'
+                  if html.unescape(m.group(1)) in fields else m.group(0), body)
+    body = re.sub(r'<span class="pill">([^<]+)</span>',
+                  lambda m: f'<span class="pill" data-f="{m.group(1)}" tabindex="0">{m.group(1)}</span>'
+                  if html.unescape(m.group(1)) in fields else m.group(0), body)
+    return body
+
+
+def head_hover(h, fields):
+    return re.sub(r'<span class="name">([^<]+)</span>',
+                  lambda m: f'<span class="name" data-f="{m.group(1)}" tabindex="0">{m.group(1)}</span>'
+                  if html.unescape(m.group(1)) in fields else m.group(0), h, count=1)
+
+
+def one_line(msg):
+    return re.sub(r"\s+", " ", msg).strip()
+
+
+def diag_html(sev, code, msg, line, s, short=None):
+    lines = msg.split("\n")
+    text = lines[0] + ("\n" + "\n".join(ln[2:] if ln.startswith("  ") else ln for ln in lines[1:]) if len(lines) > 1 else "")
+    if short and short != one_line(msg):
+        body = (f'<span class="msg">{E(short)}<details class="techd"><summary>{E(s["tech"])}</summary>'
+                f'<pre>{E(code)}\n{E(text)}</pre></details></span>')
+    else:
+        body = f'<span class="msg">{E(text)}</span>'
+    return (f'<div class="dg {sev}"><span class="sev">{E(s["sev"][sev])}</span>{body}'
+            f'<span class="dl">{E(s["line"])} {line}</span></div>')
+
+
+def render(synp: Path, lang: str = "en", base: str = "..") -> str:
+    """The whole page. `base` is the project folder relative to the folder of the page."""
+    global _value, _field_row
+    synp = Path(synp).resolve()
+    s, vs = S[lang], STRINGS[lang]
+    comp, fields, relations, types, concepts, anchors, anc, prov = gather(synp)
+    OCC.clear()
+    UNDEF.clear()
+    for d in (comp.get("validation") or {}).get("diagnostics") or []:
+        if d.get("code") == "UndefinedCode":
+            UNDEF.update(re.findall(r"`([^`]+)`", d.get("message", ""))[:1])
+    _value, _field_row = make_value(concepts, relations, fields), _row
+    try:
+        return _render(synp, lang, base, s, vs, comp, fields, relations, types, concepts, anchors, anc, prov)
+    finally:
+        _value, _field_row = _base_value, _base_row
+
+
+def _render(synp, lang, base, s, vs, comp, fields, relations, types, concepts, anchors, anc, prov):
+    entries, pending = collect(synp)
+    diags = comp["validation"]["diagnostics"]
+    proj = synp.stem
+    problems = []          # (severity, text, file, line, card id, code, full message)
+    used_diag = set()
+
+    def card(n, rel, run=None):
+        cid = f"c-{re.sub(r'[^a-z0-9]+', '-', rel.lower())}-{n.line}"
+        last = getattr(n, "end_line", n.line)
+        mine = [d for d in diags if d["file"] == rel and d["line"] and n.line <= d["line"] <= last]
+        for d in mine:
+            used_diag.add(id(d))
+        blk = f"{n.kw} {n.text}".strip()
+        rows, ask_lines, chips = [], [], []
+        for d in mine:
+            rows.append(diag_html(d["severity"], d["code"], d["message"], d["line"], s, short_msg(d, lang)))
+            ask_lines.append(f"- [{s['sev'][d['severity']]}] {d['code']} ({s['line']} {d['line']}): {one_line(d['message'])}")
+            problems.append((d["severity"], short_msg(d, lang), rel, d["line"], cid, d["code"], one_line(d["message"])))
+        n_err = sum(d["severity"] == "error" for d in mine)
+        n_warn = sum(d["severity"] == "warning" for d in mine)
+        if n_err:
+            chips.append(f'<span class="chip-s error">✕ {n_err} {E(plural(s["error"], n_err))}</span>')
+        if n_warn:
+            chips.append(f'<span class="chip-s warning">⚠ {n_warn} {E(plural(s["warning"], n_warn))}</span>')
+        for r in anchors.get((rel, n.line), []) if not run else []:
+            if r["status"] == "found":
+                chips.append(f'<span class="chip-s ok" title="{E(s["q_note"])}">✓ {E(s["q_found"])}</span>')
+            elif r["status"] == "not_found":
+                chips.append(f'<span class="chip-s warning" title="{E(s["q_note"])}">✕ {E(s["q_notfound"])}</span>')
+                msg = s["notfound_msg"].format(ref=r["source_ref"])
+                rows.append(diag_html("anchor", "", msg, n.line, s))
+                ask_lines.append(f"- [{s['sev']['anchor']}] ({s['line']} {n.line}): {msg}")
+                problems.append(("anchor", msg, rel, n.line, cid, "", msg))
+            else:
+                chips.append(f'<span class="chip-s muted">? {E(s["q_unver"])}</span>')
+        p = prov.get(rel)
+        if run:
+            foot_prov = s["proposal"].format(run=run)
+        elif p:
+            if p["blocks"] and plain(n) not in p["blocks"]:
+                foot_prov = s["hand_edit"]
+                chips.append(f'<span class="chip-s edit">✎ {E(s["hand_edit"])}</span>')
+                ask_lines.append(f"- [{s['sev']['edit']}] {s['hand_edit']} ({p['run']})")
+            else:
+                foot_prov = s["accepted"].format(run=p["run"], date=fmt_date(p["date"], lang))
+        else:
+            foot_prov = s["by_hand"]
+        if run:
+            ask = s["ask_pending"].format(run=run, blk=blk, line=n.line)
+        elif ask_lines:
+            ask = s["ask_fix"].format(proj=proj, blk=blk, file=rel, line=n.line, lines="\n".join(ask_lines))
+        else:
+            ask = s["ask_review"].format(proj=proj, blk=blk, file=rel, line=n.line)
+        if n.kw == "ITEM" and not run:
+            found = []                    # concepts of this item: CODE values and the concepts of CHAIN values
+            for f in n.children:
+                if f.kind != "field":
+                    continue
+                val = " ".join([f.text, *f.extra]).strip()
+                ft = types.get(f.kw)
+                if ft == "CODE":
+                    found += [x.strip() for x in val.split(",") if x.strip()]
+                elif ft == "CHAIN":
+                    parts = [x.strip() for x in val.split("->")]
+                    found += parts[0::2]
+            for c in dict.fromkeys(found):
+                OCC.setdefault(c, []).append({
+                    "id": cid, "s": n.text.lstrip("@"), "f": rel, "l": n.line, "cs": list(dict.fromkeys(found)),
+                    "nf": any(r["status"] == "not_found" for r in anchors.get((rel, n.line), [])),
+                    "ed": foot_prov == s["hand_edit"], "e": n_err, "w": n_warn})
+        kind = re.sub(r"[^a-z]+", "-", n.kw.lower()).strip("-")
+        fld_ctx = n.text.split()[0] if n.kw == "FIELD" and n.text else ""
+        body = kwize(hoverize(_children(n, types, vs), fields), fld_ctx, "body")
+        state = " has-error" if n_err else " has-warn" if (n_warn or any("✕" in c for c in chips)) else ""
+        endtag = kwize('<span class="kw">' + E(n.end or "END " + n.kw) + '</span>', "", "foot")
+        foot = (f'<div class="foot">{endtag}'
+                f'<span class="prov">{E(foot_prov)}</span></div>')
+        acts = (f'<span class="acts"><span class="ln">{E(s["line"])} {n.line}</span>'
+                f'<a class="act vs" data-file="{E(rel)}" data-line="{n.line}" href="#">{E(s["open_vs"])}</a>'
+                f'<button class="act ask" type="button" data-ask="{E(ask)}">{E(s["ask"])}</button></span>')
+        return (f'<div class="card k-{kind}{state}" id="{cid}">'
+                f'<div class="head"><span class="ht">{kwize(head_hover(_head(n, types), fields), fld_ctx, "head", n.kw, n.text.split()[0] if n.text else "")}</span>{acts}</div>'
+                + (f'<div class="chips">{"".join(chips)}</div>' if chips else "")
+                + (f'<div class="dgs">{"".join(rows)}</div>' if rows else "")
+                + f'<div class="body">{body}</div>{foot}</div>'), n_err, n_warn
+
+    def section(e, anchor_id, run=None):
+        path = e.path
+        rel = path.relative_to(synp.parent).as_posix()
+        text = path.read_text(encoding="utf-8", errors="replace")
+        suf = path.suffix.lower()
+        if suf == ".bib":
+            nodes = parse_bib(text)
+            for nd in nodes:
+                nd.line = 1 + text[:max(text.find("{" + nd.text), 0)].count("\n")
+        elif suf == ".toml":
+            nodes = parse_toml(text)
+        else:
+            nodes = parse(text)
+        cards, ne, nw = [], 0, 0
+        for nd in nodes:
+            if nd.kind == "block":
+                if not nd.line:
+                    nd.line = 1
+                html_card, a, b = card(nd, rel, run)
+                cards.append(html_card)
+                ne, nw = ne + a, nw + b
+        counts = _counts(nodes, vs)
+        p = prov.get(rel)
+        pchip = ""
+        if run:
+            pchip = f'<span class="fchip pend">{E(s["proposal"].format(run=run))}</span>'
+        elif p and p["changed"]:
+            changed = [nd for nd in nodes if nd.kind == "block" and p["blocks"] and plain(nd) not in p["blocks"]]
+            pchip = f'<span class="fchip edit">✎ {E(s["hand_edit_file"].format(run=p["run"]))}</span>'
+            emsg = s["edited_msg"].format(n=len(changed), run=p["run"])
+            target = None
+            if changed:
+                target = f"c-{re.sub(r'[^a-z0-9]+', '-', rel.lower())}-{changed[0].line}"
+            problems.append(("edit", emsg, rel, changed[0].line if changed else 1, target, "", emsg))
+        elif p:
+            pchip = f'<span class="fchip ok">{E(s["accepted"].format(run=p["run"], date=fmt_date(p["date"], lang)))}</span>'
+        bad = ""
+        if ne:
+            bad += f'<span class="nb error">{ne}</span>'
+        if nw:
+            bad += f'<span class="nb warning">{nw}</span>'
+        tab = tabs[cur[0]]
+        tab["err"] += ne
+        tab["warn"] += nw
+        file_anchor[rel] = anchor_id
+        tab["nav"].append(f'<a href="#{anchor_id}" title="{E(e.label)}"><span>{E(e.label)}</span>{bad}<small>{E(counts)}</small></a>')
+        loose = _loose([nd for nd in nodes if nd.kind != "block"], types, vs)
+        tab["body"].append(f'<details class="file" id="{anchor_id}" open><summary><span class="fn">{E(e.label)}</span>'
+                        f'<span class="cnt">{E(counts)}</span>{pchip}</summary>{loose}{"".join(cards)}</details>')
+
+    tabs, file_anchor, cur = {}, {}, [""]
+
+    def open_tab(key, label, files_n):
+        tabs[key] = {"label": label, "nav": [], "body": [], "err": 0, "warn": 0, "n": files_n}
+        cur[0] = key
+
+    if pending:
+        open_tab("pending", vs["awaiting"], len(pending))
+        tabs["pending"]["body"].append(f'<div class="banner"><b>{E(vs["awaiting"])}.</b> {E(vs["awaiting_hint"])}</div>')
+        for i, e in enumerate(pending):
+            section(e, f"p{i}", run=e.run)
+    for g in ["project", "template", "ontology", "annotations", "records", "references"]:
+        files = [e for e in entries if e.group == g]
+        if not files:
+            continue
+        open_tab(g, vs[g], len(files))
+        for i, e in enumerate(files):
+            section(e, f"{g}-{i}")
+    if comp.get("error"):                 # the page still shows the files, but says why nothing was checked
+        msg = s["compile_fail"].format(err=comp["error"])
+        problems.append(("info", msg, synp.name, 1, None, "", msg))
+    for d in diags:                       # diagnostics outside any card
+        if id(d) not in used_diag:
+            problems.append((d["severity"], short_msg(d, lang), d["file"] or "", d["line"] or 1, None, d["code"], one_line(d["message"])))
+    problems[:] = [(a, b, c, d, cid or file_anchor.get(c), f, g) for a, b, c, d, cid, f, g in problems]
+    props = {}
+    for e in pending:
+        rel_p = e.path.relative_to(synp.parent).as_posix()
+        props.setdefault(e.run, []).append((e.path.name, file_anchor.get(rel_p)))
+    panel = problems_panel(problems, anc, props, s, proj)
+    overview = dashboard(synp, lang, comp, entries, fields, types, concepts, anc, panel)
+
+    def chain_html(fld, text):
+        _CUR["field"] = fld
+        return _value(text, "CHAIN")
+    pf = guide.facts(entries, types, concepts, fields, anc, OCC, parse, synp.read_text(encoding="utf-8", errors="replace"), UNDEF)
+    pname = ((comp["analytic"] or {}).get("project") or {}).get("name") or proj
+    pnav, pbody, pn = guide.build(lang, pf, pname, chain_html)
+    open_tab("poss", GUIDE[lang]["tab"], pn)
+    tabs["poss"]["nav"], tabs["poss"]["body"] = pnav, [pbody]
+
+    n_err = sum(tb["err"] for tb in tabs.values())
+    n_warn = sum(tb["warn"] for tb in tabs.values())
+    marks0 = (f'<span class="nb error">{n_err}</span>' if n_err else "") + (f'<span class="nb warning">{n_warn}</span>' if n_warn else "")
+    tabbar = [f'<button class="tab" type="button" role="tab" data-tab="overview">{E(s["overview"])}{marks0}</button>']
+    navs = ['<div class="navpane" data-tab="overview"></div>']
+    panes = [f'<div class="tabpane" role="tabpanel" data-tab="overview" id="tab-overview">{overview}</div>']
+    for key, tb in tabs.items():
+        marks = ""
+        if tb["err"]:
+            marks += f'<span class="nb error">{tb["err"]}</span>'
+        if tb["warn"]:
+            marks += f'<span class="nb warning">{tb["warn"]}</span>'
+        cls = " pend" if key == "pending" else ""
+        short = TAB_SHORT[lang].get(key, tb["label"])
+        tabbar.append(f'<button class="tab{cls}" type="button" role="tab" data-tab="{key}" title="{E(tb["label"])}">{E(short)}'
+                      f'<small>{tb["n"]}</small>{marks}</button>')
+        navs.append(f'<div class="navpane" data-tab="{key}">{"".join(tb["nav"])}</div>')
+        panes.append(f'<div class="tabpane" role="tabpanel" data-tab="{key}" id="tab-{key}">{"".join(tb["body"])}</div>')
+
+    data = {"f": fields, "c": concepts, "r": relations, "o": OCC, "s": {k: s[k] for k in (
+        "undef", "undef_hint", "goto_def", "rel_undef", "declared_rel", "values", "guidelines", "scope", "copied",
+        "see_occ", "in_src", "go_block", "close", "tech_on", "tech_off", "q_notfound", "q_note", "hand_edit", "oc_diag", "no_def",
+        "focus", "dist", "in_k", "pick_hint", "no_entry")}, "see_all": s["see_all"],
+        "uses": s["uses"], "occ_n": s["occ_n"], "found_n": s["found_n"], "k": KW[lang], "u": sorted(UNDEF),
+        "mf": next((k for k, v in fields.items() if v["t"] == "MEMO"), "")}
+    js = _JS + "var T=" + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + ";" + EXTRA_JS
+    hint = f'{vs["hint"]} {s["legend"]}'
+    CONCEPTS_SEEN.clear()
+    CONCEPTS_SEEN.update(concepts)
+    top = max(((c, len(lst)) for c, lst in OCC.items()), key=lambda x: (x[1], [-ord(ch) for ch in x[0]]), default=None)
+    n_src = sum(1 for e in entries if e.group == "annotations" for b in parse(e.path.read_text(encoding="utf-8")) if b.kind == "block" and b.kw == "SOURCE")
+    n_items = len((comp["analytic"] or {}).get("corpus") or [])
+    no_source = "" if (n_src or pending) else E(SOURCES[lang]["tip"]).replace(
+        "{link}", f'<a href="#tab-sources">{E(SOURCES[lang]["tab"])}</a>')
+    n_tips, start_html = help_html(lang, s, pname, n_src, n_items, len(concepts), problems, bool(pending),
+                                   vs["awaiting"], GUIDE[lang]["tab"], anc, top, hint, no_source)
+    tabbar.insert(1, f'<button class="tab" type="button" role="tab" data-tab="start">{E(HELP[lang]["tab"])}<small>{n_tips}</small></button>')
+    navs.insert(1, '<div class="navpane" data-tab="start"></div>')
+    panes.insert(1, f'<div class="tabpane" role="tabpanel" data-tab="start" id="tab-start">{start_html}{support_html(lang)}</div>')
+    n_files, src_html = sources_html(lang, synp.parent, synp)
+    tabbar.insert(2, f'<button class="tab" type="button" role="tab" data-tab="sources">{E(SOURCES[lang]["tab"])}'
+                     + (f"<small>{n_files}</small>" if n_files else "") + "</button>")
+    navs.insert(2, '<div class="navpane" data-tab="sources"></div>')
+    panes.insert(2, f'<div class="tabpane" role="tabpanel" data-tab="sources" id="tab-sources">{src_html}</div>')
+    first = "overview" if (n_src or pending) else "sources"      # nothing coded yet: how to add sources comes first
+    return PAGE.format(lang=(LANGS.get(lang) or LANGS["en"])["html"], base=E(base), start=first, title=E(proj), s_title=E(vs["title"]), s_search=E(vs["search"]), s_help=E(s["help"]),
+                       s_code=E(s["tech_off"]), s_theme=E(vs["theme"]), s_hint=E(hint), s_nomatch=E(vs["no_match"]),
+                       tabs="".join(tabbar), navs="".join(navs), body="".join(panes),
+                       docs_url=DOCS_URL, gh_url=GITHUB_URL, gh_svg=GH_SVG, l_docs=E(LINKS[lang]["docs"]),
+                       l_made=E(LINKS[lang]["made"]), l_cite=E(LINKS[lang]["cite"]),
+                       css=_CSS + EXTRA_CSS + guide.CSS + THEME_CSS + COMP_CSS, js=js)
+
+
+def sources_html(lang: str, folder: Path, synp: Optional[Path]) -> Tuple[int, str]:
+    """The "Your sources" tab: formats, what to do with PDF, and the inventory of the inbox."""
+    t = SOURCES.get(lang) or SOURCES["en"]
+    inv = intake.scan(folder)
+    name = inv["inbox"] or t["inbox"]
+
+    def fill(text: str) -> str:                          # the folder name in code style
+        return E(text).replace("{folder}", f"<code>{E(name)}/</code>")
+    steps = "".join(f"<li><span>{fill(x)}</span></li>" for x in t["steps"])
+    request = t["request"].replace("{folder}", name + "/")
+    fmts = "".join(
+        f'<article class="fmt"><h3>{E(t[k + "_t"])}</h3><dl><dt>{E(t["when"])}</dt><dd>{E(t[k + "_when"])}</dd>'
+        f'<dt>{E(t["reads"])}</dt><dd>{E(t[k + "_reads"])}</dd><dt>{E(t["needs"])}</dt><dd>{E(t[k + "_needs"])}</dd>'
+        f'<dt>{E(t["example"])}</dt><dd><pre>{E(EXAMPLES[k])}</pre></dd></dl></article>' for k in ("bib", "text", "toml"))
+    rows = []
+    for f in inv["files"]:
+        say = t["kinds"][f["kind"]].format(**{k: f.get(k, "") for k in ("n", "a", "m")})
+        more = []
+        if f.get("words"):
+            more.append(t["words"].format(n=f["words"]))
+        if f.get("of"):
+            more.append(t["dup"].format(of=f["of"]))
+        done = ""
+        if f.get("keys") is not None:
+            shown = ", ".join(f["keys"][:6]) + ("…" if len(f["keys"]) > 6 else "")
+            done = f'<span class="chip-s ok">✓ {E(t["done"].format(keys=shown))}</span> ' if shown else '<span class="chip-s ok">✓</span> '
+        cls = "" if f["kind"] in ("text_ok", "docx_ok", "bib_ok", "toml_ok", "duplicate") or done else ' class="warnl"'
+        label = f["name"]                                # with neutral keys, a prepared file shows its key, not its name
+        if inv["neutral"] and f.get("keys"):
+            label, done = f["keys"][0], '<span class="chip-s ok">✓</span> '
+        elif inv["neutral"] and f.get("of"):
+            label, more = "—", []
+        rows.append(f'<tr><td class="mono">{E(label)}</td><td>{done}<span{cls}>{E(say)}</span>'
+                    + (f' <span class="muted small">{E(" · ".join(more))}</span>' if more else "") + "</td></tr>")
+    if rows:
+        table = (f'<div class="tw"><table class="invt"><thead><tr><th>{E(t["th_file"])}</th><th>{E(t["th_what"])}</th></tr></thead>'
+                 f'<tbody>{"".join(rows)}</tbody></table></div>')
+    else:
+        table = f'<p class="muted">{fill(t["inv_empty"] if inv["inbox"] else t["inv_none"])}</p>'
+    state = ""
+    if synp is not None:
+        st = intake.project_sources(synp)
+        if any(st.values()):
+            state = f'<p>{E(t["state"].format(**st))}</p>'
+    pdf = "".join(f"<li>{E(x)}</li>" for x in t["pdf"])
+    return len(inv["files"]), (
+        f'<section class="start srcs"><div class="eyebrow">{E(t["tab"])}</div><h1>{E(t["title"])}</h1>'
+        f'<p class="about">{E(t["intro"])}</p><ol class="steps">{steps}</ol>'
+        f'<button class="act ask" type="button" data-ask="{E(request)}">{E(t["ask"])}</button>'
+        f'<p class="privacy">{E(t["priv"])}</p>{state}'
+        f'<h2>{E(t["inv"])}</h2>{table}<h2>{E(t["what"])}</h2><div class="fmts">{fmts}</div>'
+        f'<div class="pdfbox"><h2>{E(t["pdf_t"])}</h2><p>{E(t["pdf_intro"])}</p><ol>{pdf}</ol><p>{E(t["pdf_conn"])}</p><p class="muted">{E(t["pdf_alt"])}</p></div>'
+        '</section>')
+
+
+def render_intake(folder: Path, lang: str, base: str) -> str:
+    """Page of a folder that has no .synp yet: how to add sources, and how to support Synesis."""
+    s, vs, t = S[lang], STRINGS[lang], SOURCES[lang]
+    _, src_html = sources_html(lang, folder, None)
+    data = {"f": {}, "c": {}, "r": {}, "o": {}, "u": [], "k": {}, "mf": "", "uses": s["uses"], "occ_n": s["occ_n"],
+            "found_n": s["found_n"], "see_all": s["see_all"], "s": {k: v for k, v in s.items() if isinstance(v, str)}}
+    js = _JS + "var T=" + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + ";" + EXTRA_JS
+    return PAGE.format(
+        lang=LANGS[lang]["html"], base=E(base), start="sources", title=E(folder.name), s_title=E(vs["title"]),
+        s_search=E(vs["search"]), s_code=E(s["tech_off"]), s_theme=E(vs["theme"]), s_nomatch=E(vs["no_match"]),
+        tabs=f'<button class="tab" type="button" role="tab" data-tab="sources">{E(t["tab"])}</button>',
+        navs='<div class="navpane" data-tab="sources"></div>',
+        body=f'<div class="tabpane" role="tabpanel" data-tab="sources" id="tab-sources">{src_html}{support_html(lang)}</div>',
+        docs_url=DOCS_URL, gh_url=GITHUB_URL, gh_svg=GH_SVG, l_docs=E(LINKS[lang]["docs"]), l_made=E(LINKS[lang]["made"]),
+        l_cite=E(LINKS[lang]["cite"]), css=_CSS + EXTRA_CSS + guide.CSS + THEME_CSS + COMP_CSS, js=js)
+
+
+def build_intake(folder: Path, lang: Optional[str] = None) -> Path:
+    """Write <folder>/view/index.html for a folder with no project file yet."""
+    folder = Path(folder).resolve()
+    out = folder / "view"
+    out.mkdir(parents=True, exist_ok=True)
+    target = out / "index.html"
+    target.write_text(render_intake(folder, _ui_lang(lang) or default_language(), ".."), encoding="utf-8", newline="\n")
+    return target
+
+
+def bars(rows, link=None, bad=None, occ=False, s=None):
+    """Horizontal bars of a single series (no legend); the value is written next to each bar."""
+    if not rows:
+        return ""
+    top = max(v for _, v in rows) or 1
+    out = []
+    for name, v in rows:
+        target = link(name) if link else None
+        lab = f'<a href="#{target}">{E(name)}</a>' if target else E(name)
+        if occ:
+            lab = f'<a href="#" data-occ="{E(name)}">{E(name)}</a>'
+        cls = ""
+        if bad is not None and name not in bad:
+            cls = " bad-row"
+            lab = (f'<span class="rel undef" data-r="{E(name)}" data-rf="" tabindex="0">{E(name)}</span>'
+                   f'<small class="badl">{E(s["rel_invalid"]) if s else ""}</small>')
+
+        out.append(f'<div class="bar-row{cls}" title="{E(name)}: {v}"><span class="bl">{lab}</span>'
+                   f'<span class="bt"><span class="bf" style="width:{max(2, round(100 * v / top))}%"></span></span>'
+                   f'<span class="bv">{v}</span></div>')
+    return '<div class="bars">' + "".join(out) + "</div>"
+
+
+def dashboard(synp, lang, comp, entries, fields, types, concepts, anc, panel):
+    s = S[lang]
+    base = synp.parent
+    analytic = comp["analytic"] or {}
+    proj = analytic.get("project") or {}
+    questions, desc = [], proj.get("description") or ""
+    for n in parse(synp.read_text(encoding="utf-8", errors="replace")):
+        for c in (n.children if n.kind == "block" else []):
+            if c.kind == "block" and c.kw == "QUESTIONS":
+                questions = [(q.kw, q.text) for q in c.children if q.kind == "entry"]
+    n_src = n_item = n_codes = n_chain = 0
+    rel_count = {}
+    for e in entries:
+        if e.group != "annotations":
+            continue
+        for b in parse(e.path.read_text(encoding="utf-8")):
+            if b.kind != "block":
+                continue
+            n_src += b.kw == "SOURCE"
+            n_item += b.kw == "ITEM"
+            for f in b.children:
+                if f.kind != "field":
+                    continue
+                val = " ".join([f.text, *f.extra])
+                if types.get(f.kw) == "CODE":
+                    n_codes += len([x for x in val.split(",") if x.strip()])
+                elif types.get(f.kw) == "CHAIN" and val.strip():
+                    n_chain += 1
+                    parts = [x.strip() for x in val.split("->")]
+                    for r in parts[1:-1:2]:
+                        rel_count[r] = rel_count.get(r, 0) + 1
+    has = set(types.values())             # show an indicator only for what this template has
+    tiles = [(s["t_sources"], n_src), (s["t_items"], n_item)]
+    if concepts:
+        tiles.append((s["t_concepts"], len(concepts)))
+    if "CODE" in has:
+        tiles.append((s["t_codes"], n_codes))
+    if "CHAIN" in has:
+        tiles.append((s["t_chains"], n_chain))
+    tiles_html = "".join(f'<div class="kpi"><span class="kv">{v}</span><span class="kl">{E(k)}</span></div>' for k, v in tiles)
+
+    def concept_link(name):
+        c = concepts.get(name) or {}
+        if not c.get("file"):
+            return None
+        return f'c-{re.sub(r"[^a-z0-9]+", "-", c["file"].lower())}-{c.get("line")}'
+
+    used = sorted(((k, c["n"]) for k, c in concepts.items() if c["n"]), key=lambda x: (-x[1], x[0]))
+    unused = sorted(k for k, c in concepts.items() if not c["n"])
+    rels = sorted(rel_count.items(), key=lambda x: (-x[1], x[0]))
+
+    runs = []
+    for mf in sorted((base / "runs").glob("*/manifest.json")):
+        m = _manifest(mf)
+        st = m.get("status", "")
+        label = RUN_STATUS[lang].get(st, s["awaiting_short"])
+        cls = "ok" if st == "accepted" else "muted" if st in ("stale", "rejected") else "pend"
+        date = fmt_date(m.get("accepted_on") or m.get("created_on", ""), lang)
+        runs.append(f'<tr><td class="mono">{E(m.get("id", mf.parent.name))}</td><td>{E(m.get("mode", ""))}</td>'
+                    f'<td>{E(m.get("target", ""))}</td><td><span class="chip-s {cls}">{E(label)}</span></td>'
+                    f'<td>{E(date)}</td><td class="muted">{E(m.get("model", ""))}</td></tr>')
+    flds = "".join(f'<tr><td><span class="fname" data-f="{E(k)}" tabindex="0">{E(k)}</span></td><td class="mono">{E(v["t"])}</td>'
+                   f'<td class="mono">{E(v["s"])}</td><td>{E(v["d"])}</td></tr>' for k, v in fields.items())
+    qs = "".join(f'<li><b>{E(k)}</b><span>{E(v)}</span></li>' for k, v in questions)
+    qhtml = f'<h3>{E(s["questions"])}</h3><ol class="qs">{qs}</ol>' if qs else ""
+    unused_html = (f'<p class="muted small">{E(s["unused"])}: ' + ", ".join(E(u) for u in unused) + "</p>") if unused else ""
+    declared = {r for f in fields.values() for r in f["r"]}
+    rel_html = bars(rels, bad=declared, s=s) or '<p class="muted">—</p>'
+    return (f'<section class="dash-head"><div class="eyebrow">{E(s["eyebrow"])}</div><h1>{E(proj.get("name") or synp.stem)}</h1>'
+            f'<p class="desc">{E(desc)}</p>{qhtml}</section>'
+            f'<div class="kpis" aria-label="{E(s["corpus"])}">{tiles_html}</div>{panel}'
+            + matrix(s, concepts, fields) +
+            f'<div class="grid2"><section class="box"><h3>{E(s["top_concepts"])}</h3>{bars(used[:12], occ=True)}{unused_html}</section>'
+            f'<section class="box"><h3>{E(s["relations_used"])}</h3>{rel_html}</section></div>'
+            f'<details class="box fold"><summary><h3>{E(s["runs"])}</h3><span class="muted small">{len(runs)}</span></summary><div class="tw"><table class="runs"><thead><tr><th>{E(s["th_run"])}</th>'
+            f'<th>{E(s["th_mode"])}</th><th>{E(s["th_target"])}</th><th>{E(s["th_status"])}</th><th>{E(s["th_date"])}</th>'
+            f'<th>{E(s["th_model"])}</th></tr></thead><tbody>{"".join(runs)}</tbody></table></div></details>'
+            f'<details class="box fold"><summary><h3>{E(s["tpl_fields"])}</h3><span class="muted small">{len(fields)}</span></summary><div class="tw"><table class="tflds"><thead><tr><th>{E(s["th_field"])}</th>'
+            f'<th>{E(s["th_type"])}</th><th>{E(s["th_scope"])}</th><th>{E(s["th_desc"])}</th></tr></thead><tbody>{flds}</tbody></table></div></details>')
+
+
+def legend(top, s):
+    vals = list(range(1, top + 1)) if top <= 6 else sorted({1, (top + 1) // 2, top})
+    sw = "".join(f'<span class="sw" style="--p:{18 + round(62 * v / top)}%">{v}</span>' for v in vals)
+    return f'<div class="mxlegend">{sw}<span>{E(s["legend_n"])}</span></div>'
+
+
+def matrix(s, concepts=None, fields=None):
+    """Concepts (rows) x sources (columns); cell = number of items. One sequential scale, value as text."""
+    if not OCC:
+        return ""
+    per_src: Dict[str, int] = {}
+    for lst in OCC.values():
+        for o in lst:
+            per_src[o["s"]] = per_src.get(o["s"], 0) + 1
+    all_sources = sorted(per_src, key=lambda x: (-per_src[x], x))
+    sources = sorted(all_sources[:MATRIX_MAX_COLS], key=all_sources.index)
+    all_rows = sorted(OCC.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    rows = all_rows[:MATRIX_MAX_ROWS]
+    concepts, fields = concepts or {}, fields or {}
+    topic = next((k for k, v in fields.items() if v["t"] == "TOPIC" and v["s"] == "ONTOLOGY"), None)
+
+    def group_of(name):
+        for k, v in (concepts.get(name) or {}).get("f", []):
+            if k == topic:
+                return v
+        return ""
+    groups = sorted({group_of(n) for n, _ in rows} - {""})
+    top = max(sum(1 for o in lst if o["s"] == src) for _, lst in rows for src in sources) or 1
+    head = "".join(f'<th class="mc" data-ci="{i}">@{E(x)}</th>' for i, x in enumerate(sources))
+    body = []
+    for name, lst in rows:
+        cells = []
+        for ci, src in enumerate(sources):
+            v = sum(1 for o in lst if o["s"] == src)
+            if v:
+                pct = 18 + round(62 * v / top)
+                cells.append(f'<td class="mc" data-ci="{ci}"><a href="#" class="cell" data-occ="{E(name)}" data-src="{E(src)}" '
+                             f'style="--p:{pct}%" title="{E(name)} · @{E(src)}: {v}">{v}</a></td>')
+            else:
+                cells.append(f'<td class="mc" data-ci="{ci}"><span class="cell zero"></span></td>')
+        undef = name in UNDEF
+        mark = f' <small class="nodef">{E(s["no_def"])}</small>' if undef else ""
+        n_src = len({o["s"] for o in lst})
+        body.append(f'<tr data-n="{len(lst)}" data-ns="{n_src}" data-name="{E(name)}" data-g="{E(group_of(name))}">'
+                    f'<th class="mr"><a href="#" data-pick="{E(name)}" class="{"undef" if undef else ""}">{E(name).replace("_", "_<wbr>")}</a>{mark}</th>{"".join(cells)}'
+                    f'<td class="mc tot">{len(lst)}</td></tr>')
+    gsel = ""
+    if topic and groups:
+        opts = "".join(f'<option value="{E(g)}">{E(g)}</option>' for g in groups)
+        gsel = (f'<label>{E(s["group"])} <select id="mxg"><option value="">{E(s["all"])}</option>{opts}</select></label>')
+    tools = (f'<div class="mxt"><label>{E(s["sort_by"])} <select id="mxs"><option value="n">{E(s["by_n"])}</option>'
+             f'<option value="ns">{E(s["by_ns"])}</option><option value="name">{E(s["by_name"])}</option></select></label>{gsel}</div>')
+    return (f'<section class="box" id="matrix"><h3>{E(s["matrix"])}</h3><p class="muted small">{E(s["matrix_hint"])} {E(s["matrix_hint2"])}</p>{tools}'
+            + (f'<p class="muted small">{E(s["capped"].format(r=len(rows), rt=len(all_rows), c=len(sources), ct=len(all_sources)))}</p>'
+               if len(rows) < len(all_rows) or len(sources) < len(all_sources) else "")
+            + f'<div class="mxwrap"><div class="mxleft"><div class="tw mxs"><table class="mx" data-ns="{len(all_sources)}"><thead><tr><th class="mr"></th>{head}<th class="mc">Σ</th></tr></thead>'
+            f'<tbody>{"".join(body)}</tbody></table></div><p class="scroll-hint">{E(s["scroll_hint"])}</p>{legend(top, s)}</div>'
+            f'<aside class="mxsum" id="mxsum" aria-live="polite"></aside></div></section>')
+
+
+def fmt_date(d, lang):
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", d or "")
+    if not m:
+        return d or ""
+    return (LANGS.get(lang) or LANGS["en"])["date"].format(y=m.group(1), m=m.group(2), d=m.group(3))
+
+
+def problems_panel(problems, anc, props, s, proj):
+    order = {"error": 0, "warning": 1, "anchor": 2, "edit": 3, "info": 4}
+    problems.sort(key=lambda p: (order.get(p[0], 9), p[2], p[3]))
+    cnt = {k: sum(p[0] == k for p in problems) for k in order}
+    summ = anc.get("summary", {})
+    total = sum(summ.values())
+    chips = []
+    for key, sev, cls in (("error", "error", "error"), ("warning", "warning", "warning"),
+                          ("notfound", "anchor", "warning"), ("edited", "edit", "edit")):
+        if cnt[sev]:
+            chips.append(f'<span class="chip-s {cls}">{cnt[sev]} {E(plural(s[key], cnt[sev]))}</span>')
+    if props:
+        chips.append(f'<span class="chip-s pend">{len(props)} {E(plural(s["pending"], len(props)))}</span>')
+    chips.append(f'<span class="chip-s ok" title="{E(s["q_note"])}">✓ {E(s["verified"].format(n=summ.get("found", 0), t=total))}</span>')
+
+    def row(sev, msg, rel, line, cid):
+        target = f'#{cid}' if cid else "#"
+        where = (f'<span class="where"><a href="{target}">{E(rel)}:{line}</a>'
+                 f'<a class="act vs" data-file="{E(rel)}" data-line="{line}" href="#">VS Code</a></span>') if rel else ""
+        return (f'<li class="{sev}"><span class="sev">{E(s["sev"][sev])}</span>'
+                f'<a class="pm" href="{target}">{E(msg)}</a>{where}</li>')
+
+    valid = [p for p in problems if p[0] in ("error", "warning", "anchor", "info")]
+    changes = [p for p in problems if p[0] == "edit"]
+    ask_all = ""
+    if valid:
+        text = s["ask_all_text"].format(proj=proj, lines="\n".join(
+            f"- [{s['sev'][p[0]]}] {p[2]}:{p[3]} {p[5] + ': ' if p[5] else ''}{p[6]}" for p in valid))
+        ask_all = f'<button class="act ask" type="button" data-ask="{E(text)}">{E(s["ask_all"])}</button>'
+
+    def sec(title, hint, items, extra=""):
+        body = f'<ul>{"".join(items)}</ul>' if items else f'<p class="none">{E(s["none"])}</p>'
+        return (f'<div class="psec"><div class="psh"><h4>{E(title)}</h4><span class="muted small">{E(hint)}</span>{extra}</div>'
+                f'{body}</div>')
+
+    prop_rows = []
+    for run, files in props.items():
+        msg = s["prop_msg"].format(run=run, files=", ".join(f for f, _ in files))
+        prop_rows.append(row("prop", msg, "", 0, files[0][1]))
+    return (f'<details class="problems" id="review"><summary class="ph"><b>{E(s["problems"])}</b>{"".join(chips)}'
+            f'<span class="more-l">{E(s["details"])}</span></summary>'
+            + sec(s["sec_valid"], s["sec_valid_hint"], [row(p[0], p[1], p[2], p[3], p[4]) for p in valid], ask_all)
+            + sec(s["sec_changes"], s["sec_changes_hint"], [row(p[0], p[1], p[2], p[3], p[4]) for p in changes])
+            + sec(s["sec_props"], s["sec_props_hint"], prop_rows)
+            + '</details>')
+
+
+
+def build_view(synp: Path, out_dir: Optional[Path] = None, lang: Optional[str] = None) -> Path:
+    """Write <project>/view/index.html (or <out_dir>/index.html) and return its path.
+
+    Without `lang`, the page follows the language of the project (see page_language)."""
+    synp = Path(synp).resolve()
+    out = Path(out_dir).resolve() if out_dir else synp.parent / "view"
+    out.mkdir(parents=True, exist_ok=True)
+    lang = (_ui_lang(lang) or "en") if lang else page_language(synp)[0]
+    try:                       # the project folder as seen from the page, for the VS Code links
+        base = Path(os.path.relpath(synp.parent, out)).as_posix()
+    except ValueError:         # another drive (Windows): only then the absolute address is written
+        base = synp.parent.as_uri()
+    target = out / "index.html"
+    target.write_text(render(synp, lang, base), encoding="utf-8", newline="\n")
+    return target
 
 
 # --------------------------------------------------------------------------- page
@@ -506,17 +1387,6 @@ var dark=matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;r.setAtt
 d.getElementById('theme').onclick=function(){r.setAttribute('data-theme',r.getAttribute('data-theme')==='dark'?'light':'dark')};
 d.getElementById('code').onclick=function(){b.classList.toggle('nocode')};
 var q=d.getElementById('q'),cards=[].slice.call(d.querySelectorAll('.card:not(.nested)')),nm=d.getElementById('nomatch');
-q.oninput=function(){var t=q.value.trim().toLowerCase(),n=0;cards.forEach(function(c){var ok=!t||c.getAttribute('data-s').indexOf(t)>-1;c.style.display=ok?'':'none';if(ok)n++});
+q.oninput=function(){var t=q.value.trim().toLowerCase(),n=0;cards.forEach(function(c){var ok=!t||(c._s||(c._s=c.textContent.toLowerCase())).indexOf(t)>-1;c.style.display=ok?'':'none';if(ok)n++});
 nm.style.display=(t&&!n)?'block':'none'};})();
-"""
-
-_PAGE = """<!doctype html>
-<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="generator" content="Synesis Skill - project view"><title>{title} · {s_title}</title>
-<style>{css}</style></head><body>
-<div class="layout"><aside><h1>{title}</h1><div class="sub">{s_title}</div><h3>{s_files}</h3>{nav}</aside>
-<main><div class="bar"><input id="q" type="search" placeholder="{s_search}" aria-label="{s_search}">
-<button id="code" type="button">{s_code}</button><button id="theme" type="button">{s_theme}</button></div>
-<p class="hint">{s_hint}</p>{body}<p class="nomatch" id="nomatch">{s_nomatch}</p></main></div>
-<script>{js}</script></body></html>
 """

@@ -40,8 +40,12 @@ helps if you want to read the project files directly.
 2. Choose the **Manual** permission mode, so Claude asks for your approval before each
    command and you see what is going to be installed.
 3. Write something like:
-   > I want to code my three interviews about community gardens with Synesis. The
-   > transcripts are in the `fontes` folder.
+   > I want to code my interviews about community gardens with Synesis. Where do I put my files?
+
+   Claude creates a folder for them and opens a page, **Your sources**, that explains the formats
+   (references with abstracts, texts, records). You copy the files as they are; a script looks at
+   them **on your computer**, and you decide how each kind will be used. **PDF files** have to be
+   converted to `.txt` by you: the page shows how, and what to check.
 
 Claude then, in order:
 1. **Asks about confidentiality** before opening any file (§5).
@@ -86,15 +90,25 @@ You should not need a code editor to read what Synesis wrote. Claude builds a **
 at `view/index.html` (two clicks, no internet, no server) and refreshes it whenever files are
 created or change.
 
-- Every block is a **card**: a source, an item, a concept of the ontology, a template field.
-  The block lines (`ITEM @interview1` … `END ITEM`) stay visible in a muted style, and fields
-  and values are colored like in the VS Code extension.
-- **Codes** appear as pills, **chains** read `concept → RELATION → concept`, and quotations
-  are set apart. Use the search box to find a word in every file, and the buttons to hide the
-  code lines or switch between light and dark.
-- What the coder just wrote, and you have not accepted yet, is listed under **Awaiting your
+- **Overview** opens with your project, its research questions and the size of the corpus. The
+  *Validation and review* strip says what needs attention; *see details* lists each problem and
+  takes you to it. The **concepts-by-source matrix** shows where each concept appears: click a
+  concept to put it in focus, or a cell to read the excerpts of that source.
+- **Where to start** lists the next steps for this project, in order, with links.
+- Every block of every file is a **card** (a source, an item, a concept, a template field). The
+  block lines (`ITEM @interview1` … `END ITEM`) stay visible, so you get used to the language.
+  Each card says where it came from (accepted in a run, changed since acceptance) and shows its
+  problems in plain words.
+- Hover over a **word in blue** (SCOPE, TYPE, END ITEM…), a field name, a concept or a relation:
+  a short explanation appears.
+- **Ask Claude** copies a ready request about that block. Paste it in the conversation: Claude
+  explains and proposes, and changes nothing before you approve.
+- **Possibilities** starts from what you want to investigate (compare, connect, organize, support
+  an interpretation) and shows the Synesis feature that does it, with a request to adapt.
+- What the coder just wrote, and you have not accepted yet, is listed under **Awaiting
   acceptance**. Read it there before you accept the run.
-- The page is read-only. To change something, ask Claude or edit the file itself.
+- The page is read-only and loads nothing from the internet. To change something, ask Claude or
+  edit the file itself.
 
 ## 7. Audit the result
 

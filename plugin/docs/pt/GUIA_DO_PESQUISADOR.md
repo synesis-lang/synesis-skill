@@ -40,8 +40,12 @@ serve para quem quiser ler os arquivos do projeto diretamente.
 2. Escolha o modo de permissão **Manual**. Assim o Claude pede a sua aprovação antes de cada
    comando, e você vê o que será instalado.
 3. Escreva, por exemplo:
-   > Quero codificar minhas três entrevistas sobre hortas comunitárias com o Synesis.
-   > As transcrições estão na pasta `fontes`.
+   > Quero codificar minhas entrevistas sobre hortas comunitárias com o Synesis. Onde ponho os arquivos?
+
+   O Claude cria uma pasta para eles e abre uma página, **Suas fontes**, que explica os formatos
+   (referências com resumo, textos, registros). Você copia os arquivos do jeito que estão; um programa
+   os examina **no seu computador**, e você decide como cada tipo será usado. Arquivos **PDF** precisam
+   ser convertidos por você em `.txt`: a página mostra como, e o que conferir.
 
 O Claude vai então, em ordem:
 1. **Perguntar sobre sigilo** antes de abrir qualquer arquivo (§5).
@@ -85,14 +89,25 @@ Você não precisa de um editor de código para ler o que o Synesis escreveu. O 
 **visão do projeto** em `view/index.html` (dois cliques, sem internet e sem servidor) e a
 atualiza sempre que arquivos são criados ou mudam.
 
-- Cada bloco é um **cartão**: uma fonte, um item, um conceito da ontologia, um campo do template.
-  As linhas do bloco (`ITEM @entrevista1` … `END ITEM`) continuam visíveis, em estilo discreto,
-  e campos e valores têm cores como na extensão do VS Code.
-- Os **códigos** aparecem como etiquetas, as **cadeias** como `conceito → RELAÇÃO → conceito`, e
-  as citações ficam destacadas. Use a busca para achar uma palavra em todos os arquivos.
-- O que o coder acabou de escrever e você ainda não aceitou aparece em **Aguardando sua
-  aceitação**. Leia ali antes de aceitar a execução.
-- A página é só de leitura: para mudar algo, peça ao Claude ou edite o arquivo.
+- O **Painel** abre com o seu projeto, as questões de pesquisa e o tamanho do corpus. A faixa
+  *Validação e revisão* diz o que pede atenção; *ver detalhes* lista cada problema e leva até ele.
+  A **matriz de conceitos por fonte** mostra onde cada conceito aparece: clique num conceito para
+  vê-lo em foco, ou numa célula para ler os trechos daquela fonte.
+- **Por onde começar** lista os próximos passos deste projeto, em ordem, com links.
+- Cada bloco de cada arquivo é um **cartão** (uma fonte, um item, um conceito, um campo do
+  template). As linhas do bloco (`ITEM @entrevista1` … `END ITEM`) continuam visíveis, para você
+  se familiarizar com a linguagem. Cada cartão diz de onde veio (aceito numa execução, alterado
+  desde a aceitação) e mostra os seus problemas em linguagem simples.
+- Passe o mouse sobre uma **palavra em azul** (SCOPE, TYPE, END ITEM…), um nome de campo, um
+  conceito ou uma relação: aparece uma explicação curta.
+- **Pedir ao Claude** copia um pedido pronto sobre aquele bloco. Cole na conversa: o Claude
+  explica e propõe, e não altera nada antes da sua aprovação.
+- **Possibilidades** parte do que você quer investigar (comparar, conectar, organizar, sustentar
+  uma interpretação) e mostra o recurso do Synesis que faz isso, com um pedido para adaptar.
+- O que o coder acabou de escrever e você ainda não aceitou aparece em **Aguardando aceitação**.
+  Leia ali antes de aceitar a execução.
+- A página é só de leitura e não carrega nada da internet: para mudar algo, peça ao Claude ou
+  edite o arquivo.
 
 ## 7. Auditar o resultado
 

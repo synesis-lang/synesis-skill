@@ -92,6 +92,13 @@ def run_sources(project_dir: Path) -> Dict[str, Dict[str, Dict[str, str]]]:
             origin = rel(p, project_dir)
             if info.get("kind") == "document_text":
                 texts[key] = {"text": p.read_text(encoding="utf-8"), "origin": origin}
+            elif info.get("kind") == "dataset_record":
+                from .intake import _toml, record_text
+
+                # a record key is not always the run target, so it is taken from the output file name
+                rec = record_text(_toml(p.read_bytes()) or {})
+                for out in [key, *(Path(x).stem for x in (data.get("outputs") or {}))]:
+                    texts[out] = {"text": rec, "origin": origin}
             elif info.get("kind") == "bib_entry":
                 abstract = _bib_abstract(p.read_text(encoding="utf-8"))
                 if abstract:

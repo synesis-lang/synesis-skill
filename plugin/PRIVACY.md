@@ -20,6 +20,7 @@ explains what the plugin does with your data. Questions: see [Contact](#contact)
 | **handoff** coding (default for subscribers) | The coding requests are answered by your own Claude session; Anthropic receives them as in any use of Claude. |
 | **api** coding, only if you choose it and type a key in the project `.env` | The provider you configured (for example Anthropic or OpenRouter) receives the source texts and the template, and bills you. See that provider's privacy policy, for example OpenRouter's [privacy policy](https://openrouter.ai/privacy). |
 | Local model (for example Ollama), **modality B** | Nothing leaves your computer for the coding. Claude only sees the method, invented examples and counts. |
+| **PDF connector**, only if you add one yourself and ask Claude to use it (modality A) | The connector is a third-party product with its own terms. What its tools return to Claude goes to Anthropic, as in any use of Claude. |
 | First-time installation | Your computer downloads `uv` from astral.sh (only if it is missing) and the pinned Synesis packages from PyPI. No data of yours is sent. |
 
 You choose the modality **before** any source file is opened, and Claude states it back to
@@ -28,7 +29,7 @@ involvement): Synesis in VS Code with a local model.
 
 ## What is stored, and where
 
-- The plugin writes only inside your project folder: annotations, ontology, `runs/` (the record
+- The plugin writes only inside your project folder: the inbox and `fontes/` (your sources), annotations, ontology, `runs/` (the record
   of each run: requests to the model, answers, decisions), `dashboard/`, `view/` and `saida/`.
   These files may contain text from your sources. Treat the folder with the same care as the
   sources themselves.

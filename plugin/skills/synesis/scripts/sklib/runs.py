@@ -24,7 +24,7 @@ from .common import (PROTOCOL_VERSION, append_jsonl, compiler_has_fixes, die, pr
 from .handoff import PendingRequest, make_handoff_client, make_recording_client
 from .project import include_target
 
-MODES = ("document", "abstract", "ontology")
+MODES = ("document", "abstract", "dataset", "ontology")
 
 
 def _today() -> str:
@@ -108,6 +108,13 @@ def _prepare_inputs(synp: Path, run_dir: Path, mode: str, target: str,
         bib_path.write_text(entry, encoding="utf-8", newline="\n")
         inputs[target] = {"kind": "bib_entry", "path": rel(bib_path, run_dir),
                           "sha256": sha256_file(bib_path)}
+    elif mode == "dataset":
+        if input_path is None or input_path.suffix.lower() != ".toml":
+            die("--input RECORD.toml is required for mode dataset")
+        rec_path = idir / f"{_slug(target)}.toml"
+        shutil.copyfile(input_path, rec_path)
+        inputs[target] = {"kind": "dataset_record", "path": rel(rec_path, run_dir),
+                          "source": rel(input_path, synp.parent), "sha256": sha256_file(rec_path)}
     return inputs
 
 
@@ -294,7 +301,7 @@ def _accepts_client(mode: str) -> bool:
     import inspect
 
     entry = {"document": "process_document", "abstract": "process_abstract",
-             "ontology": "process_ontology"}[mode]
+             "dataset": "process_dataset", "ontology": "process_ontology"}[mode]
     return "client" in inspect.signature(getattr(_mode_module(mode), entry)).parameters
 
 
@@ -312,6 +319,11 @@ def _run_mode(mode: str, synp: Path, run_dir: Path, staging: Path, manifest: Dic
 
         process_abstract(synp, run_dir / info["path"], staging, concurrent=concurrent,
                          per_reference=True, model=model, overwrite=True, **client_kw)
+    elif mode == "dataset":
+        from synesis_coder.modes.dataset_mode import process_dataset
+
+        process_dataset(synp, staging, concurrent=concurrent, model=model,
+                        dataset_glob=str((run_dir / info["path"]).resolve()), **client_kw)
     else:
         from synesis_coder.modes.ontology_mode import process_ontology
 
