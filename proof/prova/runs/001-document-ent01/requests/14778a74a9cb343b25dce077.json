@@ -1,0 +1,18 @@
+{
+  "correction": false,
+  "id": "14778a74a9cb343b25dce077",
+  "kind": "text",
+  "messages": [
+    {
+      "cache": true,
+      "content": "You are a qualitative research coder.\nGenerate ONLY one Synesis SOURCE block for the document below.\nDo NOT generate ITEM, ONTOLOGY or any other block type.\nDo NOT use markdown or extra formatting.\n\nSOURCE FIELDS:\n  descricao (TEXT) [REQUIRED]: Definition: Contexto da fonte: quem fala ou quem escreve, em que situação\n    Descreva a fonte em uma ou duas frases: tipo de fonte e papel de quem fala.\n    Não inclua nomes próprios de pessoas; use o papel social.\n    Não interprete nem resuma os argumentos da fonte.\n    Correto: \"Entrevista com moradora que usa a ciclovia para ir ao trabalho.\"\n    Errado: \"Entrevista que mostra como a ciclovia melhorou a vida do bairro.\"\n\nFORMAT:\n  SOURCE @{bibref}\n    {field}: {value}\n  END SOURCE",
+      "role": "system"
+    },
+    {
+      "cache": false,
+      "content": "BIBREF: @ent01\n<excerpt>Entrevistadora: Como a horta começou?\n\nParticipante: A horta começou num terreno abandonado atrás da escola. No primeiro ano a gente não tinha água, carregava balde da casa dos vizinhos, e muita gente desistiu por causa disso. Quando a prefeitura instalou uma torneira, o grupo voltou a crescer.\n\nEntrevistadora: O que mantém o grupo hoje?\n\nParticipante: O que segura o grupo é a reunião do primeiro sábado do mês. Ali a gente divide as tarefas e ninguém fica sobrecarregado. Sem essa reunião, sobrav</excerpt>\n\nGenerate the SOURCE block for this document.",
+      "role": "user"
+    }
+  ],
+  "schema": null
+}

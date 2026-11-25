@@ -1,0 +1,40 @@
+{
+  "accepted_files": {
+    "anotacoes/art01.syn": "ddefddcf17aeac11c09029a869008f744b087cfb14e30b6d616c372d28a10f9f"
+  },
+  "accepted_on": "2026-11-20",
+  "backend": "handoff",
+  "created_on": "2026-11-20",
+  "id": "003-abstract-art01",
+  "inputs": {
+    "art01": {
+      "kind": "bib_entry",
+      "path": "inputs/art01.bib",
+      "sha256": "d8f5fc3318c48e036c834ea1f75e4b12b678423e8b4ad6ca096177427752abce"
+    }
+  },
+  "kind": "synesis-skill/run",
+  "mode": "abstract",
+  "model": "claude-opus-5-5 (Claude Code session)",
+  "outputs": {
+    "output/art01.syn": "ddefddcf17aeac11c09029a869008f744b087cfb14e30b6d616c372d28a10f9f"
+  },
+  "passes": 2,
+  "project_files_before": {
+    "anotacoes/ent01.syn": "b35b52385cb6ee684030f950463da38f18d80f8a5aa3bb58cdb0cd24625b75a5",
+    "anotacoes/ent02.syn": "1564dd31099127da79e20396d1eaf8755cf821cca763e89281f512275a641f78",
+    "prova.synp": "d46eaa589aca4f310899c0849d59b1cf604fc2e51524c37eeccb8c0c51c62358",
+    "referencias.bib": "97857f7b07de05b47eeedc67ab8fdacd609b3d72d0c726c1094c5ddd49107b54",
+    "template.synt": "36439b7f1ce7d805b939a65940e46dd13a5af5a4692a4c210b77eedf44885cff"
+  },
+  "project_state_before": "02e4ffae449730217959127e48e4f6268d901b533dc360490f3c419ca169aad3",
+  "protocol": "synesis-skill/1",
+  "requests_answered": 1,
+  "status": "accepted",
+  "target": "art01",
+  "unused_responses": [],
+  "versions": {
+    "synesis": "0.15.0",
+    "synesis-coder": "0.15.0"
+  }
+}

@@ -1,0 +1,5 @@
+# Test environment: the exact versions the installers pin (plugin/skills/synesis/scripts/install.*)
+synesis==0.16.0
+synesis-coder==0.15.1
+synesis-help==0.4.0
+pytest>=7

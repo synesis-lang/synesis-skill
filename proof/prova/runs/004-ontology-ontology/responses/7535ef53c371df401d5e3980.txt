@@ -1,0 +1,1 @@
+{"definicao": "Encontro coletivo periódico, realizado a cada mês, em que os participantes se organizam, dividem tarefas e podem acolher pessoas do bairro. Aplica-se a encontros regulares de coordenação do grupo; não se aplica a conversas informais ou mutirões de trabalho sem caráter deliberativo.", "grupo": "organizacao_coletiva"}

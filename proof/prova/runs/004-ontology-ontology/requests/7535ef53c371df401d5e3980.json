@@ -1,0 +1,36 @@
+{
+  "correction": false,
+  "id": "7535ef53c371df401d5e3980",
+  "kind": "json",
+  "messages": [
+    {
+      "cache": true,
+      "content": "You are an expert in qualitative analysis and domain ontology.\nGenerate the structured VALUES of a Synesis ONTOLOGY entry for an analytical code, based on the semantic context derived from the already annotated corpus.\n\nOUTPUT CONTRACT:\n- Return ONLY a JSON object with the ONTOLOGY field values\n- Provide values only — do NOT write Synesis block keywords (ONTOLOGY, END ONTOLOGY, ITEM, TYPE), field names with colons, or indentation. The system assembles the block.\n- Omit OPTIONAL fields you have no content for; include all REQUIRED fields\n\nPROJECT CONTEXT:\nProva ponta a ponta da Skill do Synesis com três fontes fictícias sobre hortas comunitárias urbanas: duas entrevistas e um resumo de artigo.\n\nCompetency questions (what this project's structure must allow to answer):\n- Q1: Que fatores as fontes associam à continuidade de uma horta comunitária?\n- Q2: Que obstáculos as fontes relatam?\n\nONTOLOGY FIELDS (generate all REQUIRED fields; OPTIONAL only when relevant):\n\n  definicao (TEXT) [REQUIRED]:\n    Definition: Definição do conceito com critério de aplicação\n    Defina o conceito em uma ou duas frases.\n    Diga quando aplicar e, se ajudar, quando não aplicar.\n    Não use o nome do próprio conceito na definição.\n    Correto: \"Alteração duradoura na forma habitual de deslocamento. Não se aplica a uso eventual.\"\n    Errado: \"Mudança de hábito é quando o hábito muda.\"\n\n  grupo (TOPIC) [OPTIONAL]:\n    Definition: Tema amplo que reúne conceitos\n    Atribua um tema amplo que reúna vários conceitos.\n    Reutilize um tema existente sempre que possível.\n    Correto: comportamento\n    Errado: comportamento_de_quem_pedala_de_manha",
+      "role": "system"
+    },
+    {
+      "cache": false,
+      "content": "CODE: reuniao_mensal\n\nCORPUS USAGE: 3 occurrence(s) across 2 distinct source(s)\n\nRELATIONS STATED BY SOURCES (evidence of use; do not copy them as field values):\n  reuniao_mensal -> HABILITA -> crescimento_do_grupo\n  reuniao_mensal -> HABILITA -> divisao_de_tarefas\n\nCO-OCCURRENCES (codes in the same ITEM): cansaco_dos_participantes, continuidade_do_grupo, crescimento_do_grupo, divisao_de_tarefas, sobrecarga\n\nUSAGE EXAMPLES:\n  Example 1:\n    trecho: Hortas com reuniões mensais abertas ao bairro atraíram novos participantes com mais facilidade.\n    nota: A fonte relaciona reuniões mensais abertas à entrada de novos participantes; sugere que a abertura ao bairro funciona como mecanismo de renovação do grupo.\n    codigos: reuniao_mensal\n    cadeia: reuniao_mensal -> HABILITA -> crescimento_do_grupo\n  Example 2:\n    trecho: O que segura o grupo é a reunião do primeiro sábado do mês. Ali a gente divide as tarefas e ninguém fica sobrecarregado.\n    nota: A fonte aponta a reunião mensal como o que mantém o grupo, por permitir dividir tarefas. Interpretação: a organização coletiva regular funciona como mecanismo de continuidade (Q1).\n    codigos: reuniao_mensal\n    cadeia: reuniao_mensal -> HABILITA -> divisao_de_tarefas -> HABILITA -> continuidade_do_grupo\n  Example 3:\n    trecho: Sem essa reunião, sobrava tudo para duas ou três pessoas, e elas cansavam.\n    nota: A fonte descreve que, sem a reunião, o trabalho se concentrava em poucas pessoas e levava ao cansaço. Interpretação: a sobrecarga aparece como risco à continuidade quando falta coordenação (Q1, Q2).\n    codigos: reuniao_mensal\n\nGenerate the ONTOLOGY entry for code 'reuniao_mensal'.",
+      "role": "user"
+    }
+  ],
+  "schema": {
+    "additionalProperties": false,
+    "properties": {
+      "definicao": {
+        "type": "string"
+      },
+      "grupo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "definicao",
+      "grupo"
+    ],
+    "type": "object"
+  }
+}

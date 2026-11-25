@@ -1,0 +1,89 @@
+ONTOLOGY acesso_a_agua
+    definicao: Disponibilidade garantida de água no local de cultivo, por exemplo por torneira instalada ou fornecimento regular. Aplica-se quando a fonte menciona essa disponibilidade como condição para a manutenção ou o crescimento da horta; não se aplica a soluções improvisadas e precárias de abastecimento.
+    grupo: infraestrutura
+END ONTOLOGY
+
+ONTOLOGY apoio_da_prefeitura
+    definicao: Ação do poder público municipal que fornece à horta infraestrutura ou recursos materiais, como a instalação de uma torneira. Aplica-se quando a fonte atribui a iniciativa ao governo local; não se aplica a ajuda de vizinhos, escolas ou outras organizações.
+    grupo: condicoes_externas
+END ONTOLOGY
+
+ONTOLOGY cansaco_dos_participantes
+    definicao: Desgaste físico ou emocional relatado por quem permanece na horta, decorrente do acúmulo de trabalho ou da necessidade de reensinar novatos. Aplica-se quando a fonte descreve esgotamento de membros ativos; não se aplica à saída de participantes em si.
+    grupo: obstaculos
+END ONTOLOGY
+
+ONTOLOGY continuidade_do_grupo
+    definicao: Permanência da horta e do coletivo em atividade ao longo do tempo, mantendo participantes e funcionamento. Aplica-se quando a fonte trata da duração, manutenção ou ameaça à existência do grupo; não se aplica a resultados pontuais de produção.
+    grupo: fatores_de_continuidade
+END ONTOLOGY
+
+ONTOLOGY crescimento_do_grupo
+    definicao: Entrada de novos participantes na horta ou retomada da expansão do coletivo após um período de estagnação. Aplica-se quando a fonte relata aumento do número de pessoas envolvidas; não se aplica à simples permanência dos membros já existentes.
+    grupo: dinamica_do_grupo
+END ONTOLOGY
+
+ONTOLOGY cultivo_de_ciclo_curto
+    definicao: Restrição do plantio a culturas de colheita rápida, como hortaliças e temperos, em lugar de espécies que exigem anos para produzir. Aplica-se quando a fonte relata essa limitação como escolha ou imposição do grupo; não se aplica à simples menção de hortaliças cultivadas sem indicar restrição.
+    grupo: obstaculos
+END ONTOLOGY
+
+ONTOLOGY dependencia_de_poucas_liderancas
+    definicao: Concentração da organização e das decisões do grupo em um número reduzido de pessoas, de modo que o funcionamento coletivo fica vulnerável à saída ou ao afastamento delas. Aplica-se quando a fonte aponta essa concentração como fragilidade estrutural; não se aplica à simples troca de membros ao longo do tempo.
+    grupo: organizacao
+END ONTOLOGY
+
+ONTOLOGY desistencia_de_participantes
+    definicao: Saída de voluntários do grupo, seja por abandono definitivo, seja pela rotatividade que renova constantemente parte dos membros. Aplica-se quando a fonte relata pessoas deixando a horta ou sendo substituídas; não se aplica a ausências eventuais de quem continua participando.
+    grupo: obstaculos
+END ONTOLOGY
+
+ONTOLOGY divisao_de_tarefas
+    definicao: Repartição combinada das atividades da horta entre os participantes, de modo que nenhum deles fique sobrecarregado. Aplica-se quando a fonte relata distribuição acordada de responsabilidades; não se aplica a tarefas feitas por iniciativa isolada sem combinação coletiva.
+    grupo: organizacao_coletiva
+END ONTOLOGY
+
+ONTOLOGY falta_de_agua
+    definicao: Ausência de abastecimento de água no local de cultivo, obrigando a soluções improvisadas como carregar baldes de outros lugares. Aplica-se quando a fonte relata essa carência como dificuldade para manter a horta ou os participantes; não se aplica a interrupções eventuais e breves do fornecimento.
+    grupo: infraestrutura
+END ONTOLOGY
+
+ONTOLOGY inseguranca_fundiaria
+    definicao: Ausência de posse ou de garantia de uso do terreno onde se cultiva, gerando receio de perdê-lo a qualquer momento. Aplica-se quando a fonte relata essa incerteza como limitação ao cultivo ou ao investimento; não se aplica a conflitos pontuais sem ameaça à permanência no local.
+    grupo: terreno
+END ONTOLOGY
+
+ONTOLOGY oficina_de_compostagem
+    definicao: Atividade educativa sobre o aproveitamento de resíduos orgânicos, realizada em espaço como a escola, que aproxima pessoas da horta e muda práticas domésticas de separação do lixo. Aplica-se quando a fonte menciona a atividade formativa sobre esse tema; não se aplica à simples prática de compostar na horta sem atividade de ensino.
+    grupo: formacao_e_engajamento
+END ONTOLOGY
+
+ONTOLOGY planejamento_de_longo_prazo
+    definicao: Capacidade do grupo de projetar e investir em ações cujo retorno só se realiza ao longo de vários anos, como plantios duradouros ou melhorias permanentes na área. Aplica-se quando a fonte indica condições para planejar além do ciclo imediato; não se aplica à organização rotineira de tarefas.
+    grupo: fatores_de_continuidade
+END ONTOLOGY
+
+ONTOLOGY reuniao_mensal
+    definicao: Encontro coletivo periódico, realizado a cada mês, em que os participantes se organizam, dividem tarefas e podem acolher pessoas do bairro. Aplica-se a encontros regulares de coordenação do grupo; não se aplica a conversas informais ou mutirões de trabalho sem caráter deliberativo.
+    grupo: organizacao_coletiva
+END ONTOLOGY
+
+ONTOLOGY seguranca_do_terreno
+    definicao: Garantia formal ou estável de uso do espaço de cultivo, como um acordo com o proprietário, que permite planejar a longo prazo. Aplica-se quando a fonte menciona essa garantia como condição para a duração ou o planejamento da horta; não se aplica à simples ocupação informal sem garantia.
+    grupo: terreno
+END ONTOLOGY
+
+ONTOLOGY sentimento_de_pertencimento
+    definicao: Percepção dos participantes de fazer parte de um coletivo e de estar ligados a ele. Aplica-se quando a fonte relata esse vínculo subjetivo com o grupo; não se aplica à mera presença ou participação nas atividades sem menção a esse vínculo.
+    grupo: vinculo_social
+END ONTOLOGY
+
+ONTOLOGY sobrecarga
+    definicao: Concentração do trabalho da horta em poucas pessoas, que passam a acumular tarefas além do que conseguem sustentar. Aplica-se quando a fonte relata excesso de encargos sobre parte do grupo; não se aplica ao cansaço em si, que é sua consequência.
+    grupo: obstaculos
+END ONTOLOGY
+
+ONTOLOGY transmissao_de_saberes
+    definicao: Ensino de conhecimentos e práticas da horta dos participantes mais antigos para os recém-chegados. Aplica-se quando a fonte descreve aprendizagem entre membros do grupo; não se aplica a cursos ou oficinas conduzidos por instituições externas.
+    grupo: vinculos_no_grupo
+END ONTOLOGY

@@ -1,0 +1,1 @@
+{"definicao": "Concentração da organização e das decisões do grupo em um número reduzido de pessoas, de modo que o funcionamento coletivo fica vulnerável à saída ou ao afastamento delas. Aplica-se quando a fonte aponta essa concentração como fragilidade estrutural; não se aplica à simples troca de membros ao longo do tempo.", "grupo": "organizacao"}

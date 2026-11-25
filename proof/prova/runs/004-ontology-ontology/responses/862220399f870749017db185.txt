@@ -1,0 +1,1 @@
+{"definicao": "Capacidade do grupo de projetar e investir em ações cujo retorno só se realiza ao longo de vários anos, como plantios duradouros ou melhorias permanentes na área. Aplica-se quando a fonte indica condições para planejar além do ciclo imediato; não se aplica à organização rotineira de tarefas.", "grupo": "fatores_de_continuidade"}

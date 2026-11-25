@@ -1,0 +1,42 @@
+{
+  "accepted_files": {
+    "anotacoes/ent01.syn": "b35b52385cb6ee684030f950463da38f18d80f8a5aa3bb58cdb0cd24625b75a5"
+  },
+  "accepted_on": "2026-11-20",
+  "backend": "handoff",
+  "created_on": "2026-11-20",
+  "id": "001-document-ent01",
+  "inputs": {
+    "ent01": {
+      "kind": "document_text",
+      "path": "inputs/ent01.text.txt",
+      "raw": "inputs/ent01.txt",
+      "sha256": "83296fa61ceb6056cd62bd073cc417970b02594c77997fc4c4c45d777b52ce42",
+      "source": "fontes/ent01.txt"
+    }
+  },
+  "kind": "synesis-skill/run",
+  "mode": "document",
+  "model": "claude-opus-5-5 (Claude Code session)",
+  "outputs": {
+    "output/ent01.syn": "b35b52385cb6ee684030f950463da38f18d80f8a5aa3bb58cdb0cd24625b75a5"
+  },
+  "passes": 5,
+  "project_files_before": {
+    "prova.synp": "d46eaa589aca4f310899c0849d59b1cf604fc2e51524c37eeccb8c0c51c62358",
+    "referencias.bib": "97857f7b07de05b47eeedc67ab8fdacd609b3d72d0c726c1094c5ddd49107b54",
+    "template.synt": "36439b7f1ce7d805b939a65940e46dd13a5af5a4692a4c210b77eedf44885cff"
+  },
+  "project_state_before": "520d13c53a68e318b4858701c1510b1f1e4fe1c2aa6d225ce9acaabd2598c286",
+  "protocol": "synesis-skill/1",
+  "requests_answered": 3,
+  "status": "accepted",
+  "target": "ent01",
+  "unused_responses": [
+    "14778a74a9cb343b25dce077"
+  ],
+  "versions": {
+    "synesis": "0.15.0",
+    "synesis-coder": "0.15.0"
+  }
+}

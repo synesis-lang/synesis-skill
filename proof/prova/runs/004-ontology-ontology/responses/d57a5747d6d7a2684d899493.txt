@@ -1,0 +1,1 @@
+{"definicao": "Disponibilidade garantida de água no local de cultivo, por exemplo por torneira instalada ou fornecimento regular. Aplica-se quando a fonte menciona essa disponibilidade como condição para a manutenção ou o crescimento da horta; não se aplica a soluções improvisadas e precárias de abastecimento.", "grupo": "infraestrutura"}

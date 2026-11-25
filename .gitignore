@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Build output: the installable zip is attached to each GitHub Release, never versioned.
+dist/
+
+# Local backups, large media and secrets never go to the repository.
+_backup/
+*.mov
+.env
+.env.*
+!.env.example
+.claude/

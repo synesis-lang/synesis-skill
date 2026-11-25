@@ -1,0 +1,36 @@
+{
+  "correction": false,
+  "id": "a37c6bbfde46cffa3be36415",
+  "kind": "json",
+  "messages": [
+    {
+      "cache": true,
+      "content": "You are an expert in qualitative analysis and domain ontology.\nGenerate the structured VALUES of a Synesis ONTOLOGY entry for an analytical code, based on the semantic context derived from the already annotated corpus.\n\nOUTPUT CONTRACT:\n- Return ONLY a JSON object with the ONTOLOGY field values\n- Provide values only — do NOT write Synesis block keywords (ONTOLOGY, END ONTOLOGY, ITEM, TYPE), field names with colons, or indentation. The system assembles the block.\n- Omit OPTIONAL fields you have no content for; include all REQUIRED fields\n\nPROJECT CONTEXT:\nProva ponta a ponta da Skill do Synesis com três fontes fictícias sobre hortas comunitárias urbanas: duas entrevistas e um resumo de artigo.\n\nCompetency questions (what this project's structure must allow to answer):\n- Q1: Que fatores as fontes associam à continuidade de uma horta comunitária?\n- Q2: Que obstáculos as fontes relatam?\n\nONTOLOGY FIELDS (generate all REQUIRED fields; OPTIONAL only when relevant):\n\n  definicao (TEXT) [REQUIRED]:\n    Definition: Definição do conceito com critério de aplicação\n    Defina o conceito em uma ou duas frases.\n    Diga quando aplicar e, se ajudar, quando não aplicar.\n    Não use o nome do próprio conceito na definição.\n    Correto: \"Alteração duradoura na forma habitual de deslocamento. Não se aplica a uso eventual.\"\n    Errado: \"Mudança de hábito é quando o hábito muda.\"\n\n  grupo (TOPIC) [OPTIONAL]:\n    Definition: Tema amplo que reúne conceitos\n    Atribua um tema amplo que reúna vários conceitos.\n    Reutilize um tema existente sempre que possível.\n    Correto: comportamento\n    Errado: comportamento_de_quem_pedala_de_manha",
+      "role": "system"
+    },
+    {
+      "cache": false,
+      "content": "CODE: desistencia_de_participantes\n\nCORPUS USAGE: 3 occurrence(s) across 3 distinct source(s)\n\nRELATIONS STATED BY SOURCES (evidence of use; do not copy them as field values):\n  falta_de_agua -> CAUSA -> desistencia_de_participantes\n  desistencia_de_participantes -> CAUSA -> cansaco_dos_participantes\n\nCO-OCCURRENCES (codes in the same ITEM): cansaco_dos_participantes, falta_de_agua\n\nUSAGE EXAMPLES:\n  Example 1:\n    trecho: A rotatividade de voluntários foi o principal obstáculo relatado pelos grupos.\n    nota: A fonte aponta a saída e troca de voluntários como o obstáculo mais citado; responde diretamente à Q2.\n    codigos: desistencia_de_participantes\n  Example 2:\n    trecho: No primeiro ano a gente não tinha água, carregava balde da casa dos vizinhos, e muita gente desistiu por causa disso.\n    nota: A fonte atribui explicitamente a desistência de participantes à falta de água no terreno. Interpretação: a infraestrutura básica aparece como obstáculo à permanência no grupo (Q2).\n    codigos: desistencia_de_participantes\n    cadeia: falta_de_agua -> CAUSA -> desistencia_de_participantes\n  Example 3:\n    trecho: A cada seis meses metade dos voluntários é nova, e a gente tem que ensinar tudo de novo. Isso cansa quem fica.\n    nota: A fonte relata a rotatividade de voluntários como obstáculo que exige reensinar e esgota quem permanece (Q2); sugere ameaça à continuidade pelo desgaste do núcleo estável.\n    codigos: desistencia_de_participantes\n    cadeia: desistencia_de_participantes -> CAUSA -> cansaco_dos_participantes\n\nGenerate the ONTOLOGY entry for code 'desistencia_de_participantes'.",
+      "role": "user"
+    }
+  ],
+  "schema": {
+    "additionalProperties": false,
+    "properties": {
+      "definicao": {
+        "type": "string"
+      },
+      "grupo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "definicao",
+      "grupo"
+    ],
+    "type": "object"
+  }
+}

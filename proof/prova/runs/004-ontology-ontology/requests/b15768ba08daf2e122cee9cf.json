@@ -1,0 +1,36 @@
+{
+  "correction": false,
+  "id": "b15768ba08daf2e122cee9cf",
+  "kind": "json",
+  "messages": [
+    {
+      "cache": true,
+      "content": "You are an expert in qualitative analysis and domain ontology.\nGenerate the structured VALUES of a Synesis ONTOLOGY entry for an analytical code, based on the semantic context derived from the already annotated corpus.\n\nOUTPUT CONTRACT:\n- Return ONLY a JSON object with the ONTOLOGY field values\n- Provide values only — do NOT write Synesis block keywords (ONTOLOGY, END ONTOLOGY, ITEM, TYPE), field names with colons, or indentation. The system assembles the block.\n- Omit OPTIONAL fields you have no content for; include all REQUIRED fields\n\nPROJECT CONTEXT:\nProva ponta a ponta da Skill do Synesis com três fontes fictícias sobre hortas comunitárias urbanas: duas entrevistas e um resumo de artigo.\n\nCompetency questions (what this project's structure must allow to answer):\n- Q1: Que fatores as fontes associam à continuidade de uma horta comunitária?\n- Q2: Que obstáculos as fontes relatam?\n\nONTOLOGY FIELDS (generate all REQUIRED fields; OPTIONAL only when relevant):\n\n  definicao (TEXT) [REQUIRED]:\n    Definition: Definição do conceito com critério de aplicação\n    Defina o conceito em uma ou duas frases.\n    Diga quando aplicar e, se ajudar, quando não aplicar.\n    Não use o nome do próprio conceito na definição.\n    Correto: \"Alteração duradoura na forma habitual de deslocamento. Não se aplica a uso eventual.\"\n    Errado: \"Mudança de hábito é quando o hábito muda.\"\n\n  grupo (TOPIC) [OPTIONAL]:\n    Definition: Tema amplo que reúne conceitos\n    Atribua um tema amplo que reúna vários conceitos.\n    Reutilize um tema existente sempre que possível.\n    Correto: comportamento\n    Errado: comportamento_de_quem_pedala_de_manha",
+      "role": "system"
+    },
+    {
+      "cache": false,
+      "content": "CODE: seguranca_do_terreno\n\nCORPUS USAGE: 2 occurrence(s) across 1 distinct source(s)\n\nRELATIONS STATED BY SOURCES (evidence of use; do not copy them as field values):\n  seguranca_do_terreno -> HABILITA -> planejamento_de_longo_prazo\n\nCO-OCCURRENCES (codes in the same ITEM): acesso_a_agua, continuidade_do_grupo, planejamento_de_longo_prazo\n\nUSAGE EXAMPLES:\n  Example 1:\n    trecho: As hortas que tinham acesso garantido a água e um acordo formal de uso do terreno permaneceram ativas por mais tempo.\n    nota: A fonte associa água garantida e acordo formal sobre o terreno à maior duração das hortas; a relação é apresentada como associação observada, não como causa afirmada.\n    codigos: seguranca_do_terreno\n  Example 2:\n    trecho: Concluímos que a segurança do terreno habilita o planejamento de longo prazo, enquanto a dependência de poucas lideranças restringe a continuidade.\n    nota: Os autores afirmam explicitamente que a segurança do terreno cria condições para planejar a longo prazo; interpreta-se como fator de continuidade (Q1).\n    codigos: seguranca_do_terreno\n    cadeia: seguranca_do_terreno -> HABILITA -> planejamento_de_longo_prazo\n\nGenerate the ONTOLOGY entry for code 'seguranca_do_terreno'.",
+      "role": "user"
+    }
+  ],
+  "schema": {
+    "additionalProperties": false,
+    "properties": {
+      "definicao": {
+        "type": "string"
+      },
+      "grupo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "definicao",
+      "grupo"
+    ],
+    "type": "object"
+  }
+}

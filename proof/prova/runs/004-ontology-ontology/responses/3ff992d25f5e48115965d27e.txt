@@ -1,0 +1,1 @@
+{"definicao": "Repartição combinada das atividades da horta entre os participantes, de modo que nenhum deles fique sobrecarregado. Aplica-se quando a fonte relata distribuição acordada de responsabilidades; não se aplica a tarefas feitas por iniciativa isolada sem combinação coletiva.", "grupo": "organizacao_coletiva"}

@@ -1,0 +1,1 @@
+{"definicao": "Restrição do plantio a culturas de colheita rápida, como hortaliças e temperos, em lugar de espécies que exigem anos para produzir. Aplica-se quando a fonte relata essa limitação como escolha ou imposição do grupo; não se aplica à simples menção de hortaliças cultivadas sem indicar restrição.", "grupo": "obstaculos"}

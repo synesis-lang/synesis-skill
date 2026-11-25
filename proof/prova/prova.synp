@@ -1,0 +1,20 @@
+PROJECT prova_hortas
+TEMPLATE "template.synt"
+INCLUDE BIBLIOGRAPHY "referencias.bib"
+INCLUDE ANNOTATIONS "anotacoes"
+INCLUDE ONTOLOGY "ontologia"
+
+DESCRIPTION
+Prova ponta a ponta da Skill do Synesis com três fontes fictícias sobre hortas comunitárias urbanas: duas entrevistas e um resumo de artigo.
+END DESCRIPTION
+
+QUESTIONS
+    Q1: Que fatores as fontes associam à continuidade de uma horta comunitária?
+    Q2: Que obstáculos as fontes relatam?
+END QUESTIONS
+
+EXPORT JSON
+    OUTPUT "saida/prova.json"
+    GENERATED_AT "2026-11-20T00:00:00Z"
+END EXPORT
+END PROJECT

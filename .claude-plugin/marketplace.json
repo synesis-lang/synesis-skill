@@ -1,0 +1,11 @@
+{
+  "name": "synesis-lang",
+  "owner": { "name": "Synesis Language Organization" },
+  "plugins": [
+    {
+      "name": "synesis",
+      "source": "./plugin",
+      "description": "Synesis for researchers: install, design, code, validate and audit qualitative research projects."
+    }
+  ]
+}

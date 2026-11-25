@@ -1,0 +1,38 @@
+SOURCE @ent01
+    descricao: Entrevista com participante de uma horta comunitária urbana instalada num terreno atrás de uma escola, que relata sua experiência no grupo.
+END SOURCE
+
+ITEM @ent01
+    trecho: No primeiro ano a gente não tinha água, carregava balde da casa dos vizinhos, e muita gente desistiu por causa disso.
+    nota: A fonte atribui explicitamente a desistência de participantes à falta de água no terreno. Interpretação: a infraestrutura básica aparece como obstáculo à permanência no grupo (Q2).
+    codigos: falta_de_agua, desistencia_de_participantes
+    cadeia: falta_de_agua -> CAUSA -> desistencia_de_participantes
+END ITEM
+
+ITEM @ent01
+    trecho: Quando a prefeitura instalou uma torneira, o grupo voltou a crescer.
+    nota: A fonte liga a instalação da torneira pela prefeitura à retomada do crescimento do grupo. Interpretação: o apoio do poder público em infraestrutura aparece como condição para a continuidade da horta (Q1).
+    codigos: apoio_da_prefeitura, acesso_a_agua, crescimento_do_grupo
+    cadeia: acesso_a_agua -> HABILITA -> crescimento_do_grupo
+END ITEM
+
+ITEM @ent01
+    trecho: O que segura o grupo é a reunião do primeiro sábado do mês. Ali a gente divide as tarefas e ninguém fica sobrecarregado.
+    nota: A fonte aponta a reunião mensal como o que mantém o grupo, por permitir dividir tarefas. Interpretação: a organização coletiva regular funciona como mecanismo de continuidade (Q1).
+    codigos: reuniao_mensal, divisao_de_tarefas, continuidade_do_grupo
+    cadeia: reuniao_mensal -> HABILITA -> divisao_de_tarefas -> HABILITA -> continuidade_do_grupo
+END ITEM
+
+ITEM @ent01
+    trecho: Sem essa reunião, sobrava tudo para duas ou três pessoas, e elas cansavam.
+    nota: A fonte descreve que, sem a reunião, o trabalho se concentrava em poucas pessoas e levava ao cansaço. Interpretação: a sobrecarga aparece como risco à continuidade quando falta coordenação (Q1, Q2).
+    codigos: sobrecarga, cansaco_dos_participantes, reuniao_mensal
+    cadeia: sobrecarga -> CAUSA -> cansaco_dos_participantes
+END ITEM
+
+ITEM @ent01
+    trecho: A maior dificuldade é que o terreno não é nosso. A gente tem medo de plantar árvore frutífera e perder tudo se o dono aparecer. Por isso só plantamos coisa de ciclo curto, alface, couve, cheiro-verde.
+    nota: A fonte identifica a falta de posse do terreno como a maior dificuldade e afirma que ela limita o plantio a culturas de ciclo curto. Interpretação: a insegurança fundiária restringe investimentos de longo prazo na horta (Q2).
+    codigos: inseguranca_fundiaria, cultivo_de_ciclo_curto
+    cadeia: inseguranca_fundiaria -> CAUSA -> cultivo_de_ciclo_curto
+END ITEM

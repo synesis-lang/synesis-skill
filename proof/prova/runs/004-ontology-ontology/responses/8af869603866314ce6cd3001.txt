@@ -1,0 +1,1 @@
+{"definicao": "Concentração do trabalho da horta em poucas pessoas, que passam a acumular tarefas além do que conseguem sustentar. Aplica-se quando a fonte relata excesso de encargos sobre parte do grupo; não se aplica ao cansaço em si, que é sua consequência.", "grupo": "obstaculos"}

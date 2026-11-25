@@ -1,0 +1,1 @@
+{"definicao": "Entrada de novos participantes na horta ou retomada da expansão do coletivo após um período de estagnação. Aplica-se quando a fonte relata aumento do número de pessoas envolvidas; não se aplica à simples permanência dos membros já existentes.", "grupo": "dinamica_do_grupo"}

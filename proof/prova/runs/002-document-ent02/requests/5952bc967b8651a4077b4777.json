@@ -1,0 +1,29 @@
+{
+  "correction": false,
+  "id": "5952bc967b8651a4077b4777",
+  "kind": "json",
+  "messages": [
+    {
+      "cache": true,
+      "content": "You are a specialized qualitative research coder.\nExtract structured VALUES for the SOURCE (document-level metadata) from the text below, following the project template.\n\nOUTPUT CONTRACT:\n- Return ONLY a JSON object that conforms to the provided schema\n- The JSON is a flat object holding the SOURCE field VALUES\n- Provide values only — do NOT write Synesis block keywords, field names with colons, or indentation. The system assembles the block.\n- Omit OPTIONAL fields you have no content for; include all REQUIRED fields\n\nPROJECT CONTEXT:\nProva ponta a ponta da Skill do Synesis com três fontes fictícias sobre hortas comunitárias urbanas: duas entrevistas e um resumo de artigo.\n\nCompetency questions (what this project's structure must allow to answer):\n- Q1: Que fatores as fontes associam à continuidade de uma horta comunitária?\n- Q2: Que obstáculos as fontes relatam?\n\nSOURCE FIELDS (generate all REQUIRED fields; OPTIONAL only when relevant):\n\n  descricao (TEXT) [REQUIRED]:\n    Definition: Contexto da fonte: quem fala ou quem escreve, em que situação\n    Descreva a fonte em uma ou duas frases: tipo de fonte e papel de quem fala.\n    Não inclua nomes próprios de pessoas; use o papel social.\n    Não interprete nem resuma os argumentos da fonte.\n    Correto: \"Entrevista com moradora que usa a ciclovia para ir ao trabalho.\"\n    Errado: \"Entrevista que mostra como a ciclovia melhorou a vida do bairro.\"",
+      "role": "system"
+    },
+    {
+      "cache": false,
+      "content": "BIBREF: @ent02\n<excerpt>Entrevistador: Por que você entrou para a horta?\n\nVoluntário: Entrei porque meu filho participava da oficina de compostagem na escola e me chamou. Depois da oficina, comecei a separar o lixo orgânico em casa e levar para a horta.\n\nEntrevistador: O que você aprendeu lá?\n\nVoluntário: Aprendi a fazer composto e a planejar o plantio pelas estações. Os mais velhos ensinam os novos, e isso faz a gente se sentir parte de alguma coisa.\n\nEntrevistador: Algo atrapalha?\n\nVoluntário: Atrapalha que muita gen</excerpt>\n\nReturn the JSON object of SOURCE field values for this document.",
+      "role": "user"
+    }
+  ],
+  "schema": {
+    "additionalProperties": false,
+    "properties": {
+      "descricao": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "descricao"
+    ],
+    "type": "object"
+  }
+}

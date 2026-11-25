@@ -1,0 +1,18 @@
+{
+  "correction": false,
+  "id": "abb8b486d69696fe8e3c9b0b",
+  "kind": "text",
+  "messages": [
+    {
+      "cache": true,
+      "content": "You are a qualitative research coder.\nGenerate ONLY one Synesis SOURCE block for the document below.\nDo NOT generate ITEM, ONTOLOGY or any other block type.\nDo NOT use markdown or extra formatting.\n\nSOURCE FIELDS:\n  descricao (TEXT) [REQUIRED]: Definition: Contexto da fonte: quem fala ou quem escreve, em que situação\n    Descreva a fonte em uma ou duas frases: tipo de fonte e papel de quem fala.\n    Não inclua nomes próprios de pessoas; use o papel social.\n    Não interprete nem resuma os argumentos da fonte.\n    Correto: \"Entrevista com moradora que usa a ciclovia para ir ao trabalho.\"\n    Errado: \"Entrevista que mostra como a ciclovia melhorou a vida do bairro.\"\n\nFORMAT:\n  SOURCE @{bibref}\n    {field}: {value}\n  END SOURCE",
+      "role": "system"
+    },
+    {
+      "cache": false,
+      "content": "BIBREF: @ent02\n<excerpt>Entrevistador: Por que você entrou para a horta?\n\nVoluntário: Entrei porque meu filho participava da oficina de compostagem na escola e me chamou. Depois da oficina, comecei a separar o lixo orgânico em casa e levar para a horta.\n\nEntrevistador: O que você aprendeu lá?\n\nVoluntário: Aprendi a fazer composto e a planejar o plantio pelas estações. Os mais velhos ensinam os novos, e isso faz a gente se sentir parte de alguma coisa.\n\nEntrevistador: Algo atrapalha?\n\nVoluntário: Atrapalha que muita gen</excerpt>\n\nGenerate the SOURCE block for this document.",
+      "role": "user"
+    }
+  ],
+  "schema": null
+}

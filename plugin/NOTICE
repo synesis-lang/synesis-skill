@@ -1,0 +1,15 @@
+Synesis Skill — Claude plugin for the Synesis language
+Copyright 2026 Christian Maciel De Britto
+https://synesis-lang.org
+
+This product was developed for the Synesis language project (https://synesis-lang.org).
+It runs the published Synesis packages (synesis, synesis-coder, synesis-help, synesis-graph),
+which are separate works under their own license (AGPL-3.0-only with the Synesis Data-Output
+Exception). They are installed from PyPI and are not part of this plugin.
+
+The file skills/synesis/references/language.md is generated from the Synesis documentation
+(https://synesis-lang.org), written by the same author, and is provided here under the same
+Apache License 2.0.
+
+If you use Synesis in academic work, please cite it: see the CITATION.cff file of the Synesis
+repositories (https://github.com/synesis-lang).

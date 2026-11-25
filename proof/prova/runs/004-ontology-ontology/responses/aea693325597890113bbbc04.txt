@@ -1,0 +1,1 @@
+{"definicao": "Ausência de posse ou de garantia de uso do terreno onde se cultiva, gerando receio de perdê-lo a qualquer momento. Aplica-se quando a fonte relata essa incerteza como limitação ao cultivo ou ao investimento; não se aplica a conflitos pontuais sem ameaça à permanência no local.", "grupo": "terreno"}

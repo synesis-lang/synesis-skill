@@ -1,0 +1,1 @@
+{"definicao": "Ensino de conhecimentos e práticas da horta dos participantes mais antigos para os recém-chegados. Aplica-se quando a fonte descreve aprendizagem entre membros do grupo; não se aplica a cursos ou oficinas conduzidos por instituições externas.", "grupo": "vinculos_no_grupo"}

@@ -1,0 +1,85 @@
+{
+  "correction": false,
+  "id": "a1d7d7d3c3ac40e7119f8c18",
+  "kind": "json",
+  "messages": [
+    {
+      "cache": true,
+      "content": "You are a specialized qualitative research coder.\nExtract structured VALUES for qualitative annotations from the text below, following the project template.\n\nOUTPUT CONTRACT:\n- Return ONLY a JSON object that conforms to the provided schema\n- The JSON has an `items` array; each element holds the field VALUES of one annotation, as defined by the ITEM FIELDS below\n- Provide values only — do NOT write Synesis block keywords, field names with colons, indentation, or chain arrows. The system assembles the block.\n- For CHAIN fields, return a list of hops; each hop is {\"source\": concept, \"relation\": one allowed relation, \"target\": concept}\n- Omit OPTIONAL fields you have no content for; include all REQUIRED fields\n\nPROJECT CONTEXT:\nProva ponta a ponta da Skill do Synesis com três fontes fictícias sobre hortas comunitárias urbanas: duas entrevistas e um resumo de artigo.\n\nCompetency questions (what this project's structure must allow to answer):\n- Q1: Que fatores as fontes associam à continuidade de uma horta comunitária?\n- Q2: Que obstáculos as fontes relatam?\n\nITEM FIELDS (generate all REQUIRED fields; OPTIONAL only when relevant):\n\n  trecho (QUOTATION) [REQUIRED]:\n    Definition: Trecho copiado literalmente da fonte\n    Copie de uma a três frases contínuas, exatamente como aparecem na fonte.\n    Não corrija, não resuma, não junte frases distantes.\n    O trecho precisa ser compreensível sozinho.\n    Correto: \"Depois que pintaram a faixa, comecei a ir de bicicleta todo dia.\"\n    Errado: \"A moradora passou a usar a bicicleta diariamente após a faixa.\"\n\n  nota (MEMO) [REQUIRED]:\n    Definition: Memo analítico sobre o trecho\n    Explique em uma ou duas frases por que o trecho importa para as questões do projeto.\n    Separe o que a fonte diz da sua interpretação.\n    Não repita o trecho com outras palavras.\n    Correto: \"A fonte associa a infraestrutura à mudança de hábito; sugere efeito de convite.\"\n    Errado: \"A moradora fala que começou a pedalar.\"\n\n  codigos (CODE) [REQUIRED]:\n    Definition: Conceitos aplicados ao trecho\n    Aplique de um a três conceitos sustentados pelo trecho.\n    Reutilize conceitos já existentes antes de criar um novo.\n    Nomes de conceito em minúsculas, com sublinhado entre palavras.\n    Correto: mudanca_de_habito, infraestrutura_cicloviaria\n    Errado: Mudança de Hábito, ciclovia_boa\n\n  cadeia (CHAIN) [OPTIONAL]:\n    Definition: Relação entre conceitos afirmada pela fonte\n    Registre uma cadeia só quando a fonte afirma a relação, não quando você a deduz.\n    A origem é a causa ou condição; o destino é o efeito.\n    Use os mesmos nomes de conceito do campo codigos.\n    Correto: infraestrutura_cicloviaria -> HABILITA -> mudanca_de_habito\n    Errado: mudanca_de_habito -> CAUSA -> infraestrutura_cicloviaria\n    Sem relação afirmada na fonte, deixe o campo vazio.\n    Available relations (use only these):\n      CAUSA: Um fator produz diretamente outro\n      HABILITA: Um fator cria condições para outro\n      RESTRINGE: Um fator bloqueia ou dificulta outro\n    Format: a list of hops {source, relation, target}; consecutive hops of one path share a concept. No spaces in concept names.",
+      "role": "system"
+    },
+    {
+      "cache": false,
+      "content": "BIBREF: @ent01\n<text>Entrevistadora: Como a horta começou?\n\nParticipante: A horta começou num terreno abandonado atrás da escola. No primeiro ano a gente não tinha água, carregava balde da casa dos vizinhos, e muita gente desistiu por causa disso. Quando a prefeitura instalou uma torneira, o grupo voltou a crescer.\n\nEntrevistadora: O que mantém o grupo hoje?\n\nParticipante: O que segura o grupo é a reunião do primeiro sábado do mês. Ali a gente divide as tarefas e ninguém fica sobrecarregado. Sem essa reunião, sobrava tudo para duas ou três pessoas, e elas cansavam.\n\nEntrevistadora: E as dificuldades?\n\nParticipante: A maior dificuldade é que o terreno não é nosso. A gente tem medo de plantar árvore frutífera e perder tudo se o dono aparecer. Por isso só plantamos coisa de ciclo curto, alface, couve, cheiro-verde.</text>\n\nReturn the JSON object of values for the corresponding annotation(s).",
+      "role": "user"
+    }
+  ],
+  "schema": {
+    "additionalProperties": false,
+    "properties": {
+      "items": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "cadeia": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "relation": {
+                    "enum": [
+                      "CAUSA",
+                      "HABILITA",
+                      "RESTRINGE"
+                    ]
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "target": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "source",
+                  "relation",
+                  "target"
+                ],
+                "type": "object"
+              },
+              "minItems": 1,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "codigos": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "nota": {
+              "type": "string"
+            },
+            "trecho": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "trecho",
+            "nota",
+            "codigos",
+            "cadeia"
+          ],
+          "type": "object"
+        },
+        "minItems": 1,
+        "type": "array"
+      }
+    },
+    "required": [
+      "items"
+    ],
+    "type": "object"
+  }
+}

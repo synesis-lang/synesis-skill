@@ -1,0 +1,36 @@
+{
+  "correction": false,
+  "id": "1dd77fff82564cf3c72b6c3b",
+  "kind": "json",
+  "messages": [
+    {
+      "cache": true,
+      "content": "You are an expert in qualitative analysis and domain ontology.\nGenerate the structured VALUES of a Synesis ONTOLOGY entry for an analytical code, based on the semantic context derived from the already annotated corpus.\n\nOUTPUT CONTRACT:\n- Return ONLY a JSON object with the ONTOLOGY field values\n- Provide values only — do NOT write Synesis block keywords (ONTOLOGY, END ONTOLOGY, ITEM, TYPE), field names with colons, or indentation. The system assembles the block.\n- Omit OPTIONAL fields you have no content for; include all REQUIRED fields\n\nPROJECT CONTEXT:\nProva ponta a ponta da Skill do Synesis com três fontes fictícias sobre hortas comunitárias urbanas: duas entrevistas e um resumo de artigo.\n\nCompetency questions (what this project's structure must allow to answer):\n- Q1: Que fatores as fontes associam à continuidade de uma horta comunitária?\n- Q2: Que obstáculos as fontes relatam?\n\nONTOLOGY FIELDS (generate all REQUIRED fields; OPTIONAL only when relevant):\n\n  definicao (TEXT) [REQUIRED]:\n    Definition: Definição do conceito com critério de aplicação\n    Defina o conceito em uma ou duas frases.\n    Diga quando aplicar e, se ajudar, quando não aplicar.\n    Não use o nome do próprio conceito na definição.\n    Correto: \"Alteração duradoura na forma habitual de deslocamento. Não se aplica a uso eventual.\"\n    Errado: \"Mudança de hábito é quando o hábito muda.\"\n\n  grupo (TOPIC) [OPTIONAL]:\n    Definition: Tema amplo que reúne conceitos\n    Atribua um tema amplo que reúna vários conceitos.\n    Reutilize um tema existente sempre que possível.\n    Correto: comportamento\n    Errado: comportamento_de_quem_pedala_de_manha",
+      "role": "system"
+    },
+    {
+      "cache": false,
+      "content": "CODE: oficina_de_compostagem\n\nCORPUS USAGE: 1 occurrence(s) across 1 distinct source(s)\n\nRELATIONS STATED BY SOURCES (evidence of use; do not copy them as field values):\n  oficina_de_compostagem -> HABILITA -> crescimento_do_grupo\n\nCO-OCCURRENCES (codes in the same ITEM): crescimento_do_grupo\n\nUSAGE EXAMPLES:\n  Example 1:\n    trecho: Entrei porque meu filho participava da oficina de compostagem na escola e me chamou. Depois da oficina, comecei a separar o lixo orgânico em casa e levar para a horta.\n    nota: A fonte liga a entrada na horta a um convite familiar vindo de uma oficina escolar; sugere que vínculos externos (escola, família) funcionam como porta de entrada e ampliam o grupo.\n    codigos: oficina_de_compostagem\n    cadeia: oficina_de_compostagem -> HABILITA -> crescimento_do_grupo\n\nGenerate the ONTOLOGY entry for code 'oficina_de_compostagem'.",
+      "role": "user"
+    }
+  ],
+  "schema": {
+    "additionalProperties": false,
+    "properties": {
+      "definicao": {
+        "type": "string"
+      },
+      "grupo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "definicao",
+      "grupo"
+    ],
+    "type": "object"
+  }
+}

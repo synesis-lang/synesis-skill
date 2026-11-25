@@ -1,0 +1,1 @@
+{"definicao": "Desgaste físico ou emocional relatado por quem permanece na horta, decorrente do acúmulo de trabalho ou da necessidade de reensinar novatos. Aplica-se quando a fonte descreve esgotamento de membros ativos; não se aplica à saída de participantes em si.", "grupo": "obstaculos"}

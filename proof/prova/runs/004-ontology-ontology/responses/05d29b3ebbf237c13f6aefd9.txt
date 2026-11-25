@@ -1,0 +1,1 @@
+{"definicao": "Ação do poder público municipal que fornece à horta infraestrutura ou recursos materiais, como a instalação de uma torneira. Aplica-se quando a fonte atribui a iniciativa ao governo local; não se aplica a ajuda de vizinhos, escolas ou outras organizações.", "grupo": "condicoes_externas"}

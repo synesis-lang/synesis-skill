@@ -1,0 +1,1 @@
+{"definicao": "Permanência da horta e do coletivo em atividade ao longo do tempo, mantendo participantes e funcionamento. Aplica-se quando a fonte trata da duração, manutenção ou ameaça à existência do grupo; não se aplica a resultados pontuais de produção.", "grupo": "fatores_de_continuidade"}

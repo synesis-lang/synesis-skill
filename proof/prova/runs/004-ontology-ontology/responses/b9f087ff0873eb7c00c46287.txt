@@ -1,0 +1,1 @@
+{"definicao": "Percepção dos participantes de fazer parte de um coletivo e de estar ligados a ele. Aplica-se quando a fonte relata esse vínculo subjetivo com o grupo; não se aplica à mera presença ou participação nas atividades sem menção a esse vínculo.", "grupo": "vinculo_social"}

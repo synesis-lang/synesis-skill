@@ -1,0 +1,1 @@
+{"definicao": "Ausência de abastecimento de água no local de cultivo, obrigando a soluções improvisadas como carregar baldes de outros lugares. Aplica-se quando a fonte relata essa carência como dificuldade para manter a horta ou os participantes; não se aplica a interrupções eventuais e breves do fornecimento.", "grupo": "infraestrutura"}

@@ -1,0 +1,4 @@
+.env
+dashboard/
+saida/
+__pycache__/

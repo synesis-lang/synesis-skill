@@ -1,0 +1,1 @@
+{"definicao": "Saída de voluntários do grupo, seja por abandono definitivo, seja pela rotatividade que renova constantemente parte dos membros. Aplica-se quando a fonte relata pessoas deixando a horta ou sendo substituídas; não se aplica a ausências eventuais de quem continua participando.", "grupo": "obstaculos"}

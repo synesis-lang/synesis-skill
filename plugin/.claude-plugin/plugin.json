@@ -1,0 +1,13 @@
+{
+  "name": "synesis",
+  "displayName": "Synesis for researchers",
+  "version": "0.2.0",
+  "description": "Run qualitative research projects in the Synesis language: install the tools, design templates with guidelines, code sources with synesis-coder (API or your own Claude session), validate, anchor quotations, read the files in a friendly project view and audit the result in an offline dashboard.",
+  "author": {
+    "name": "Synesis Language Organization",
+    "url": "https://synesis-lang.org"
+  },
+  "homepage": "https://synesis-lang.org",
+  "repository": "https://github.com/synesis-lang/synesis-skill",
+  "license": "Apache-2.0"
+}
