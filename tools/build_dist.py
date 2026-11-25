@@ -93,6 +93,7 @@ def build() -> Path:
         for f in files:
             info = zipfile.ZipInfo(f.relative_to(ROOT).as_posix(), date_time=FIXED_TIME)
             info.external_attr = (0o755 if f.suffix in {".sh", ".py"} else 0o644) << 16
+            info.create_system = 3          # Unix, whatever the builder: the zip is byte-identical on any OS
             info.compress_type = zipfile.ZIP_DEFLATED
             zf.writestr(info, f.read_bytes())
     print(f"{out.relative_to(REPO)}  {len(files)} files  {out.stat().st_size:,} bytes")
