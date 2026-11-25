@@ -17,6 +17,11 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         python-version: ['3.10', '3.12']
     steps:
+    # The proof records hashes of files written with LF line endings: on Windows, keep the checkout
+    # byte-for-byte (no .gitattributes: the directory checklist refuses attributes that rewrite content).
+    - name: Keep line endings as committed
+      run: git config --global core.autocrlf false
+
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
