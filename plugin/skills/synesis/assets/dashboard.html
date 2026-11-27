@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Synesis audit</title>
+<title>Synesis results</title>
 <style>
 :root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a65;--line:#dedbd2;--card:#ffffff;--accent:#2f5d8a;
 --ok:#2e7d4f;--warn:#a26a00;--bad:#b3261e;--chip:#eef2f6}
@@ -53,8 +53,14 @@ const T = PT ? {
  ready:"Pronto: sem erros, sem avisos, citações ancoradas, nada desatualizado.",
  notready:"Com pendências — veja a aba Qualidade.",errors:"erros",warnings:"avisos",
  found:"encontrada",not_found:"não encontrada",unverifiable:"não verificável",
- correct:"correto",wrong:"incorreto",doubt:"dúvida",note:"nota",exportm:"Exportar marcações",importm:"Importar marcações",
- unsaved:"marcações com alterações não exportadas — exporte para registrá-las no projeto",search:"Buscar",
+ results:"Resultados",review:"Conferência",search:"Buscar",
+ noreview:"Nenhuma conferência importada. Peça ao Claude: «Quero conferir uma amostra das anotações».",
+ rsample:"Amostra",rof:"de",rannot:"anotações",rrater:"Avaliador",rjudged:"julgadas",rapproved:"aprovadas",rrejected:"reprovadas",rdoubt:"dúvidas",
+ rrate:"reprovação observada na amostra",rint:"intervalo de 95% da amostra",rrule3:"nenhuma reprovação na amostra (regra de três: abaixo de",
+ rweighted:"estimativa para o projeto, ponderada pelo tamanho dos grupos (sem intervalo)",rprop:"correções propostas",
+ rchanged:"anotações da amostra que mudaram no projeto depois do sorteio",rreasons:"Motivos",rgroups:"Por grupo",
+ ragree:"Concordância entre avaliadores",rpct:"concordância",rstale:"feita sobre uma versão anterior do projeto",
+ reasons:{ambiguous_instruction:"orientação do template ambígua",model_failure:"erro do modelo",source_conversion:"problema no texto da fonte",interpretive_divergence:"divergência de interpretação",other:"outro"},
  evidence:"evidências",nodef:"sem definição no organizador",noq:"O projeto não declara QUESTIONS.",
  diag:"Diagnósticos do compilador",anch:"Ancoragem das citações",stale:"Desatualizado",runs:"Execuções",
  decisions:"Decisões",template:"Template",noguide:"SEM GUIDELINES",mline:"Valores em várias linhas (o compilador descarta a continuação)",
@@ -64,14 +70,21 @@ const T = PT ? {
  ready:"Ready: no errors, no warnings, quotations anchored, nothing stale.",
  notready:"Open issues — see the Quality tab.",errors:"errors",warnings:"warnings",
  found:"found",not_found:"not found",unverifiable:"unverifiable",
- correct:"correct",wrong:"wrong",doubt:"doubt",note:"note",exportm:"Export marks",importm:"Import marks",
- unsaved:"marks with unexported changes — export them to record them in the project",search:"Search",
+ results:"Results",review:"Review",search:"Search",
+ noreview:"No review imported. Ask Claude: “I want to review a sample of the annotations”.",
+ rsample:"Sample",rof:"of",rannot:"annotations",rrater:"Rater",rjudged:"judged",rapproved:"approved",rrejected:"rejected",rdoubt:"doubt",
+ rrate:"rejection observed in the sample",rint:"95% interval of the sample",rrule3:"no rejection in the sample (rule of three: below",
+ rweighted:"estimate for the project, weighted by group size (no interval)",rprop:"corrections proposed",
+ rchanged:"sampled annotations that changed in the project after the draw",rreasons:"Reasons",rgroups:"By group",
+ ragree:"Agreement between raters",rpct:"agreement",rstale:"made on an earlier version of the project",
+ reasons:{ambiguous_instruction:"ambiguous template instruction",model_failure:"model error",source_conversion:"damaged source text",interpretive_divergence:"different interpretation",other:"other"},
  evidence:"evidence",nodef:"no definition in the organizing model",noq:"The project declares no QUESTIONS.",
  diag:"Compiler diagnostics",anch:"Quotation anchoring",stale:"Out of date",runs:"Runs",
  decisions:"Decisions",template:"Template",noguide:"NO GUIDELINES",mline:"Multi-line values (the compiler drops the continuation)",
  normalized:"compared after normalization",literal:"literal comparison",none:"none",model:"model",backend:"backend"
 };
 document.documentElement.lang = PT ? "pt" : "en";
+document.title = (PT ? "Resultados" : "Results") + " · Synesis";
 
 function el(tag, attrs, ...kids){const e=document.createElement(tag);
  for(const [k,v] of Object.entries(attrs||{})){if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v);}
@@ -83,34 +96,19 @@ const QF = fieldsOf("QUOTATION"), CF = fieldsOf("CODE"), HF = fieldsOf("CHAIN"),
 const asList = v => v == null ? [] : (Array.isArray(v) ? v : [v]);
 const anchorBy = {}; for(const r of (D.anchoring.results||[])) (anchorBy[r.item] = anchorBy[r.item] || []).push(r);
 
-/* ---- marks: localStorage is only a draft; the exported file is the record ---- */
-const KEY = "synesis-marks:" + D.project.name;
-let marks = {}; for(const m of (D.marks||[])) marks[m.kind+":"+m.target] = m;
-let dirty = false;
-try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.marks){ for(const m of s.marks) marks[m.kind+":"+m.target]=m; dirty = !!s.dirty; } } catch(e) {}
-function saveDraft(){ try{ localStorage.setItem(KEY, JSON.stringify({dirty, marks:Object.values(marks)})); }catch(e){} banners(); }
-function setMark(kind, target, patch){ const k=kind+":"+target; marks[k]=Object.assign({kind,target,verdict:null,note:"",state:D.project.state}, marks[k]||{}, patch, {state:D.project.state}); dirty=true; saveDraft(); }
-function exportMarks(){ const blob = new Blob([JSON.stringify({kind:"synesis-skill/marks",project:D.project.name,marks:Object.values(marks)},null,2)],{type:"application/json"});
- const a = el("a",{href:URL.createObjectURL(blob),download:D.project.name+"-marks.json"}); document.body.append(a); a.click(); a.remove(); dirty=false; saveDraft(); }
-function importMarks(file){ const r = new FileReader(); r.onload = () => { try{ const d = JSON.parse(r.result); for(const m of (d.marks||[])) marks[m.kind+":"+m.target]=m; dirty=true; saveDraft(); show(current); }catch(e){ alert(e); } }; r.readAsText(file); }
-function markBox(kind, target){ const m = marks[kind+":"+target] || {};
- const btn = (v,label) => el("button",{class: m.verdict===v?"sel":"", onclick:()=>{setMark(kind,target,{verdict:v}); show(current);}}, label);
- const inp = el("input",{type:"text",placeholder:T.note,value:m.note||""}); inp.addEventListener("change",()=>setMark(kind,target,{note:inp.value}));
- return el("div",{class:"marks"}, btn("correct","✓ "+T.correct), btn("wrong","✗ "+T.wrong), btn("doubt","? "+T.doubt), el("br"), inp); }
+/* The review of annotations happens on its own page (sk.py review); this page only shows its results. */
+const pct = x => (Math.round(x*1000)/10).toLocaleString(document.documentElement.lang) + "%";
 
 function banners(){ const b = document.getElementById("banners"); b.replaceChildren();
  const v = D.validation, an = D.anchoring.summary;
  const ready = v.ready && D.anchoring.verified && !D.stale.length;
  b.append(el("div",{class:"banner "+(ready?"ok":"bad")}, ready?T.ready:T.notready, " — ",
    `${v.errors} ${T.errors}, ${v.warnings} ${T.warnings}; ${T.anch}: ${an.found} ${T.found}, ${an.not_found} ${T.not_found}, ${an.unverifiable} ${T.unverifiable}`));
- if(D.stale.length) b.append(el("div",{class:"banner warn"}, T.stale+": ", D.stale.map(s=>s.what+" ("+s.why+")").join("; ")));
- if(dirty) b.append(el("div",{class:"banner warn"}, Object.keys(marks).length+" "+T.unsaved)); }
+ if(D.stale.length) b.append(el("div",{class:"banner warn"}, T.stale+": ", D.stale.map(s=>s.what+" ("+s.why+")").join("; "))); }
 
 const views = {
  sources(){ const out=[]; const q = el("input",{type:"search",placeholder:T.search});
-  const box = el("div"); const tools = el("div",{class:"tools"}, q,
-    el("button",{onclick:exportMarks},T.exportm),
-    el("label",{}, T.importm, el("input",{type:"file",accept:".json",style:"display:none",onchange:e=>importMarks(e.target.files[0])})));
+  const box = el("div"); const tools = el("div",{class:"tools"}, q);
   const bib = A.bibliography || {};
   function draw(){ box.replaceChildren(); const term=(q.value||"").toLowerCase();
    const bySrc = {}; for(const it of (A.corpus||[])) (bySrc[it.source_ref]=bySrc[it.source_ref]||[]).push(it);
@@ -122,8 +120,7 @@ const views = {
      for(const r of (anchorBy[it.id]||[])) card.append(el("div",{class:"q"}, r.excerpt, " ", el("span",{class:"st-"+r.status}, "["+T[r.status]+"]")));
      for(const f of MF) for(const v of asList(d[f])) card.append(el("div",{}, el("b",{}, f+": "), v));
      const chips = el("div"); for(const f of CF) for(const c of asList(d[f])) chips.append(el("span",{class:"chip"}, c)); card.append(chips);
-     for(const f of HF) for(const t of asList(d[f])) card.append(el("div",{class:"kv"}, (t.from||"")+" → "+(t.relation||"")+" → "+(t.to||"")));
-     card.append(markBox("item", it.id)); }
+     for(const f of HF) for(const t of asList(d[f])) card.append(el("div",{class:"kv"}, (t.from||"")+" → "+(t.relation||"")+" → "+(t.to||""))); }
     box.append(card); } }
   q.addEventListener("input", draw); draw(); return [tools, box]; },
  codes(){ const onto = A.ontology || {}; const ev = {};
@@ -132,8 +129,7 @@ const views = {
   return names.map(n => { const o = onto[n]; const items = ev[n]||[];
    return el("div",{class:"card"}, el("h3",{}, n+" ("+items.length+" "+T.evidence+")"),
     el("div",{class: o?"":"sev-warning"}, o ? (o.description || "") : T.nodef),
-    items.map(it => el("div",{class:"q"}, asList((it.data||{})[QF[0]])[0] || it.id, " — ", it.id)),
-    markBox("code", n)); }); },
+    items.map(it => el("div",{class:"q"}, asList((it.data||{})[QF[0]])[0] || it.id, " — ", it.id))); }); },
  relations(){ const rows = [];
   for(const it of (A.corpus||[])) for(const f of HF) for(const t of asList((it.data||{})[f])) rows.push([t.from,t.relation,t.to,it.source_ref,it.id]);
   rows.sort((a,b)=>String(a).localeCompare(String(b)));
@@ -142,6 +138,22 @@ const views = {
  questions(){ const qs = (A.project && A.project.questions) || [];
   if(!qs.length) return [el("p",{},T.noq)];
   return qs.map(q => el("div",{class:"card"}, el("h3",{}, (q.id||q.key||"")+": "+(q.text||q.question||JSON.stringify(q))))); },
+ review(){ const rs = D.reviews || [];
+  if(!rs.length) return [el("p",{},T.noreview)];
+  return rs.map(r => { const card = el("div",{class:"card"}, el("h3",{}, `${T.rsample} ${r.sample}: ${r.size} ${T.rof} ${r.population} ${T.rannot}`));
+   if(r.changed_since_draw) card.append(el("div",{class:"sev-warning"}, `${T.rchanged}: ${r.changed_since_draw}`));
+   for(const x of r.raters){ const c = x.counts;
+    card.append(el("div",{}, el("b",{}, `${T.rrater} ${x.rater}: `), `${x.judged} ${T.rjudged} · ${c.approved} ${T.rapproved} · ${c.rejected} ${T.rrejected} · ${c.doubt} ${T.rdoubt}`,
+     x.stale ? el("span",{class:"sev-warning"}, " ("+T.rstale+")") : ""));
+    if(x.observed_rejection_rate!=null) card.append(el("div",{class:"kv"}, x.rule_of_three!=null
+      ? `${T.rrule3} ${pct(x.rule_of_three)})` : `${T.rrate} ${pct(x.observed_rejection_rate)} (${T.rint} ${pct(x.sample_wilson95[0])}–${pct(x.sample_wilson95[1])})`));
+    if(x.weighted_rejection_rate!=null) card.append(el("div",{class:"kv"}, `${T.rweighted}: ${pct(x.weighted_rejection_rate)}`));
+    if(x.proposals) card.append(el("div",{class:"kv"}, `${T.rprop}: ${x.proposals}`));
+    const rr = Object.entries(x.reasons||{}); if(rr.length) card.append(el("div",{class:"kv"}, T.rreasons+": ", rr.map(([k,v])=>(T.reasons[k]||k)+" "+v).join(" · ")));
+    const gg = Object.entries(x.by_group||{}).filter(([g])=>g); if(gg.length) card.append(el("table",{}, el("tr",{}, [T.rgroups,T.rapproved,T.rrejected,T.rdoubt].map(h=>el("th",{},h))),
+      gg.map(([g,v])=>el("tr",{}, [g,v.approved,v.rejected,v.doubt].map(t=>el("td",{},String(t))))))); }
+   if(r.agreement){ const g = r.agreement; card.append(el("div",{class:"kv"}, `${T.ragree}: ${T.rpct} ${g.percent==null?"—":pct(g.percent)} · κ ${g.cohen_kappa_first_two??"—"} · α ${g.krippendorff_alpha??"—"} (${g.items_in_common})`)); }
+   return card; }); },
  quality(){ const out=[];
   out.push(el("div",{class:"card"}, el("h3",{},T.diag+` (${D.validation.errors} ${T.errors}, ${D.validation.warnings} ${T.warnings})`),
    D.validation.diagnostics.length ? D.validation.diagnostics.map(d=>el("pre",{class:"sev-"+d.severity}, `${d.file}:${d.line}:${d.column} [${d.severity}] ${d.code}\n${d.message}`)) : el("p",{},T.none)));

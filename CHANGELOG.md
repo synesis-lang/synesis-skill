@@ -7,6 +7,83 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-27
+
+Release for testing with researchers: large projects, team review, and the role of the plugin made
+explicit (it teaches the language and reviews the data; it does not replace the Synesis tools).
+
+### Added
+
+- **Project size** (`sk.py size`): counts, size class (small, medium, large) and the time and weight
+  of a complete view, in about a second, without compiling and printing counts only. The limits come
+  from the 49 projects of case-studies: medium from 1,500 items + concepts + records or 2 MB of data
+  files, large from 5,000 or 8 MB. SKILL.md §0c: Claude measures an existing project first, does not
+  open the files of a medium or large one itself, says how long anything exhaustive takes, and offers
+  a numbered menu of what the researcher can do.
+- **Breadth and depth in the project view** (after *Big Qual*, Weller et al., 2023). `sk.py view`
+  takes `--depth overview|sample|full|auto`, `--focus GROUP|SOURCE|CONCEPT`, `--seed`, `--strata` and
+  `--sources`; by default the depth follows the size of the project. Counts, the matrix and the
+  problems always cover the whole project; only the cards are selected (one source from each of the
+  largest groups; a stratified sample of 30 sources; everything, or one group, source or concept).
+  Groups are the folders of the annotations, or the first SOURCE field with closed values. Blocks
+  with a problem are always shown, marked. A banner says what the page shows, with requests for more.
+  On the Phishing case study (958 sources, 3,943 items) the page goes from 47 MB to 2.3 MB.
+- In large projects the concepts matrix is **concepts by group** instead of by the 16 sources with
+  most items, which hid the most frequent concepts.
+- **Review page** (`sk.py review`, `review/index.html`): a stratified sample of annotations drawn by
+  the script (30 by default, seed recorded) and **frozen**: each annotation is stored as it was drawn
+  (block, values, excerpt in its source), the page shows that copy and marks what changed in the
+  project since. Judged blind to model and run: approved / rejected / doubt with keys 1-3, an
+  optional 1-5 scale per field, a reason mapped to the triage classes, a note and an optional
+  **proposed correction** (the block as the researcher thinks it should be); a stopping rule after
+  20. Each rater name has its own, initially empty, session in the browser. In the seven page
+  languages.
+- **Export for the coordinator**: one Markdown file per rater with a line for people, instructions
+  for the AI that reads it (what the verdicts and reasons mean, that corrections are proposals, how
+  to keep the language valid, how to record an approved edit), every judged annotation and a data
+  block. A team reviews on their own computers and sends the files to the coordinator.
+  `--import A.md B.md ...` records them (refusing files of another sample, annotations outside the
+  sample and annotations judged twice), `--report` gives counts, the rejection **observed in the
+  sample** with the sample's Wilson interval, an estimate weighted by group size, reasons, proposals
+  and agreement (percent, Cohen's kappa, Krippendorff's alpha), and `--corrections` writes
+  `review/corrections-<sample>.md` with every rater's verdict and proposal side by side.
+- `references/view.md` and `references/review.md`: the details of the project view and of the review
+  left SKILL.md, which keeps the essentials (18 KB instead of 23.5 KB).
+- `pytest.ini` with `testpaths = tests`: `pytest -q` no longer collects local backup folders.
+
+### Changed
+
+- The project view shows only the files the `.synp` includes (its template and `INCLUDE` lines);
+  copies kept in the folder (backups, tests) are counted in a note. A `.synp` without `INCLUDE`
+  still shows the whole folder.
+- The dashboard is now the **Results** page: marking excerpts moved to the review page, and the
+  page shows the summaries of the imported reviews. `sk.py marks` still imports old marks.
+- `sk.py dashboard` does not build the results page of a **large** project (exit code 3): it prints
+  the time and size it would take and the manual route with the Synesis tools
+  (`synesis compile --xls/--csv/--json`, `synesis export`, the VS Code extension); `--anyway` builds
+  it when the researcher asks. On the Phishing case study the spreadsheet takes 8 s and 1.1 MB, the
+  page 13 s and 19 MB. SKILL.md states the role of the skill: it teaches the language and reviews the
+  data; it does not replace the tools.
+- The first tab of the project view is called *Resumo* (pt), *Resumen* (es), *Vue d’ensemble* (fr)
+  and *Riepilogo* (it): *Painel* and *Panel* were confused with the results dashboard.
+- `review/` joins the folders left out of the project state.
+- The **project state** now includes the source texts in `fontes/` and `sources/` (`.txt`, `.md`): the
+  coder and the anchoring read them, and replacing a source did not change the state. Runs started
+  with an earlier version and not yet accepted become stale once; start them again.
+
+### Fixed
+
+- The results page flagged a file re-coded by a later accepted run as "edited after acceptance" of
+  the earlier run, so the project could never be "ready". Each file is now compared with its current
+  acceptance only.
+
+- `sk.py anchor` (and the dashboard and project view, which use it) now matches reference keys
+  ignoring case. Excerpts of a reference such as `Silva2024` were reported as `unverifiable` even
+  with the abstract in the `.bib`, because the compiler exports bibliography keys in lower case. The
+  same applies to `fontes/<bibref>.*` files and run records.
+- `sk.py view` no longer hangs on long untyped values with many commas, such as the abstracts of a
+  `.bib`: a regular expression backtracked exponentially before the length check was reached.
+
 ## [0.3.0] - 2026-11-25
 
 Release for testing with researchers.

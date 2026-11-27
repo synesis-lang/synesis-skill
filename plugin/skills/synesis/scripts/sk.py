@@ -15,10 +15,18 @@ Commands
     accept    PROJECT --run ID [--note TEXT]
     decide    PROJECT --type TYPE [--class C] [--item ID] [--run ID] --note TEXT
     marks     PROJECT --import FILE
-    dashboard PROJECT [--out FILE]
+    dashboard PROJECT [--out FILE] [--anyway]   results page; a large project is sent to the Synesis tools
     rebuild   PROJECT --out DIR   regenerate analytic, validation, anchoring and dashboard
     runs      PROJECT            list runs and their status
-    view      PROJECT [--out DIR] [--lang L] [--open]
+    size      PROJECT            size class, counts and the time of a complete view (no compiling)
+    review    PROJECT [--size N] [--seed N] [--focus X] [--strata S] [--open]
+                                 draw a sample of annotations and write review/index.html
+              PROJECT --sample ID            rebuild the page of a sample (a second rater)
+              PROJECT --import FILE...       import the reviews exported by the page (one per rater), and report
+              PROJECT --report [--sample ID] observed and weighted rejection rate, reasons, agreement
+              PROJECT --corrections [--sample ID]  every rater's proposals, for the coordinator (review/)
+    view      PROJECT [--out DIR] [--lang L] [--open] [--depth auto|overview|sample|full]
+              [--focus GROUP|SOURCE|CONCEPT] [--seed N] [--strata folder|FIELD|none] [--sources N]
                                  friendly offline HTML view of the Synesis files
     intake    FOLDER|PROJECT     inventory of the raw source files; [--lang L] [--names] [--open] [--inbox NAME]
               [--join]           joins NAME.p001-010.md, NAME.p011-020.md... (PDF converted in parts)
@@ -142,11 +150,94 @@ def cmd_code(a: argparse.Namespace) -> int:
 
 
 def cmd_view(a: argparse.Namespace) -> int:
-    target = viewer.build_view(_p(a.project), Path(a.out) if a.out else None, a.lang)
+    target = viewer.build_view(_p(a.project), Path(a.out) if a.out else None, a.lang, depth=a.depth,
+                               focus=a.focus, seed=a.seed, strata=a.strata, sources=a.sources)
     lang, why = (a.lang, "--lang") if a.lang else viewer.page_language(_p(a.project))
+    info = viewer.LAST
     print(f"view: {target}  (language: {lang}, from {why})")
+    print(f"  depth={info['depth']} size={info['size']} sources_shown={info['shown']}/{info['total']} "
+          f"groups={info['groups'] or 'none'} page_mb={info['page_mb']}"
+          + (f" focus_matched={info['matched']}" if info["focus"] else "")
+          + (f" outside_files={info['outside']}" if info["outside"] else ""))
+    if info["focus"] and info["matched"] == "none":
+        print("  focus: no group, source or concept has this name; the page shows nothing of the annotations")
     if a.open:
         viewer.open_in_browser(target)
+    return 0
+
+
+def cmd_review(a: argparse.Namespace) -> int:
+    """Draw a sample of annotations and write the review page; import a review; report."""
+    from sklib import review
+
+    synp = _p(a.project)
+    if a.import_file:
+        for f in a.import_file:
+            r = review.import_review(synp, _p(f))
+            print(f"imported review of sample {r['sample']} by {r['rater']}: {len(r['judgments'])} judgments, "
+                  f"{sum(1 for j in r['judgments'] if j['proposal'])} corrections proposed"
+                  + (" (replaced this rater's earlier import)" if r["replaced"] else ""))
+        a.report, a.sample = True, r["sample"]
+    if a.corrections:
+        lang = a.lang or viewer.page_language(synp)[0]
+        path, n = review.corrections(synp, a.sample, review.LANGUAGE_NAMES.get(lang, "English"),
+                                     Path(a.out) if a.out else None)
+        print(f"corrections: {path}")
+        print(f"  annotations={n['items']} proposals={n['proposals']} disagreements={n['disagreements']} "
+              f"changed_since_draw={n['changed']}")
+        return 0
+    if a.report:
+        rep = review.report(synp, a.sample)
+        print(f"sample {rep['sample']}: {rep['size']} of {rep['population']} annotations"
+              + (f"; {rep['changed_since_draw']} changed in the project since the draw" if rep["changed_since_draw"] else ""))
+        for r in rep["raters"]:
+            c = r["counts"]
+            line = (f"  rater {r['rater']}: judged={r['judged']} approved={c['approved']} rejected={c['rejected']} "
+                    f"doubt={c['doubt']} proposals={r['proposals']}")
+            if r["observed_rejection_rate"] is not None:
+                line += (f" observed_rejection_rate={r['observed_rejection_rate']} "
+                         f"sample_wilson95={r['sample_wilson95']}")
+            if r["rule_of_three"] is not None:
+                line += f" rule_of_three_upper={r['rule_of_three']}"
+            if r["weighted_rejection_rate"] is not None:
+                line += f" weighted_by_group={r['weighted_rejection_rate']}"
+            print(line)
+            if r["reasons"]:
+                print("    reasons: " + ", ".join(f"{k}={v}" for k, v in sorted(r["reasons"].items())))
+            for g, v in r["by_group"].items():
+                print(f"    group {g or '-'}: " + " ".join(f"{k}={n}" for k, n in v.items()))
+            if r["likert_mean"]:
+                print("    likert mean: " + ", ".join(f"{k}={v}" for k, v in r["likert_mean"].items()))
+        if rep.get("agreement"):
+            g = rep["agreement"]
+            print(f"  agreement: items_in_common={g['items_in_common']} percent={g['percent']} "
+                  f"cohen_kappa={g['cohen_kappa_first_two']} krippendorff_alpha={g['krippendorff_alpha']}")
+        return 0
+    rec = review.load_sample(synp, a.sample) if a.sample else review.draw(
+        synp, size=a.size, seed=a.seed, focus=a.focus, strata=a.strata)
+    lang = a.lang or viewer.page_language(synp)[0]
+    page = review.build_page(synp, rec, lang, Path(a.out) if a.out else None)
+    print(f"review: {page}  (language: {lang})")
+    print(f"  sample={rec['id']} annotations={len(rec['items'])}/{rec['population']} groups={rec['groups_rule'] or 'none'} "
+          f"seed={rec['seed']}")
+    if a.open:
+        viewer.open_in_browser(page)
+    return 0
+
+
+def cmd_size(a: argparse.Namespace) -> int:
+    """Counts only (no names): safe in modality B. Read it before any heavy step."""
+    from sklib import size as sizing
+
+    m = sizing.measure(_p(a.project))
+    c = m["counts"]
+    print(f"size={m['class']} view_depth={m['depth']} data_mb={m['mb']} units={m['units']}")
+    print(f"  sources={c['sources']} items={c['items']} concepts={c['concepts']} "
+          f"references={c['references']} records={c['records']}")
+    e = m["estimate"]["full"]
+    print(f"  complete_view: ~{e['seconds']} s, page ~{e['page_mb']} MB")
+    if m["outside"]:
+        print(f"  outside_files={m['outside']} (Synesis files in the folder that the .synp does not include)")
     return 0
 
 
@@ -251,6 +342,21 @@ def cmd_marks(a: argparse.Namespace) -> int:
 
 def cmd_dashboard(a: argparse.Namespace) -> int:
     synp = _p(a.project)
+    m = None if a.anyway else dash.too_large(synp)
+    if m:
+        # The skill teaches and reviews; it does not replace the Synesis tools. A large project's
+        # results are read with them, not in one heavy page built in the conversation.
+        e = m["estimate"]["full"]
+        print(f"dashboard: not built. The project is large ({m['units']} items and concepts, {m['mb']} MB of data); "
+              f"the results page would take about {e['seconds']} s and weigh about {m['page_mb']} MB, "
+              "too heavy to open comfortably.")
+        print("  Read the results with the Synesis tools directly:")
+        print(f"    synesis compile {synp.name} --xls results.xlsx      (or --csv DIR, --json FILE)")
+        print(f"    synesis export {synp.name}                          (the EXPORT blocks of the project)")
+        print("    the Synesis extension for VS Code (explorer, graph, chat with the project)")
+        print("  Review and the project view stay available here: sk.py review, sk.py view.")
+        print(f"  To build it anyway, after the researcher agrees to the time: sk.py dashboard {synp.name} --anyway")
+        return 3
     out = Path(a.out) if a.out else synp.parent / "dashboard" / "dashboard.html"
     info = dash.build(synp, out)
     print(f"dashboard: {out}  ({info['bytes']:,} bytes)  ready={info['ready']}  stale={info['stale']}")
@@ -292,7 +398,26 @@ def main() -> int:
     s.set_defaults(fn=cmd_code)
     s = sub.add_parser("view"); s.add_argument("project"); s.add_argument("--out")
     s.add_argument("--lang", choices=sorted(viewer.LANGS)); s.add_argument("--open", action="store_true")
+    s.add_argument("--depth", choices=["auto", "overview", "sample", "full"],
+                   help="default: by project size (sk.py size); kept for later refreshes until 'auto'")
+    s.add_argument("--focus", help="a group (folder or value), a source key or a concept")
+    s.add_argument("--seed", type=int, help="draw of the selection (default 1)")
+    s.add_argument("--strata", help="'folder', a SOURCE field name, or 'none' (default: folders, else the first closed SOURCE field)")
+    s.add_argument("--sources", type=int, help="sources in the sampled view (default 30)")
     s.set_defaults(fn=cmd_view)
+    s = sub.add_parser("size"); s.add_argument("project"); s.set_defaults(fn=cmd_size)
+    s = sub.add_parser("review"); s.add_argument("project")
+    s.add_argument("--size", type=int, default=30, help="annotations in the sample (default 30)")
+    s.add_argument("--seed", type=int, default=1)
+    s.add_argument("--focus", help="a group, a source key or a concept")
+    s.add_argument("--strata", help="'folder', a SOURCE field name, or 'none'")
+    s.add_argument("--sample", help="an existing sample id: rebuild its page (e.g. for a second rater)")
+    s.add_argument("--import", dest="import_file", nargs="+", help="review files exported by the page (.md or .json)")
+    s.add_argument("--report", action="store_true", help="counts, rates and agreement of a sample")
+    s.add_argument("--corrections", action="store_true",
+                   help="consolidate every rater's verdicts and proposed corrections for the coordinator")
+    s.add_argument("--lang", choices=sorted(viewer.LANGS)); s.add_argument("--out"); s.add_argument("--open", action="store_true")
+    s.set_defaults(fn=cmd_review)
     s = sub.add_parser("intake")
     s.add_argument("target")
     s.add_argument("--lang", choices=sorted(viewer.LANGS))
@@ -319,6 +444,8 @@ def main() -> int:
     s = sub.add_parser("marks"); s.add_argument("project")
     s.add_argument("--import", dest="import_file", required=True); s.set_defaults(fn=cmd_marks)
     s = sub.add_parser("dashboard"); s.add_argument("project"); s.add_argument("--out")
+    s.add_argument("--anyway", action="store_true",
+                   help="build it for a large project too (slow, heavy page; ask the researcher first)")
     s.set_defaults(fn=cmd_dashboard)
     s = sub.add_parser("rebuild"); s.add_argument("project"); s.add_argument("--out", required=True)
     s.set_defaults(fn=cmd_rebuild)

@@ -368,12 +368,12 @@ var mxu=function(){var k=so.value,g=gf?gf.value:'';mrows.sort(function(a,b){if(k
 mrows.forEach(function(r){r.style.display=(!g||r.dataset.g===g)?'':'none';tb.appendChild(r)})};so.onchange=mxu;if(gf)gf.onchange=mxu}
 /* matrix: focus panel (hover shows; click pins) */
 (function(){var mt=d.querySelector('table.mx'),box=d.getElementById('mxsum');if(!mt||!box)return;
-var srcs=[].map.call(mt.querySelectorAll('thead th[data-ci]'),function(th){return th.textContent.replace(/^@/,'')}),pinned=null;
-function render(name){var list=T.o[name]||[],c=T.c[name],per={},mx=1;srcs.forEach(function(s){per[s]=0});list.forEach(function(o){per[o.s]=(per[o.s]||0)+1});
+var mk=T.mk||'s',at=mk==='s'?'@':'',srcs=[].map.call(mt.querySelectorAll('thead th[data-ci]'),function(th){var t=th.textContent.replace(/^@/,'');return t==='—'?'':t}),pinned=null;
+function render(name){var list=T.o[name]||[],c=T.c[name],per={},mx=1;srcs.forEach(function(s){per[s]=0});list.forEach(function(o){per[o[mk]]=(per[o[mk]]||0)+1});
 srcs.forEach(function(s){mx=Math.max(mx,per[s])});var seen={};list.forEach(function(o){seen[o.s]=1});var k=Object.keys(seen).length;
 var h='<div class="ey">'+esc(T.s.focus)+'</div><h4>'+esc(name)+'</h4><div class="sub">'+esc(T.s.in_k.replace('{n}',list.length).replace('{k}',k).replace('{s}',mt.dataset.ns||srcs.length))+'</div>';
 h+=c&&c.f.length?'<p class="defn">'+esc(c.f[0][1])+'</p>':(T.u.indexOf(name)>-1?'<p class="defn warnl">'+esc(T.s.no_def)+'</p>':'<p class="defn muted">'+esc(T.s.no_entry)+'</p>');
-h+='<div class="dl2">'+esc(T.s.dist)+'</div>'+srcs.map(function(s){return'<div class="drow"><span>@'+esc(s)+'</span><span class="dbar"><i style="width:'+Math.round(100*per[s]/mx)+'%"></i></span><span>'+per[s]+'</span></div>'}).join('');
+h+='<div class="dl2">'+esc(mk==='g'?T.s.dist_g:T.s.dist)+'</div>'+srcs.map(function(s){return'<div class="drow"><span>'+at+esc(s||'—')+'</span><span class="dbar"><i style="width:'+Math.round(100*per[s]/mx)+'%"></i></span><span>'+per[s]+'</span></div>'}).join('');
 h+='<a href="#" class="go" data-occ="'+esc(name)+'">'+esc((list.length==1?T.see_all[0]:T.see_all[1]).replace('{n}',list.length))+' →</a><div class="ph2">'+esc(T.s.pick_hint)+'</div>';
 box.innerHTML=h}
 function pin(name){pinned=name;mt.querySelectorAll('tr.pin').forEach(function(r){r.classList.remove('pin')});var r=mt.querySelector('tbody tr[data-name="'+name.replace(/"/g,'\\"')+'"]');if(r)r.classList.add('pin');render(name)}
@@ -388,15 +388,18 @@ var cb=d.getElementById('code');cb.onclick=function(){var on=!b.classList.contai
 /* occurrences of a concept: excerpt, memo and source */
 var oc=d.createElement('div');oc.id='occ';oc.innerHTML='<div class="panel" role="dialog" aria-modal="true" aria-labelledby="occ-t" tabindex="-1"></div>';var opener=null;b.appendChild(oc);
 function closeOcc(restore){if(!oc.classList.contains('on'))return;oc.classList.remove('on');d.querySelectorAll('.cell.sel').forEach(function(c){c.classList.remove('sel')});if(restore!==false&&opener&&opener.isConnected&&opener.focus)opener.focus();opener=null}
-function openOcc(c,src,from){opener=from||d.activeElement;var list=(T.o[c]||[]).filter(function(o){return!src||o.s===src}),def=T.c[c],h='<button class="hb x" type="button">'+T.s.close+'</button><h2 id="occ-t">'+esc(c)+'</h2>';
-h+='<div class="meta muted small">'+esc((list.length==1?T.occ_n[0]:T.occ_n[1]).replace('{n}',list.length))+(src?' · '+esc(T.s.in_src.replace('{s}',src)):'')+'</div>';
+function openOcc(c,src,from){opener=from||d.activeElement;var mk=T.mk||'s',list=(T.o[c]||[]).filter(function(o){return src==null||o[mk]===src}),def=T.c[c],h='<button class="hb x" type="button">'+T.s.close+'</button><h2 id="occ-t">'+esc(c)+'</h2>';
+h+='<div class="meta muted small">'+esc((list.length==1?T.occ_n[0]:T.occ_n[1]).replace('{n}',list.length))+(src!=null?' · '+esc(T.s.in_src.replace(mk==='g'?'@{s}':'{s}','{s}').replace('{s}',src||'—')):'')+'</div>';
 if(def&&def.f.length)h+='<div class="def">'+esc(def.f[0][1])+'</div>';else h+=(T.u.indexOf(c)>-1?'<div class="def warnl">'+T.s.undef+'</div>':'<div class="def">'+esc(T.s.no_entry)+'</div>');
+var hid=list.filter(function(o){return o.x});list=list.filter(function(o){return!o.x});
 list.forEach(function(o){var cd=d.getElementById(o.id),qe=cd&&cd.querySelector('.quote'),fe=cd&&T.mf&&cd.querySelector('.fname[data-f="'+T.mf+'"]'),fv=fe&&fe.parentNode.nextElementSibling,qt=qe?qe.textContent:'',mt2=fv?fv.textContent:'',fl='';if(o.e||o.w)fl+='<span class="chip-s '+(o.e?'error':'warning')+'">'+esc(T.s.oc_diag.replace('{e}',o.e).replace('{w}',o.w))+'</span>';
 if(o.nf)fl+='<span class="chip-s warning" title="'+esc(T.s.q_note)+'">✕ '+esc(T.s.q_notfound)+'</span>';if(o.ed)fl+='<span class="chip-s edit">✎ '+esc(T.s.hand_edit)+'</span>';
 var cs=(o.cs||[]).map(function(x){return'<span class="pill'+(T.u.indexOf(x)>-1?' undef':'')+'" data-c="'+esc(x)+'" tabindex="0">'+esc(x)+'</span>'}).join('');
 h+='<article class="oc'+(o.e?' has-error':(o.w||o.nf)?' has-warn':'')+'"><div class="src"><span>@'+esc(o.s)+' · '+esc(o.f)+':'+o.l+'</span><a href="#'+o.id+'">'+T.s.go_block+' →</a></div>'
 +(qt?'<q>'+esc(qt)+'</q>':'')+(mt2?'<div class="ml">'+esc(T.mf)+'</div><div class="m">'+esc(mt2)+'</div>':'')
 +'<div class="meta2">'+cs+fl+'</div></article>'});
+if(hid.length){h+='<p class="muted small occ-more">'+esc(T.s.occ_hidden.replace('{n}',hid.length))+'</p>';hid.slice(0,60).forEach(function(o){
+h+='<article class="oc x'+(o.e?' has-error':o.w?' has-warn':'')+'"><div class="src"><span>@'+esc(o.s)+' · '+esc(o.f)+':'+o.l+' · <i>'+esc(T.s.not_shown)+'</i></span><a class="act vs" data-file="'+esc(o.f)+'" data-line="'+o.l+'" href="'+esc(vsUrl(o.f,o.l))+'">'+esc(T.s.open_vs)+'</a></div></article>'})}
 oc.firstChild.innerHTML=h;oc.classList.add('on');oc.firstChild.scrollTop=0;var xb=oc.querySelector('.x');xb.onclick=function(){closeOcc()};xb.focus()}
 oc.addEventListener('click',function(e){if(e.target===oc)closeOcc();if(e.target.closest('a[href^="#c-"]'))closeOcc(false)});
 oc.addEventListener('keydown',function(e){if(e.key!=='Tab')return;var f=[].slice.call(oc.querySelectorAll('a[href],button'));if(!f.length)return;var a=f[0],z=f[f.length-1];

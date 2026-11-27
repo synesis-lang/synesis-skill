@@ -29,8 +29,21 @@ Documentation: **<https://synesis-lang.org>** · Guide for researchers:
   concepts-by-source matrix that leads to the evidence; a "where to start" tab with the next steps;
   every block as a card with its problems and its origin; plain-language help on the words of the
   language; and a tab of research possibilities with requests you can adapt and paste to Claude.
-- **Audits** in an offline dashboard (`dashboard/dashboard.html`): you mark each excerpt, and the
-  marks are imported back into the project.
+  Large projects are read in breadth and depth (as in *Big Qual*): counts and the matrix cover the
+  whole project, the cards are a panoramic selection, a stratified sample or one group read whole.
+- **Reviews a sample** on its own page (`review/index.html`): the script draws and freezes a
+  stratified sample of annotations; you approve, reject or doubt each one (optional 1–5 scale,
+  reason, proposed correction), blind to the model. The export is one file for the coordinator of
+  the project, with instructions for the AI that reads it, so a team can review on their own
+  computers; Claude imports every file, reports the rejection observed in the sample and an estimate
+  weighted by group, the agreement (Cohen's kappa, Krippendorff's alpha), and puts the proposed
+  corrections side by side for the coordinator to approve.
+- **Shows the results** in an offline page (`dashboard/dashboard.html`), with the reviews. In a large
+  project it does not build that page: it shows you how to read the results with the Synesis tools
+  directly (`synesis compile --xls/--csv/--json`, `synesis export`, the VS Code extension). The plugin
+  teaches the language and reviews the data; it does not replace the tools.
+- **Measures the project first** (`sk.py size`): in a large project Claude does not open the files
+  itself and says how long a complete pass takes before starting one.
 - **Consults the reference guide** (`synesis-help`) for every construct and diagnostic, and starts
   designs from nine complete case studies adapted from real research.
 - **Talks to you in your language.** Synesis keywords and tool messages stay in English; Claude
@@ -69,8 +82,10 @@ Say, for example:
    the factors and their direction."* — Claude proposes a template with relations and qualifiers,
    runs a 2-source pilot with your API key to show the cost, then codes the rest.
 3. *"Audit the project: show me what is not anchored and why."* — Claude runs the validation and
-   the anchor check, rebuilds the dashboard, imports your marks and walks you through the triage of
-   each problem.
+   the anchor check, draws a sample for you to review, imports your answers and walks you through
+   the triage of each problem.
+4. *"Open my project."* on a large one — Claude measures it, offers a numbered list of what you can
+   do, and builds a panoramic view in seconds instead of a page too heavy to open.
 
 A complete, small starter project with fictitious sources is in
 `skills/synesis/examples/prova/`.
@@ -84,6 +99,8 @@ A complete, small starter project with fictitious sources is in
 | Runs `synesis`, `synesis-coder`, `synesis-help` and `scripts/sk.py` | during the work | local only |
 | `sk.py intake` | when you add sources | reads the files of the inbox folder on your computer, prints only counts, and writes `fontes/`, the bibliography and `view/`; no network |
 | `sk.py view` | when files change | writes `view/index.html` in your project; local only, no network |
+| `sk.py review` | when you review a sample | writes `review/index.html` and the sample in `runs/audit/`; your answers stay in your browser until you export them; local only, no network |
+| `sk.py size` | when a project is opened | counts the blocks of the project files; prints counts only; no network |
 | **api** backend: `synesis-coder` calls the model set in the project `.env` | coding, only if you chose it and typed a key | the provider you chose (Anthropic, OpenRouter…) receives the source texts and bills you |
 | **handoff** backend: requests are answered by your own Claude session | coding, default for subscribers | Anthropic, as in any use of Claude Code |
 | Claude reads sources, annotations, the dashboard or the view | confidentiality **modality A** only | Anthropic, as in any use of Claude Code |
@@ -99,12 +116,13 @@ Full details: [PRIVACY.md](PRIVACY.md).
 .claude-plugin/plugin.json   manifest
 skills/synesis/
   SKILL.md                   the workflow Claude follows
-  references/                confidentiality, template design, coder + handoff, triage, help, language
+  references/                confidentiality, template design, coder + handoff, triage, help, language,
+                             project view, review
   scripts/install.*          uv + synesis, synesis-coder, synesis-help (pinned) in one environment
-  scripts/sk.py              helpers: doctor, check, validate, anchor, code, accept, decide, marks,
-                             dashboard, view, intake, rebuild, runs, locale, help
+  scripts/sk.py              helpers: doctor, check, validate, anchor, code, accept, decide, size,
+                             view, review, dashboard, intake, rebuild, runs, locale, help, marks (old)
   scripts/sklib/             the helper library (uses the published packages, never modifies them)
-  assets/dashboard.html      offline dashboard template (no CDN, data embedded)
+  assets/dashboard.html      offline results page template (no CDN, data embedded)
   examples/prova/            clean starter project (fictitious sources)
 docs/                        guide for researchers (English; Portuguese translation in docs/pt/)
 LICENSE  NOTICE  PRIVACY.md

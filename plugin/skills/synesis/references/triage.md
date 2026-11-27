@@ -15,9 +15,16 @@ Record: `sk.py decide project.synp --type triage --class <class> --item <id> --n
 
 ## Audited sample
 
-The researcher's marks in the dashboard (correct / wrong / doubt + note), exported
-and imported with `sk.py marks`, form the audited sample. After any template
-change, re-code the sources of that sample and compare with the marks.
+The review sample (`sk.py review`, SKILL.md §4b) is the audited sample: drawn by the
+script, stratified, frozen in `runs/audit/samples/`, judged on the review page
+(approved / rejected / doubt, reason, note) and imported with `sk.py review --import`.
+The reasons the researcher chose are a first proposal of the class above; confirm it
+with them before recording it. Corrections proposed on the review page (one or several
+raters, `sk.py review --corrections`) are proposals too: apply one only after the
+coordinator approves it, and record it as `manual_edit`; a reason that repeats points
+to the template, not to many edits (see `references/review.md`). After any template change, re-code the sources of
+that sample, rebuild its page (`--sample ID`) and compare the new judgements with
+the old ones. Draw a new sample only to estimate the quality of the new version.
 
 Quality is measured against the audited sample: correct codes, pertinent
 quotations, relations the sources sustain. Compiling, having GUIDELINES in every

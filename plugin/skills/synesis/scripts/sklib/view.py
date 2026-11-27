@@ -27,11 +27,18 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from . import intake
+from . import sample as sampling
+from . import size as sizing
 from . import view_guide as guide
 from .common import iter_state_files, read_json
 from .intake_text import EXAMPLES, SOURCES
 from .view_assets import COMP_CSS, EXTRA_CSS, EXTRA_JS, GH_SVG, PAGE, THEME_CSS
 from .view_text import DOCS_URL, GITHUB_URL, GUIDE, HELP, KW, LANGS, LINKS, RUN_STATUS, STRINGS, TAB_SHORT, S, lang_of
+from .view_text_depth import DEPTH_TEXT
+
+for _code, _strings in DEPTH_TEXT.items():
+    if _code in S:
+        S[_code].update(_strings)
 
 # --------------------------------------------------------------------------- parsing
 
@@ -189,7 +196,10 @@ def _value(text: str, ftype: str) -> str:
             if i < len(pieces) - 1:
                 out.append('<span class="arrow">→</span>')
         return '<span class="chain">' + "".join(out) + "</span>"
-    if ftype in ("CODE", "TOPIC") or (not ftype and re.fullmatch(r"[\w .-]+(,\s*[\w .-]+)+", t) and len(t) < 160):
+    # length first, and one way only to split on each comma: `,\s*[\w .-]+` backtracked
+    # exponentially on long untyped values such as the abstracts of a .bib
+    if ftype in ("CODE", "TOPIC") or (not ftype and len(t) < 160
+                                      and re.fullmatch(r"[\w .-]+(?:,\s*[\w.-][\w .-]*)+", t)):
         return "".join(f'<span class="pill">{_E(p.strip())}</span>' for p in t.split(",") if p.strip())
     if ftype in ("ENUMERATED", "ORDERED"):
         return f'<span class="chip">{_E(t)}</span>'
@@ -299,10 +309,32 @@ def _group(path: Path) -> Optional[str]:
             ".toml": "records", ".bib": "references"}.get(path.suffix.lower())
 
 
+_PARSED: Dict[str, List[Node]] = {}
+
+
+def parse_cached(text: str) -> List[Node]:
+    """parse(), once per text while a page is built (the page reads each file in several places)."""
+    nodes = _PARSED.get(text)
+    if nodes is None:
+        nodes = _PARSED[text] = parse(text)
+    return nodes
+
+
 def collect(synp: Path) -> Tuple[List[Entry], List[Entry]]:
+    """The files the project includes (the .synp, its template and its INCLUDE lines) and the
+    proposals awaiting acceptance. Copies kept in the folder (bkp/, tests) are not shown; a folder
+    whose .synp includes nothing readable is shown whole."""
     base = Path(synp).resolve().parent
-    entries = [Entry(p, p.relative_to(base).as_posix(), g) for p in iter_state_files(base)
-               if (g := _group(p)) and "view" not in p.relative_to(base).parts]
+    included = sizing.project_files(synp)
+    paths = included if included is not None else list(iter_state_files(base))
+    entries = []
+    for p in paths:
+        try:
+            label = p.relative_to(base).as_posix()
+        except ValueError:          # a SHARED ontology outside the project folder
+            continue
+        if (g := _group(p)) and "view" not in p.relative_to(base).parts:
+            entries.append(Entry(p, label, g))
     pending: List[Entry] = []
     runs = base / "runs"
     if runs.is_dir():
@@ -757,12 +789,55 @@ def diag_html(sev, code, msg, line, s, short=None):
             f'<span class="dl">{E(s["line"])} {line}</span></div>')
 
 
-def render(synp: Path, lang: str = "en", base: str = "..") -> str:
-    """The whole page. `base` is the project folder relative to the folder of the page."""
+SEL: Dict[str, Any] = {}      # what this page shows (see select); empty = everything
+
+
+def select(synp: Path, entries: List[Entry], types, fields, concepts, depth: str,
+           focus: Optional[str], seed: Any, strata: Optional[str], n_sources: Optional[int]) -> Dict[str, Any]:
+    """Sources and ontology blocks the page shows (sklib/sample.py). Counts, the matrix and the
+    problems are always computed over the whole project; only the cards are selected."""
+    ann = {e.label: parse_cached(e.path.read_text(encoding="utf-8", errors="replace"))
+           for e in entries if e.group == "annotations"}
+    us, rule = sampling.units(ann, types, fields, strata)
+    group_of = {k: u.stratum for k, u in us.items()}
+    # a large project is read by group in the matrix: concepts x groups instead of x a few sources
+    by_group = bool(rule) and len({g for g in group_of.values() if g}) >= 2 and len(us) > MATRIX_MAX_COLS
+    if depth == "full" and not focus:
+        return {"depth": "full", "keys": None, "concepts": None, "rule": rule, "total": len(us),
+                "group_of": group_of, "by_group": by_group}
+    ch = sampling.choose(us, depth, seed, focus, n_sources)
+    focus_c = [c for c in concepts if focus and c.casefold() == focus.strip().casefold()]
+    if ch["matched"] == "concept" and focus_c:     # the concept and those that appear with it
+        near: Dict[str, int] = {}
+        for k in ch["keys"]:
+            for c in us[k].concepts:
+                near[c] = near.get(c, 0) + 1
+        focus_c += sorted(near, key=lambda c: (-near[c], c))[:10]
+    conc = sampling.choose_concepts({c: d["n"] for c, d in concepts.items()}, depth, seed, focus_c)
+    if depth == "full":
+        conc = None if ch["matched"] != "concept" else set(focus_c)
+    return {"depth": depth, "keys": ch["keys"], "concepts": conc, "rule": rule, "strata": ch["strata"],
+            "population": ch["population"], "total": ch["total"], "matched": ch["matched"], "focus": focus or "",
+            "seed": seed, "n_concepts": len(concepts), "budget": [sampling.PROBLEM_CAP], "extra": 0,
+            "group_of": group_of, "by_group": by_group}
+
+
+def render(synp: Path, lang: str = "en", base: str = "..", depth: str = "full", focus: Optional[str] = None,
+           seed: Any = sampling.DEFAULT_SEED, strata: Optional[str] = None, n_sources: Optional[int] = None,
+           measured: Optional[Dict[str, Any]] = None) -> str:
+    """The whole page. `base` is the project folder relative to the folder of the page.
+
+    `depth` (overview | sample | full), `focus`, `seed`, `strata` and `n_sources` choose which cards
+    of a large project the page shows (sklib/sample.py)."""
     global _value, _field_row
     synp = Path(synp).resolve()
     s, vs = S[lang], STRINGS[lang]
+    _PARSED.clear()
+    measured = measured or sizing.measure(synp)
     comp, fields, relations, types, concepts, anchors, anc, prov = gather(synp)
+    SEL.clear()
+    SEL.update(select(synp, collect(synp)[0], types, fields, concepts, depth, focus, seed, strata, n_sources))
+    SEL.update(outside=measured.get("outside", 0), est=measured.get("estimate"))
     OCC.clear()
     UNDEF.clear()
     for d in (comp.get("validation") or {}).get("diagnostics") or []:
@@ -773,6 +848,7 @@ def render(synp: Path, lang: str = "en", base: str = "..") -> str:
         return _render(synp, lang, base, s, vs, comp, fields, relations, types, concepts, anchors, anc, prov)
     finally:
         _value, _field_row = _base_value, _base_row
+        _PARSED.clear()
 
 
 def _render(synp, lang, base, s, vs, comp, fields, relations, types, concepts, anchors, anc, prov):
@@ -781,11 +857,18 @@ def _render(synp, lang, base, s, vs, comp, fields, relations, types, concepts, a
     proj = synp.stem
     problems = []          # (severity, text, file, line, card id, code, full message)
     used_diag = set()
+    rendered = set()       # ids of the cards on the page
+    diags_in: Dict[str, List[Dict[str, Any]]] = {}
+    for d in diags:
+        diags_in.setdefault(d["file"], []).append(d)
 
-    def card(n, rel, run=None):
+    def card(n, rel, run=None, show=True):
+        """HTML of one block, or None when the selection leaves it out. Problems and occurrences
+        are recorded either way, so the counts and the matrix cover the whole project."""
         cid = f"c-{re.sub(r'[^a-z0-9]+', '-', rel.lower())}-{n.line}"
+        p0 = len(problems)
         last = getattr(n, "end_line", n.line)
-        mine = [d for d in diags if d["file"] == rel and d["line"] and n.line <= d["line"] <= last]
+        mine = [d for d in diags_in.get(rel, ()) if d["line"] and n.line <= d["line"] <= last]
         for d in mine:
             used_diag.add(id(d))
         blk = f"{n.kw} {n.text}".strip()
@@ -829,23 +912,31 @@ def _render(synp, lang, base, s, vs, comp, fields, relations, types, concepts, a
             ask = s["ask_fix"].format(proj=proj, blk=blk, file=rel, line=n.line, lines="\n".join(ask_lines))
         else:
             ask = s["ask_review"].format(proj=proj, blk=blk, file=rel, line=n.line)
+        nf = any(r["status"] == "not_found" for r in anchors.get((rel, n.line), [])) if not run else False
+        if not show and (n_err or n_warn or nf or foot_prov == s["hand_edit"]) and SEL.get("budget", [0])[0] > 0:
+            SEL["budget"][0] -= 1         # a block with a problem is shown even outside the selection
+            SEL["extra"] += 1
+            show = True
+            chips.insert(0, f'<span class="chip-s muted" title="{E(s["out_hint"])}">{E(s["out_chip"])}</span>')
         if n.kw == "ITEM" and not run:
-            found = []                    # concepts of this item: CODE values and the concepts of CHAIN values
-            for f in n.children:
-                if f.kind != "field":
-                    continue
-                val = " ".join([f.text, *f.extra]).strip()
-                ft = types.get(f.kw)
-                if ft == "CODE":
-                    found += [x.strip() for x in val.split(",") if x.strip()]
-                elif ft == "CHAIN":
-                    parts = [x.strip() for x in val.split("->")]
-                    found += parts[0::2]
-            for c in dict.fromkeys(found):
-                OCC.setdefault(c, []).append({
-                    "id": cid, "s": n.text.lstrip("@"), "f": rel, "l": n.line, "cs": list(dict.fromkeys(found)),
-                    "nf": any(r["status"] == "not_found" for r in anchors.get((rel, n.line), [])),
-                    "ed": foot_prov == s["hand_edit"], "e": n_err, "w": n_warn})
+            found = sampling.item_concepts(n, types)    # CODE values and the concepts of CHAIN values
+            grp = SEL["group_of"].get(sampling.key_of(n.text), "") if SEL.get("by_group") else None
+            for c in found:
+                if show:
+                    o = {"id": cid, "s": n.text.lstrip("@"), "f": rel, "l": n.line, "cs": found,
+                         "nf": nf, "ed": foot_prov == s["hand_edit"], "e": n_err, "w": n_warn}
+                else:                     # counted, not on the page: where it is, and its problems
+                    o = {"s": n.text.lstrip("@"), "f": rel, "l": n.line, "x": 1}
+                    if n_err or n_warn:
+                        o.update(e=n_err, w=n_warn)
+                if grp is not None:
+                    o["g"] = grp
+                OCC.setdefault(c, []).append(o)
+        if not show:
+            for i in range(p0, len(problems)):        # the problem stays listed, without a card to open
+                problems[i] = problems[i][:4] + (None,) + problems[i][5:]
+            return None, n_err, n_warn
+        rendered.add(cid)
         kind = re.sub(r"[^a-z]+", "-", n.kw.lower()).strip("-")
         fld_ctx = n.text.split()[0] if n.kw == "FIELD" and n.text else ""
         body = kwize(hoverize(_children(n, types, vs), fields), fld_ctx, "body")
@@ -874,16 +965,33 @@ def _render(synp, lang, base, s, vs, comp, fields, relations, types, concepts, a
         elif suf == ".toml":
             nodes = parse_toml(text)
         else:
-            nodes = parse(text)
+            nodes = parse_cached(text)
         cards, ne, nw = [], 0, 0
         for nd in nodes:
             if nd.kind == "block":
                 if not nd.line:
                     nd.line = 1
-                html_card, a, b = card(nd, rel, run)
-                cards.append(html_card)
+                html_card, a, b = card(nd, rel, run, wanted(nd, e.group, rel, run))
+                if html_card:
+                    cards.append(html_card)
                 ne, nw = ne + a, nw + b
+        tab = tabs[cur[0]]
+        tab["err"] += ne
+        tab["warn"] += nw
+        n_blocks = sum(1 for nd in nodes if nd.kind == "block")
+        tab["blocks"] += n_blocks
+        tab["shown"] += len(cards)
+        if not cards and n_blocks:          # nothing of this file in the selection
+            tab["hidden"] += 1
+            p = prov.get(rel)
+            if p and p["changed"]:
+                emsg = s["edited_msg"].format(n=sum(1 for nd in nodes if nd.kind == "block" and p["blocks"]
+                                                    and plain(nd) not in p["blocks"]), run=p["run"])
+                problems.append(("edit", emsg, rel, 1, None, "", emsg))
+            return
         counts = _counts(nodes, vs)
+        if len(cards) < n_blocks:
+            counts = s["shown_of"].format(k=len(cards), n=n_blocks) + " · " + counts
         p = prov.get(rel)
         pchip = ""
         if run:
@@ -895,6 +1003,7 @@ def _render(synp, lang, base, s, vs, comp, fields, relations, types, concepts, a
             target = None
             if changed:
                 target = f"c-{re.sub(r'[^a-z0-9]+', '-', rel.lower())}-{changed[0].line}"
+                target = target if target in rendered else None
             problems.append(("edit", emsg, rel, changed[0].line if changed else 1, target, "", emsg))
         elif p:
             pchip = f'<span class="fchip ok">{E(s["accepted"].format(run=p["run"], date=fmt_date(p["date"], lang)))}</span>'
@@ -903,9 +1012,6 @@ def _render(synp, lang, base, s, vs, comp, fields, relations, types, concepts, a
             bad += f'<span class="nb error">{ne}</span>'
         if nw:
             bad += f'<span class="nb warning">{nw}</span>'
-        tab = tabs[cur[0]]
-        tab["err"] += ne
-        tab["warn"] += nw
         file_anchor[rel] = anchor_id
         tab["nav"].append(f'<a href="#{anchor_id}" title="{E(e.label)}"><span>{E(e.label)}</span>{bad}<small>{E(counts)}</small></a>')
         loose = _loose([nd for nd in nodes if nd.kind != "block"], types, vs)
@@ -914,8 +1020,24 @@ def _render(synp, lang, base, s, vs, comp, fields, relations, types, concepts, a
 
     tabs, file_anchor, cur = {}, {}, [""]
 
+    def wanted(nd, group, rel, run):
+        """Is this block in the selection? Project, template and proposals are always shown."""
+        keys, conc = SEL.get("keys"), SEL.get("concepts")
+        if run or (keys is None and conc is None):
+            return True
+        if group == "annotations":
+            return keys is None or nd.kw not in ("SOURCE", "ITEM") or sampling.key_of(nd.text) in keys
+        if group == "ontology":
+            return conc is None or nd.kw != "ONTOLOGY" or (nd.text.split()[0] if nd.text else "") in conc
+        if group == "references":
+            return keys is None or sampling.key_of(nd.text) in keys
+        if group == "records":
+            return keys is None or Path(rel).stem.casefold() in keys
+        return True
+
     def open_tab(key, label, files_n):
-        tabs[key] = {"label": label, "nav": [], "body": [], "err": 0, "warn": 0, "n": files_n}
+        tabs[key] = {"label": label, "nav": [], "body": [], "err": 0, "warn": 0, "n": files_n,
+                     "blocks": 0, "shown": 0, "hidden": 0}
         cur[0] = key
 
     if pending:
@@ -942,12 +1064,15 @@ def _render(synp, lang, base, s, vs, comp, fields, relations, types, concepts, a
         rel_p = e.path.relative_to(synp.parent).as_posix()
         props.setdefault(e.run, []).append((e.path.name, file_anchor.get(rel_p)))
     panel = problems_panel(problems, anc, props, s, proj)
-    overview = dashboard(synp, lang, comp, entries, fields, types, concepts, anc, panel)
+    overview = depth_banner(s, proj) + dashboard(synp, lang, comp, entries, fields, types, concepts, anc, panel)
+    for tb in tabs.values():
+        if tb["hidden"]:
+            tb["body"].insert(0, f'<p class="muted small depth-tab">{E(s["tab_partial"].format(k=tb["n"] - tb["hidden"], n=tb["n"]))}</p>')
 
     def chain_html(fld, text):
         _CUR["field"] = fld
         return _value(text, "CHAIN")
-    pf = guide.facts(entries, types, concepts, fields, anc, OCC, parse, synp.read_text(encoding="utf-8", errors="replace"), UNDEF)
+    pf = guide.facts(entries, types, concepts, fields, anc, OCC, parse_cached, synp.read_text(encoding="utf-8", errors="replace"), UNDEF)
     pname = ((comp["analytic"] or {}).get("project") or {}).get("name") or proj
     pnav, pbody, pn = guide.build(lang, pf, pname, chain_html)
     open_tab("poss", GUIDE[lang]["tab"], pn)
@@ -967,23 +1092,25 @@ def _render(synp, lang, base, s, vs, comp, fields, relations, types, concepts, a
             marks += f'<span class="nb warning">{tb["warn"]}</span>'
         cls = " pend" if key == "pending" else ""
         short = TAB_SHORT[lang].get(key, tb["label"])
+        count = f'{tb["n"] - tb["hidden"]}/{tb["n"]}' if tb["hidden"] else str(tb["n"])
         tabbar.append(f'<button class="tab{cls}" type="button" role="tab" data-tab="{key}" title="{E(tb["label"])}">{E(short)}'
-                      f'<small>{tb["n"]}</small>{marks}</button>')
+                      f'<small>{count}</small>{marks}</button>')
         navs.append(f'<div class="navpane" data-tab="{key}">{"".join(tb["nav"])}</div>')
         panes.append(f'<div class="tabpane" role="tabpanel" data-tab="{key}" id="tab-{key}">{"".join(tb["body"])}</div>')
 
     data = {"f": fields, "c": concepts, "r": relations, "o": OCC, "s": {k: s[k] for k in (
         "undef", "undef_hint", "goto_def", "rel_undef", "declared_rel", "values", "guidelines", "scope", "copied",
         "see_occ", "in_src", "go_block", "close", "tech_on", "tech_off", "q_notfound", "q_note", "hand_edit", "oc_diag", "no_def",
-        "focus", "dist", "in_k", "pick_hint", "no_entry")}, "see_all": s["see_all"],
+        "focus", "dist", "in_k", "pick_hint", "no_entry", "occ_hidden", "not_shown", "open_vs", "dist_g")}, "see_all": s["see_all"],
         "uses": s["uses"], "occ_n": s["occ_n"], "found_n": s["found_n"], "k": KW[lang], "u": sorted(UNDEF),
-        "mf": next((k for k, v in fields.items() if v["t"] == "MEMO"), "")}
+        "mf": next((k for k, v in fields.items() if v["t"] == "MEMO"), ""),
+        "mk": "g" if SEL.get("by_group") else "s"}
     js = _JS + "var T=" + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + ";" + EXTRA_JS
     hint = f'{vs["hint"]} {s["legend"]}'
     CONCEPTS_SEEN.clear()
     CONCEPTS_SEEN.update(concepts)
     top = max(((c, len(lst)) for c, lst in OCC.items()), key=lambda x: (x[1], [-ord(ch) for ch in x[0]]), default=None)
-    n_src = sum(1 for e in entries if e.group == "annotations" for b in parse(e.path.read_text(encoding="utf-8")) if b.kind == "block" and b.kw == "SOURCE")
+    n_src = sum(1 for e in entries if e.group == "annotations" for b in parse_cached(e.path.read_text(encoding="utf-8")) if b.kind == "block" and b.kw == "SOURCE")
     n_items = len((comp["analytic"] or {}).get("corpus") or [])
     no_source = "" if (n_src or pending) else E(SOURCES[lang]["tip"]).replace(
         "{link}", f'<a href="#tab-sources">{E(SOURCES[lang]["tab"])}</a>')
@@ -1003,7 +1130,52 @@ def _render(synp, lang, base, s, vs, comp, fields, relations, types, concepts, a
                        tabs="".join(tabbar), navs="".join(navs), body="".join(panes),
                        docs_url=DOCS_URL, gh_url=GITHUB_URL, gh_svg=GH_SVG, l_docs=E(LINKS[lang]["docs"]),
                        l_made=E(LINKS[lang]["made"]), l_cite=E(LINKS[lang]["cite"]),
-                       css=_CSS + EXTRA_CSS + guide.CSS + THEME_CSS + COMP_CSS, js=js)
+                       css=_CSS + EXTRA_CSS + guide.CSS + THEME_CSS + COMP_CSS + DEPTH_CSS, js=js)
+
+
+DEPTH_CSS = """
+.depth{margin:0 0 14px}.depth p{margin:4px 0}.depth .strata{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.depth .asks{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.oc.x{padding:6px 10px}.oc.x .src{margin:0}.occ-more{margin:8px 0 0}
+"""
+
+
+def depth_banner(s: Dict[str, Any], proj: str) -> str:
+    """What this page shows of a large project, and how to ask for more."""
+    out = SEL.get("outside", 0)
+    note = f'<p class="muted small">{E(s["outside"].format(n=out))}</p>' if out else ""
+    if SEL.get("keys") is None and SEL.get("concepts") is None:
+        return f'<div class="banner depth">{note}</div>' if note else ""
+    d = SEL["depth"]
+    est = (SEL.get("est") or {}).get("full") or {}
+    keys = SEL.get("keys")
+    conc = SEL.get("concepts")
+    n_c = SEL.get("n_concepts", 0)
+    parts = [s["depth_text"].format(k=len(keys) if keys is not None else SEL.get("total", 0), n=SEL.get("total", 0),
+                                    c=len(conc) if conc is not None else n_c, ct=n_c)]
+    if SEL.get("focus"):
+        parts.append(s["focus_on"].format(f=SEL["focus"], kind=s["focus_kind"].get(SEL.get("matched"), "?")))
+    parts.append(s["depth_how"][d])
+    rule = SEL.get("rule", "")
+    parts.append(s["rule"]["folder"] if rule == "folder" else s["rule"]["field"].format(f=rule) if rule else "")
+    if d != "full":
+        parts.append(s["seed_note"].format(seed=SEL.get("seed")))
+    strata = SEL.get("strata") or {}
+    chips = "".join(f'<span class="chip-s muted">{E(name or "—")} {k}/{n}</span>'
+                    for name, (k, n) in list(strata.items())[:16] if name or len(strata) > 1)
+    extra = f'<p class="muted small">{E(s["depth_extra"].format(n=SEL["extra"]))}</p>' if SEL.get("extra") else ""
+    asks = []
+    if d != "sample":
+        asks.append((s["b_sample"], s["ask_sample"].format(proj=proj)))
+    if d != "full" or SEL.get("focus"):
+        sec, mb = est.get("seconds", "?"), est.get("page_mb", "?")
+        asks.append((s["b_full"].format(sec=sec, mb=mb), s["ask_full"].format(proj=proj, sec=sec, mb=mb)))
+    asks.append((s["b_focus"], s["ask_focus"].format(proj=proj)))
+    buttons = "".join(f'<button class="act ask" type="button" data-ask="{E(t)}">{E(b)}</button>' for b, t in asks)
+    return (f'<div class="banner depth" id="depth"><p><b>{E(s["depth_t"][d])}.</b> {E(" ".join(p for p in parts if p))}</p>'
+            f'<p class="muted small">{E(s["depth_whole"])}</p>'
+            + (f'<div class="strata">{chips}</div>' if chips else "") + extra + note
+            + f'<div class="asks"><span class="muted small">{E(s["more"])}</span>{buttons}</div></div>')
 
 
 def sources_html(lang: str, folder: Path, synp: Optional[Path]) -> Tuple[int, str]:
@@ -1126,7 +1298,7 @@ def dashboard(synp, lang, comp, entries, fields, types, concepts, anc, panel):
     for e in entries:
         if e.group != "annotations":
             continue
-        for b in parse(e.path.read_text(encoding="utf-8")):
+        for b in parse_cached(e.path.read_text(encoding="utf-8")):
             if b.kind != "block":
                 continue
             n_src += b.kw == "SOURCE"
@@ -1202,10 +1374,12 @@ def matrix(s, concepts=None, fields=None):
     """Concepts (rows) x sources (columns); cell = number of items. One sequential scale, value as text."""
     if not OCC:
         return ""
+    col = "g" if SEL.get("by_group") else "s"       # columns: groups of a large project, or sources
+    at = "" if col == "g" else "@"
     per_src: Dict[str, int] = {}
     for lst in OCC.values():
         for o in lst:
-            per_src[o["s"]] = per_src.get(o["s"], 0) + 1
+            per_src[o[col]] = per_src.get(o[col], 0) + 1
     all_sources = sorted(per_src, key=lambda x: (-per_src[x], x))
     sources = sorted(all_sources[:MATRIX_MAX_COLS], key=all_sources.index)
     all_rows = sorted(OCC.items(), key=lambda kv: (-len(kv[1]), kv[0]))
@@ -1219,17 +1393,17 @@ def matrix(s, concepts=None, fields=None):
                 return v
         return ""
     groups = sorted({group_of(n) for n, _ in rows} - {""})
-    top = max(sum(1 for o in lst if o["s"] == src) for _, lst in rows for src in sources) or 1
-    head = "".join(f'<th class="mc" data-ci="{i}">@{E(x)}</th>' for i, x in enumerate(sources))
+    top = max(sum(1 for o in lst if o[col] == src) for _, lst in rows for src in sources) or 1
+    head = "".join(f'<th class="mc" data-ci="{i}">{at}{E(x or "—")}</th>' for i, x in enumerate(sources))
     body = []
     for name, lst in rows:
         cells = []
         for ci, src in enumerate(sources):
-            v = sum(1 for o in lst if o["s"] == src)
+            v = sum(1 for o in lst if o[col] == src)
             if v:
                 pct = 18 + round(62 * v / top)
                 cells.append(f'<td class="mc" data-ci="{ci}"><a href="#" class="cell" data-occ="{E(name)}" data-src="{E(src)}" '
-                             f'style="--p:{pct}%" title="{E(name)} · @{E(src)}: {v}">{v}</a></td>')
+                             f'style="--p:{pct}%" title="{E(name)} · {at}{E(src)}: {v}">{v}</a></td>')
             else:
                 cells.append(f'<td class="mc" data-ci="{ci}"><span class="cell zero"></span></td>')
         undef = name in UNDEF
@@ -1244,10 +1418,11 @@ def matrix(s, concepts=None, fields=None):
         gsel = (f'<label>{E(s["group"])} <select id="mxg"><option value="">{E(s["all"])}</option>{opts}</select></label>')
     tools = (f'<div class="mxt"><label>{E(s["sort_by"])} <select id="mxs"><option value="n">{E(s["by_n"])}</option>'
              f'<option value="ns">{E(s["by_ns"])}</option><option value="name">{E(s["by_name"])}</option></select></label>{gsel}</div>')
-    return (f'<section class="box" id="matrix"><h3>{E(s["matrix"])}</h3><p class="muted small">{E(s["matrix_hint"])} {E(s["matrix_hint2"])}</p>{tools}'
-            + (f'<p class="muted small">{E(s["capped"].format(r=len(rows), rt=len(all_rows), c=len(sources), ct=len(all_sources)))}</p>'
+    title, capped = (s["matrix_g"], s["capped_g"]) if col == "g" else (s["matrix"], s["capped"])
+    return (f'<section class="box" id="matrix"><h3>{E(title)}</h3><p class="muted small">{E(s["matrix_hint"])} {E(s["matrix_hint2"])}</p>{tools}'
+            + (f'<p class="muted small">{E(capped.format(r=len(rows), rt=len(all_rows), c=len(sources), ct=len(all_sources)))}</p>'
                if len(rows) < len(all_rows) or len(sources) < len(all_sources) else "")
-            + f'<div class="mxwrap"><div class="mxleft"><div class="tw mxs"><table class="mx" data-ns="{len(all_sources)}"><thead><tr><th class="mr"></th>{head}<th class="mc">Σ</th></tr></thead>'
+            + f'<div class="mxwrap"><div class="mxleft"><div class="tw mxs"><table class="mx" data-ns="{len({o["s"] for lst in OCC.values() for o in lst}) if col == "g" else len(all_sources)}"><thead><tr><th class="mr"></th>{head}<th class="mc">Σ</th></tr></thead>'
             f'<tbody>{"".join(body)}</tbody></table></div><p class="scroll-hint">{E(s["scroll_hint"])}</p>{legend(top, s)}</div>'
             f'<aside class="mxsum" id="mxsum" aria-live="polite"></aside></div></section>')
 
@@ -1307,10 +1482,20 @@ def problems_panel(problems, anc, props, s, proj):
 
 
 
-def build_view(synp: Path, out_dir: Optional[Path] = None, lang: Optional[str] = None) -> Path:
+VIEW_SETTINGS = "view-settings.json"
+LAST: Dict[str, Any] = {}      # what the last build_view showed, for the command line
+
+
+def build_view(synp: Path, out_dir: Optional[Path] = None, lang: Optional[str] = None,
+               depth: Optional[str] = None, focus: Optional[str] = None, seed: Optional[int] = None,
+               strata: Optional[str] = None, sources: Optional[int] = None) -> Path:
     """Write <project>/view/index.html (or <out_dir>/index.html) and return its path.
 
-    Without `lang`, the page follows the language of the project (see page_language)."""
+    Without `lang`, the page follows the language of the project (see page_language).
+    Without `depth`, it follows the size of the project (sklib/size.py: small -> full,
+    medium -> sample, large -> overview). Depth, focus, seed, strata and sources given once are
+    kept in view/view-settings.json, so the refresh after check, code and accept keeps them;
+    depth "auto" forgets them."""
     synp = Path(synp).resolve()
     out = Path(out_dir).resolve() if out_dir else synp.parent / "view"
     out.mkdir(parents=True, exist_ok=True)
@@ -1319,9 +1504,35 @@ def build_view(synp: Path, out_dir: Optional[Path] = None, lang: Optional[str] =
         base = Path(os.path.relpath(synp.parent, out)).as_posix()
     except ValueError:         # another drive (Windows): only then the absolute address is written
         base = synp.parent.as_uri()
+    saved_path = out / VIEW_SETTINGS
+    given = {"depth": depth, "focus": focus, "seed": seed, "strata": strata, "sources": sources}
+    if depth == "auto":
+        given = {}
+        saved_path.unlink(missing_ok=True)
+    elif any(v is not None for v in given.values()):
+        given = {k: v for k, v in given.items() if v is not None}
+        write_json_plain(saved_path, given)
+    else:
+        try:
+            given = read_json(saved_path) if saved_path.exists() else {}
+        except Exception:  # noqa: BLE001
+            given = {}
+    measured = sizing.measure(synp)
+    chosen = given.get("depth") or measured["depth"]
     target = out / "index.html"
-    target.write_text(render(synp, lang, base), encoding="utf-8", newline="\n")
+    page = render(synp, lang, base, chosen, given.get("focus"), given.get("seed", sampling.DEFAULT_SEED),
+                  given.get("strata"), given.get("sources"), measured)
+    target.write_text(page, encoding="utf-8", newline="\n")
+    LAST.clear()
+    LAST.update(depth=chosen, size=measured["class"], focus=given.get("focus") or "",
+                shown=len(SEL["keys"]) if SEL.get("keys") is not None else SEL.get("total", 0),
+                total=SEL.get("total", 0), groups=SEL.get("rule") or "", matched=SEL.get("matched", ""),
+                outside=measured.get("outside", 0), page_mb=round(len(page.encode("utf-8")) / 1e6, 1))
     return target
+
+
+def write_json_plain(path: Path, obj: Any) -> None:
+    path.write_text(json.dumps(obj, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
 
 
 # --------------------------------------------------------------------------- page

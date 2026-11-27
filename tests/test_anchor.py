@@ -2,8 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """Anchoring must report every quotation, in three states, and never skip silently."""
 
+import json
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugin" / "skills" / "synesis" / "scripts"))
 
@@ -48,6 +51,44 @@ def test_bib_abstract_is_a_source(tmp_path):
     r = anchor.check(tmp_path, a, "st")
     assert r["results"][0]["status"] == "found"
     assert r["results"][0]["origin"] == "bib:art:abstract"
+
+
+def test_bib_abstract_is_matched_ignoring_case_of_the_key(tmp_path):
+    # the compiler exports bibliography keys in lower case; source_ref keeps the annotation's spelling
+    a = _analytic([_item("Silva2024", trecho="O terreno é cedido.")],
+                  bib={"silva2024": {"abstract": "Estudo fictício. O terreno é cedido. Fim."}})
+    r = anchor.check(tmp_path, a, "st")
+    assert r["results"][0]["status"] == "found"
+    assert r["results"][0]["source_ref"] == "Silva2024"
+    assert r["verified"] is True
+
+
+@pytest.mark.parametrize("file_stem, ref", [("Silva2024", "silva2024"), ("silva2024", "Silva2024")])
+def test_source_file_is_matched_ignoring_case_and_precedes_the_abstract(tmp_path, file_stem, ref):
+    (tmp_path / "fontes").mkdir()
+    (tmp_path / "fontes" / f"{file_stem}.txt").write_text("O terreno é cedido.", encoding="utf-8")
+    a = _analytic([_item(ref, trecho="O terreno é cedido.")],
+                  bib={"silva2024": {"abstract": "Outro texto."}})
+    r = anchor.check(tmp_path, a, "st")
+    assert r["results"][0]["status"] == "found"
+    assert r["results"][0]["origin"] == f"fontes/{file_stem}.txt"
+
+
+def test_run_record_is_matched_ignoring_case_of_the_key(tmp_path):
+    run = tmp_path / "runs" / "r1"
+    run.mkdir(parents=True)
+    (run / "source.txt").write_text("O terreno é cedido.", encoding="utf-8")
+    (run / "manifest.json").write_text(json.dumps({
+        "status": "accepted",
+        "inputs": {"silva2024": {"kind": "document_text", "path": "source.txt"}},
+        "accepted_files": {"a.syn": "hash"},
+    }), encoding="utf-8")
+    # the run record wins over a newer text in fontes/, whatever the case of the key
+    (tmp_path / "fontes").mkdir()
+    (tmp_path / "fontes" / "Silva2024.txt").write_text("Texto alterado.", encoding="utf-8")
+    r = anchor.check(tmp_path, _analytic([_item("Silva2024", trecho="O terreno é cedido.")]), "st")
+    assert r["results"][0]["status"] == "found"
+    assert r["results"][0]["origin"] == "runs/r1/source.txt"
 
 
 def test_normalization_is_declared_and_literal_mode_is_strict(tmp_path):

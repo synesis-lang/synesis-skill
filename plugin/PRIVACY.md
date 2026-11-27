@@ -30,7 +30,9 @@ involvement): Synesis in VS Code with a local model.
 ## What is stored, and where
 
 - The plugin writes only inside your project folder: the inbox and `fontes/` (your sources), annotations, ontology, `runs/` (the record
-  of each run: requests to the model, answers, decisions), `dashboard/`, `view/` and `saida/`.
+  of each run: requests to the model, answers, decisions), `dashboard/`, `view/`, `review/` and
+  `saida/`. The review page keeps your answers in your browser until you export them; imported
+  answers are kept in `runs/audit/`.
   These files may contain text from your sources. Treat the folder with the same care as the
   sources themselves.
 - **API keys** are typed by you into the project `.env`, never into the chat. The plugin's own

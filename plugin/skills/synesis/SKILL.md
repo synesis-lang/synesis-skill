@@ -1,6 +1,6 @@
 ---
 name: synesis
-description: Set up and run qualitative research projects in the Synesis language (synesis-lang.org) for a researcher - install the Synesis tools with uv, design a template whose every field has GUIDELINES, code interviews, documents and article abstracts with synesis-coder (API or the researcher's own Claude session via handoff), validate, check that quotations exist in the sources, and build an offline audit dashboard. Use when someone wants to start, code, audit or share a Synesis project (.synp, .synt, .syn, .syno files), or asks to "code my interviews/articles with Synesis".
+description: Set up and run qualitative research projects in the Synesis language (synesis-lang.org) for a researcher - install the Synesis tools with uv, design a template whose every field has GUIDELINES, code interviews, documents and article abstracts with synesis-coder (API or the researcher's own Claude session via handoff), validate, check that quotations exist in the sources, review a sample of annotations, and build offline pages to read the project and its results (large projects in breadth and depth). Use when someone wants to start, code, audit or share a Synesis project (.synp, .synt, .syn, .syno files), or asks to "code my interviews/articles with Synesis".
 compatibility: Requires Claude Code in a local session (Claude Desktop Code tab, CLI or IDE extension) with terminal access and internet to install packages from PyPI. Does not work in claude.ai chat or Cowork.
 ---
 
@@ -52,6 +52,41 @@ the researcher's language:
    themselves. Quotations always stay in the language of the source.
 5. Record the choice once: `PY sk.py decide project.synp --type project_language
    --note "<language>; prose, guidelines and coder output in it"`.
+
+## 0c. A project that already exists: measure it, then offer where to start
+
+1. **Measure first**: `PY sk.py size project.synp`. It takes about a second, compiles nothing and
+   prints only counts (safe in modality B): the size class (`small`, `medium`, `large`), sources,
+   items, concepts, references, Synesis files in the folder that the `.synp` does not include
+   (backups, tests), and how long a complete view takes and weighs.
+   **The role of this skill**: it teaches the language and the method and it reviews the data. It
+   does not replace working with the Synesis tools directly (the `synesis` command line, the
+   `EXPORT` blocks, the VS Code extension). A slow pass in the conversation can put people off the
+   whole approach: when a task is heavy, show the researcher how to do it with the tools instead.
+2. **Medium or large project: do not open or list the `.syn`, `.syno` or `.bib` files yourself.**
+   Thousands of blocks make the conversation slow and fill your context; the `sk.py` commands read
+   them and summarize. Before anything exhaustive (a complete view, reading every annotation,
+   re-coding everything), say how long it takes (from `size`) and wait for a yes. Prefer the
+   breadth-and-depth path (§2b): panoramic view, then samples, then one place read whole.
+3. **Offer a numbered menu** in the researcher's language, with the times from `size`, and let them
+   pick one or more. Leave out what does not apply (no samples in a small project, no results
+   before anything is coded):
+   1. **Know the project**: the project view (panoramic when the project is large).
+   2. **Read more deeply**: a sampled view, or one group, source or concept read whole.
+   3. **Review a sample of the annotations**: the review page (§4b).
+   4. **See the results**: the results page (§4); in a **large** project, the Synesis tools directly.
+   5. **What this project can answer**: the *Possibilities* tab of the view, starting from the
+      research questions (compare, connect, organize, support an interpretation).
+   6. **Fix the problems**: errors, excerpts not found, runs awaiting acceptance (`sk.py validate`).
+   7. **Continue the work**: add sources (§1b), code (§3), build the ontology.
+   8. **Export**: the `EXPORT` blocks the `.synp` declares.
+4. **Three pages, three names.** Never say "the panel" or "the dashboard" alone:
+   - **Project view** (`sk.py view`, `view/index.html`): to know and read the project.
+   - **Review** (`sk.py review`, `review/index.html`): to judge a sample of the annotations.
+   - **Results** (`sk.py dashboard`, `dashboard/dashboard.html`): what the project found.
+   In Portuguese: *Visão do projeto*, *Conferência*, *Resultados*. When the researcher asks for
+   "o painel", "the dashboard" or "a page" without saying which, ask in one line which of the three,
+   with what each is for, before building any.
 
 ## 1. Install (once per machine)
 
@@ -137,57 +172,20 @@ modality B or C, do not offer it. Never install it yourself; the researcher deci
 5. `PY sk.py check project.synp` must print `OK`. Then the researcher approves:
    `PY sk.py decide project.synp --type template_approved --note "<who/what>"`.
 
-## 2b. Let the researcher read the files (friendly view)
+## 2b. Let the researcher read the files: the project view (read `references/view.md`)
 
-Researchers should not have to read raw Synesis code in a text editor. `PY sk.py view project.synp`
-writes `view/index.html` next to the project: one offline page, read-only, built from the project
-itself (field names, types, scopes, relations and values come from the template; nothing is tied to
-a particular template). Tabs:
+Researchers should not have to read raw Synesis code. `PY sk.py view project.synp [--open]` writes
+`view/index.html`: one offline, read-only page built from the project's own template, with tabs for
+the overview, the sources, where to start, each kind of file (every block a card with its problems
+and an **Ask Claude** button) and research possibilities.
 
-- **Overview**: title, description and research questions; corpus size; a *validation and review*
-  strip (compiler errors and warnings with a short plain-language message, excerpts not located in
-  the source, files changed since acceptance, runs awaiting acceptance); a concepts-by-source matrix
-  whose cells open the occurrences (excerpt, memo, concepts, validation state, link to the block).
-- **Your sources**: formats, PDF instructions and the inventory of the inbox (§1b); it opens first while
-  nothing is coded.
-- **Where to start**: the next steps for this project, computed from its state, and how to cite
-  Synesis.
-- One tab per kind of file (awaiting acceptance, project, template, ontology, annotations,
-  references): every block is a card with its line, its problems, where it came from (accepted in
-  run N, changed since acceptance, written by hand) and an **Ask Claude** button.
-- **Possibilities**: research intentions (compare, connect, organize, support an interpretation)
-  mapped to Synesis features, with what this project already has and a request to adapt.
-
-Hovering a word of the language (SCOPE, TYPE, END ITEM...) explains it in plain words.
-
-**Requests pasted from the view.** *Ask Claude* and *Copy request to adapt* copy a request that the
-researcher pastes into this conversation. They name the project, the file and the line, quote the
-compiler message, and always end with "do not change any file before I approve". Treat them as the
-researcher's own request: read the file at that line (in modality B, do not: explain from the
-diagnostic and let the researcher look), explain in plain language, propose the change and wait for
-approval. When the problem is in a `.syn`, propose its class first (§5): what usually changes is the
-template or the source, followed by a new run, not the annotation. Requests from *Possibilities* ask you to clarify the intention first: ask
-those questions before proposing a structure, and follow §2 (template design) for any change.
-
-- It refreshes by itself after `check`, after a finished `code` run and after `accept`; run it
-  yourself after you write or change a `.synp`, `.synt`, `.syno` or `.syn`. Add `--open` to open it
-  in the browser.
-- **The page speaks the language of the project.** It follows, in this order: the `project_language`
-  decision (§0b), `SYNESIS_CODER_LANGUAGE` in the project `.env`, the language of the latest coder
-  run, and the project's own prose (descriptions, questions, guidelines, memos; never the excerpts,
-  which are in the language of the source); only then the operating system. `sk.py view` prints the
-  language and where it came from. Recording the decision in §0b is what makes it certain;
-  `--lang en|pt|es|fr|de|it|zh` forces it for one build. The interface exists in English, Portuguese,
-  Spanish, French, German, Italian and Simplified Chinese; for any other project language it is in
-  English. Only the interface is translated: the project's own text is shown as written.
-- Tell the researcher the path and what to look at ("open `view/index.html`; the template is under
-  Template, your proposals under Awaiting your acceptance"). **Do not paste file contents into the
-  chat** when the view can show them, and ask the researcher to read the template and one or two
-  items before you continue.
-- It reads the Synesis, `.bib` and `.toml` files and compiles the project; to say whether each
-  excerpt is located in its source it runs the same check as `sk.py anchor`, so in **modality B** you
-  generate it and give the path, but you do not open it. It never changes the project and loads
-  nothing from the network; the documentation and GitHub links only open when the researcher clicks.
+- It refreshes by itself after `check`, a finished `code` run and `accept`; run it yourself after you
+  change a `.synp`, `.synt`, `.syno` or `.syn`.
+- **Large projects**: the depth follows the size (`overview`, `sample`, `full`); `--focus` reads one
+  group, source or concept whole. Counts, matrix and problems always cover the whole project.
+- Requests pasted from the page are the researcher's own: explain, propose, wait for approval.
+- Tell the researcher the path and what to look at; **do not paste file contents into the chat**
+  when the page shows them. In modality B generate it and give the path; never open it.
 
 ## 3. Code (read `references/coder.md`)
 
@@ -218,8 +216,35 @@ One run per source, **one at a time**, accepting each before starting the next
 
 "Ready" means: 0 errors, 0 warnings, every quotation `found`, nothing stale.
 Do not say quotations "were verified" unless `anchor` printed `verified=True`.
-The researcher audits in the dashboard (marks: correct / wrong / doubt + note),
-exports the marks file, and you import it: `PY sk.py marks project.synp --import <file>`.
+The dashboard is the **Results** page: what the project found, the quality checks and the summary
+of the reviews. The researcher judges annotations on the review page (§4b), not in the dashboard.
+
+**Large project** (`sk.py size` says `large`): `sk.py dashboard` does not build the page and prints
+the manual route instead. Explain it as part of learning the language, and offer to run the first
+command with the researcher:
+
+    synesis compile project.synp --xls results.xlsx      # or --csv DIR, --json FILE
+    synesis export project.synp                          # the EXPORT blocks the project declares
+
+and the Synesis extension for VS Code (explorer, graph, chat with the project). Build the page
+anyway (`--anyway`) only if the researcher asks for it after hearing the time and size it prints.
+The project view (panoramic) and the review stay fast at any size.
+
+## 4b. Review a sample of the annotations (read `references/review.md`)
+
+    PY sk.py review project.synp [--size 30] [--open]        # draw a frozen sample + review/index.html
+    PY sk.py review project.synp --import A.md B.md ...      # one file per rater, then the report
+    PY sk.py review project.synp --corrections               # every rater's proposals, for the coordinator
+
+- The script draws the sample (stratified, seed recorded) and freezes each annotation as it was; the
+  page judges that copy, blind to model and run: approved / rejected / doubt, reason, note, optional
+  scale and an optional **proposed correction** (the block as the researcher thinks it should be).
+- Each rater has a separate session; the export is one Markdown file for the coordinator, with
+  instructions for the AI that reads it. Several researchers can review on their own computers and
+  send their files to the coordinator; corrections enter the project only after the coordinator
+  approves each one, recorded as `manual_edit`.
+- Report the rejection **observed in the sample** (Wilson interval of the sample) and, separately,
+  the estimate weighted by group; never present the sample rate as the rate of the whole project.
 
 When a diagnostic appears, look it up before explaining it:
 `PY sk.py help --lookup SYNESIS_E0NN` (the entry has the message, what the
@@ -240,5 +265,5 @@ edits made after acceptance.
 Tell the researcher which guarantee they have (`references/coder.md` §Reproducibility):
 re-running the protocol gives *similar* results; the run records reconstruct
 *these* results exactly (`PY sk.py rebuild project.synp --out <dir>`).
-Version everything except `.env`, the inbox, `dashboard/`, `view/`, `saida/`. Summarize: sources coded,
+Version everything except `.env`, the inbox, `dashboard/`, `view/`, `review/`, `saida/`. Summarize: sources coded,
 backend and model, decisions you made, open issues.

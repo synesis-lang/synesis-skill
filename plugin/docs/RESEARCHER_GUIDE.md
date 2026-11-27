@@ -1,11 +1,12 @@
 # Synesis in Claude — guide for researchers
 
 This guide shows how to use [Synesis](https://synesis-lang.org) with the help of Claude to
-organize and code your sources (interviews, articles, documents) and to audit the result in a
-dashboard that opens on your own computer.
+organize and code your sources (interviews, articles, documents), review the result and see what
+it found, in pages that open on your own computer.
 
 You make the research decisions. Claude installs the tools, talks with you about the design of
-the study, prepares the files, runs the coding and builds the dashboard. A Portuguese
+the study, prepares the files, runs the coding and builds three pages: the **project view**, the
+**review** and the **results**. A Portuguese
 translation of this guide is in [pt/GUIA_DO_PESQUISADOR.md](pt/GUIA_DO_PESQUISADOR.md).
 
 ---
@@ -55,7 +56,12 @@ Claude then, in order:
 4. **Writes the template**, the description of what will be coded, and shows one example
    before going on. **You approve the template.**
 5. **Codes each source**, one at a time.
-6. **Validates and builds the dashboard.**
+6. **Validates, asks you to review a sample, and builds the results page.**
+
+When you come back to a project that already exists, Claude first measures its size (a second,
+without reading your files) and offers a short numbered list of what you can do: know the
+project, read it more deeply, review a sample of the annotations, see the results, find out what
+the project can answer, fix problems, continue, export. Pick one or more.
 
 Claude talks to you in the language you write in. The Synesis keywords, the tool messages and
 the reference guide stay in English; Claude translates them when it relays them to you, and
@@ -110,29 +116,77 @@ created or change.
 - The page is read-only and loads nothing from the internet. To change something, ask Claude or
   edit the file itself.
 
-## 7. Audit the result
+**Large projects.** A project with thousands of annotations does not fit in one page that a
+browser opens quickly. The view then works in *breadth and depth*, as in Big Qual (Weller et al.,
+2023): the numbers, the matrix (by group: the folders of your annotations, or a category of your
+sources) and the problems always cover the whole project, but the cards shown are a selection.
 
-The dashboard is at `dashboard/dashboard.html`. It opens with two clicks, without internet and
+- **Panoramic view** (default for large projects): the template whole, one source from each of the
+  largest groups (eight at most), the most used and a few rare concepts.
+- **Sampled view**: about 30 sources drawn in every group, in proportion to its size.
+- **Complete view**, or one group, source or concept read whole.
+
+The banner at the top says what the page shows and has buttons to ask Claude for more, with the
+time a complete view takes. Blocks with a problem appear even outside the selection (up to 40),
+marked *outside the selection*; the others stay in the list of problems.
+
+## 7. Review a sample of the annotations
+
+Claude draws a sample of the annotations (30 by default, spread over the groups of your project)
+and builds a **review** page at `review/index.html`. You judge one annotation at a time:
+
+1. Write your name or initials.
+2. Read the excerpt (the computer already checked that it is in the source; open *The excerpt in
+   its source* to read around it) and what was coded: codes, chains, notes, categories.
+3. Choose **Approved**, **Rejected** or **Doubt** (keys 1, 2, 3). If you reject or doubt, choose a
+   reason and, if you like, write a note. *Detailed rating* gives a 1–5 scale for each field.
+   *Propose a correction* lets you write the block as you think it should be (keep the excerpt word
+   for word).
+4. Click **Export for the coordinator**. You get one file (`.md`) with your answers, your
+   corrections and instructions for the AI that will read it. **Answers that are not exported stay
+   only in your browser.**
+
+The sample is fixed when it is drawn: you judge the annotations as they were then, and the page
+tells you if one changed in the project afterwards. It does not show which model produced the
+annotation, so it does not sway you. It shows the rejection **observed in the sample** as you go;
+the sample gives more weight to small groups, so Claude reports a separate estimate for the whole
+project. If many of the first 20 are rejected, the page suggests stopping to fix the template first.
+
+**A team.** The coordinator of the project sends the review page to each researcher (it contains
+excerpts of the sources: send it only to people allowed to read them). Everyone judges on their own
+computer, with their own name; colleagues sharing a computer each start with an empty page. Each
+one sends their exported file to the coordinator, who gives them all to Claude. Claude records
+them, says how much you agree (Cohen's kappa, Krippendorff's alpha) and puts every proposed
+correction side by side. A correction enters the project only when the coordinator approves it;
+when the same problem repeats, changing the template and coding again is usually better than many
+corrections by hand.
+
+## 8. See the results
+
+The results page is at `dashboard/dashboard.html`. It opens with two clicks, without internet and
 without a server.
+
+**In a large project** Claude does not build this page: it would be slow to make and heavy to open.
+It shows you how to read the results with the Synesis tools themselves, which is also a good way
+to learn them: `synesis compile project.synp --xls results.xlsx` (a spreadsheet, in seconds; also
+`--csv` or `--json`), `synesis export project.synp` (the exports your project declares), or the
+Synesis extension for VS Code. The project view and the review keep working at any size. The plugin
+helps you learn the language and check your data; it does not replace the tools.
 
 | Tab | What it shows |
 |---|---|
 | **Sources** | every coded excerpt, with the quotation, the note and the codes. The quotation is marked *found*, *not found* or *unverifiable* in the original text |
 | **Codes** | each code, with its definition and all its evidence |
 | **Relations**, **Questions** | the relations between concepts and where the evidence for each research question is |
+| **Review** | the result of each review: approved, rejected, doubt, rejection observed in the sample and the estimate for the project, reasons, proposed corrections, agreement |
 | **Quality** | what still needs attention |
 | **Method** | the whole template and how the result was produced |
-
-**To record your audit:**
-1. Mark excerpts and codes as *correct*, *wrong* or *doubt*, with a note.
-2. Use **Export marks** and hand the file to Claude in the conversation, so that it records it
-   in the project. **Marks that are not exported stay only in the browser and can be lost.**
 
 **When something is wrong,** Claude does not fix the excerpt by hand. It classifies the
 problem with you before acting: ambiguous instruction in the template, a one-off model
 failure, a badly converted source text, or a legitimate difference of interpretation.
 
-## 8. What stays in the project folder
+## 9. What stays in the project folder
 
 | File or folder | Content |
 |---|---|
@@ -142,12 +196,12 @@ failure, a badly converted source text, or a legitimate difference of interpreta
 | `fontes/` | the texts |
 | `anotacoes/`, `ontologia/` | the result of the coding |
 | `runs/` | the record of every run: what was asked of the model, what it answered and the decisions you made |
-| `view/`, `dashboard/`, `saida/` | generated files, which can be rebuilt at any time |
+| `view/`, `review/`, `dashboard/`, `saida/` | generated files, which can be rebuilt at any time (your review answers are kept in `runs/` once imported) |
 
 Keep the whole folder except `.env`. With it, anyone can rebuild exactly your results and your
-dashboard.
+pages.
 
-## 9. If something goes wrong
+## 10. If something goes wrong
 
 - **"command not found"** right after the installation: open a new session in the Code tab.
   In the same session, Claude uses the full path of the tools.
