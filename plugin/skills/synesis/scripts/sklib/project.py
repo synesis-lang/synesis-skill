@@ -102,8 +102,9 @@ def check_template(synp: Path) -> Dict[str, Any]:
             })
     altered: List[Dict[str, str]] = []
     try:
-        from synesis_coder.template_lint import altered_guideline_lines
+        from .coder_api import coder
 
+        altered_guideline_lines = coder().altered_guideline_lines
         template_file = _template_path(synp)
         if template_file is not None:
             content = template_file.read_text(encoding="utf-8")

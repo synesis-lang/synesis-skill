@@ -71,7 +71,7 @@ def test_case_collision_blocks(plugin):
 
 def test_readme_must_match_installer_pins(plugin):
     readme = plugin / "README.md"
-    readme.write_text(readme.read_text(encoding="utf-8").replace("synesis-help==0.4.0", "synesis-help==0.3.0"), encoding="utf-8")
+    readme.write_text(readme.read_text(encoding="utf-8").replace("synesis-help==0.4.1", "synesis-help==0.3.0"), encoding="utf-8")
     assert any("README says synesis-help==0.3.0" in b for b in check_plugin.check()["block"])
 
 

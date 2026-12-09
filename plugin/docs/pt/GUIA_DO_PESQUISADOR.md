@@ -162,6 +162,16 @@ quanto vocês concordam (kappa de Cohen, alfa de Krippendorff) e põe lado a lad
 propostas. Uma correção só entra no projeto quando o coordenador aprova; quando o mesmo problema se
 repete, mudar o template e codificar de novo costuma ser melhor do que muitas correções à mão.
 
+### Suas correções ensinam o coder
+
+O coder mostra ao modelo como os conceitos e os valores do projeto foram usados até agora: para os conceitos mais usados, um trecho em que cada um aparece; para cada relação e cada valor de lista, exemplos do próprio projeto. É o equivalente ao codebook que o pesquisador mantém quando anota à mão, montado das anotações aceitas. Por isso:
+
+- cada fonte aceita melhora os exemplos que a próxima recebe; as primeiras fontes de um projeto novo só contam com o template;
+- quando você corrige uma anotação no `.syn`, a próxima codificação já usa a correção, sem nenhum outro passo;
+- a fonte que está sendo codificada nunca aparece como exemplo de si mesma.
+
+Num teste com 20 referências, isso reduziu à metade os conceitos novos sem piorar a fidelidade ao texto. Para desligar, peça ao Claude (fica registrado como decisão).
+
 ## 8. Ver os resultados
 
 A página de resultados fica em `dashboard/dashboard.html`. Ela abre com dois cliques, sem internet

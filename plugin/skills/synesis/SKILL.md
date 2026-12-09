@@ -25,6 +25,22 @@ modality and get agreement **before opening any source file**:
   `.syn` files or the dashboard. Say plainly that this is not fully local.
 - **C, local**: you do not take part. Point to VS Code + `@synesis` + Ollama.
 
+## 0a. Usage profile (ask once, record it)
+
+After the modality, ask how the researcher wants to work, suggesting the profile from
+`PY sk.py locale` (`suggested_profile`; only a hint) and recording the answer with
+`PY sk.py decide project.synp --type profile --note "didactic|orchestrator"`:
+
+- **didactic** (default in Claude Desktop): you teach the method and work step by step with the
+  researcher; heavy tasks are taught as the manual path. Everything in sections 1–6.
+- **orchestrator** (default in VS Code): you run the refinement loop of the extraction before the
+  whole corpus is coded (section 4c, `references/orchestrator.md`). The researcher still decides
+  every template change.
+
+Recommend **didactic** when the project has a field without GUIDELINES (`PY sk.py check`) or no
+review has been imported yet: the loop needs a template that already states its rules and a
+researcher who has judged annotations once. Ask again only if the researcher wants to change.
+
 ## 0b. Language: Synesis stays in English, the conversation follows the researcher
 
 Synesis keywords (`TEMPLATE`, `FIELD`, `ITEM`...), tool output, diagnostics and
@@ -207,6 +223,12 @@ One run per source, **one at a time**, accepting each before starting the next
   (exact prompt in `references/coder.md`), then rerun with `--run <id>` until
   `complete`. Declare your model with `--model` on the first pass. While requests are pending the
   coder logs `LLM call failed` or `failed validation`: it is the expected pause, not an error.
+- **Internal codebook**: the coder shows the model how the project's concepts and values were
+  used so far (cards and examples built from the accepted annotations). Accepting each source
+  before the next one improves the examples, and the researcher's corrections in the `.syn`
+  files reach the next run by themselves. Details and the switch: `references/coder.md`.
+- **`--verify`** (abstract + api, experimental): triage, critic and repair of suspect ITEMs;
+  report the critic's cost (`references/coder.md`).
 
 ## 4. Validate and audit
 
@@ -245,6 +267,19 @@ The project view (panoramic) and the review stay fast at any size.
   approves each one, recorded as `manual_edit`.
 - Report the rejection **observed in the sample** (Wilson interval of the sample) and, separately,
   the estimate weighted by group; never present the sample rate as the rate of the whole project.
+
+## 4c. Refine the extraction before the whole corpus (orchestrator profile; read `references/orchestrator.md`)
+
+    PY sk.py campaign project.synp split --tune 40 --test 20 [--seed N]   # TUNE part + reserved TEST part
+    PY sk.py campaign project.synp bib --part tune --out tune.bib          # input of synesis-coder abstract
+    PY sk.py campaign project.synp baseline --part tune --out base/        # current annotations (version A)
+    PY sk.py campaign project.synp compare base/ candidate/ --label r1     # blind page, side by side
+    PY sk.py campaign project.synp import comparison-....md                # reveal versions, count preferences
+    PY sk.py campaign project.synp status                                  # rounds and stopping rule
+    PY sk.py campaign project.synp template proposed.synt [--approve --note "..."]
+
+You propose; the researcher judges every page and approves every template change. Never read or run
+the TEST part before the stopping rule says so, and use it once (`campaign use-test`).
 
 When a diagnostic appears, look it up before explaining it:
 `PY sk.py help --lookup SYNESIS_E0NN` (the entry has the message, what the

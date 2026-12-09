@@ -41,6 +41,12 @@ python tools/check_plugin.py --strict   # layout, manifest, README, license, dis
 python tools/build_dist.py              # dist/synesis-plugin-<version>.zip
 ```
 
+**Smoke test before each release**, in Claude Desktop (Code tab) and in the VS Code extension, on a
+copy of `proof/prova`: install the plugin; `sk.py locale` (check `suggested_profile`); `sk.py code
+... --backend handoff`, answer the request, run it again until `complete`; `sk.py review --open`;
+`sk.py campaign split --tune 2 --test 1` and `campaign compare` of two folders, open the page,
+export and `campaign import` the file. About an hour; the automated tests do not open a host.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md). Releases are made by tagging `vX.Y.Z`; the CI runs the tests
 and the plugin checks, then attaches the zip to a GitHub Release with the notes of
 [CHANGELOG.md](CHANGELOG.md).

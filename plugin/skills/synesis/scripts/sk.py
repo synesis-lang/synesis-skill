@@ -11,7 +11,7 @@ Commands
     validate  PROJECT [--out F]  diagnostics as JSON (never blocks on errors)
     anchor    PROJECT [--out F] [--literal]
     code      PROJECT --backend api|handoff --mode document|abstract|dataset|ontology --target KEY
-              [--input FILE] [--model M] [--env-file F] [--run ID] [--language L]
+              [--input FILE] [--model M] [--env-file F] [--run ID] [--language L] [--verify]
     accept    PROJECT --run ID [--note TEXT]
     decide    PROJECT --type TYPE [--class C] [--item ID] [--run ID] --note TEXT
     marks     PROJECT --import FILE
@@ -31,7 +31,11 @@ Commands
     intake    FOLDER|PROJECT     inventory of the raw source files; [--lang L] [--names] [--open] [--inbox NAME]
               [--join]           joins NAME.p001-010.md, NAME.p011-020.md... (PDF converted in parts)
               PROJECT --apply [--keys name|neutral] [--prefix P] [--only FILE]...  prepare what was approved
-    locale    [PROJECT]          language of the environment and of the project (JSON)
+    locale    [PROJECT]          language of the environment and of the project, profile hint (JSON)
+    campaign  PROJECT ACTION     refinement loop (orchestrator profile, references/orchestrator.md):
+              split [--tune N] [--test N] [--seed N] [--strata S] | bib --part tune|test --out F
+              baseline --part tune|test --out DIR | compare A B [--label L] [--out F] | import FILE
+              status [--max-rounds N] | use-test | template PROPOSED [--approve --note TEXT]
     help      WORDS...           search synesis-help (JSON); --lookup ID for one entry
 """
 
@@ -138,12 +142,12 @@ def cmd_code(a: argparse.Namespace) -> int:
     m = runs.code(_p(a.project), a.backend, a.mode, a.target,
                   input_path=_p(a.input) if a.input else None, model=a.model,
                   env_file=_p(a.env_file) if a.env_file else None, run_id=a.run,
-                  concurrent=a.concurrent, language=a.language)
+                  concurrent=a.concurrent, language=a.language, verify=a.verify)
     print(f"run {m['id']}: {m['status']} (pass {m.get('passes')})")
     for p in m.get("pending", []):
         print(f"  pending  runs/{m['id']}/{p}")
     if m.get("error"):
-        print(f"  error: {m['error']}")
+        print(f"  error: {m['error_code'] + ' ' if m.get('error_code') else ''}{m['error']}")
     if m["status"] in ("complete", "accepted"):
         _refresh_view(_p(a.project))      # the proposal appears under "Awaiting your acceptance"
     return {"complete": 0, "accepted": 0, "pending": 3}.get(m["status"], 1)
@@ -297,6 +301,49 @@ def cmd_locale(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_campaign(a: argparse.Namespace) -> int:
+    from sklib import campaign as cp
+
+    synp = _p(a.project)
+    act, rest = a.action, a.args
+    if act == "split":
+        out = cp.split(synp, tune=a.tune, test=a.test, seed=a.seed, strata=a.strata)
+        out = {k: out[k] for k in ("id", "seed", "strata_rule", "tune", "test")}
+        out["note"] = "The TEST part is reserved: do not read or run it before the stopping rule."
+    elif act == "bib":
+        _rec, keys = cp.part_keys(synp, a.part, a.parts)
+        if a.part == "test" and not _rec.get("test_used"):
+            raise SystemExit("the TEST part is reserved: run `campaign use-test` first (once)")
+        out = cp.write_bib(synp, keys, _p(a.out))
+    elif act == "baseline":
+        _rec, keys = cp.part_keys(synp, a.part, a.parts)
+        if a.part == "test" and not _rec.get("test_used"):
+            raise SystemExit("the TEST part is reserved: run `campaign use-test` first (once)")
+        out = cp.baseline(synp, keys, _p(a.out))
+    elif act == "compare":
+        if len(rest) != 2:
+            raise SystemExit("compare needs two versions: A B (folders of .syn files or runs)")
+        out = cp.compare(synp, _p(rest[0]), _p(rest[1]), label=a.label or "", seed=a.seed,
+                         out=_p(a.out) if a.out else None)
+    elif act == "import":
+        if len(rest) != 1:
+            raise SystemExit("import needs the exported file")
+        out = cp.import_judgements(synp, _p(rest[0]))
+    elif act == "status":
+        out = cp.status(synp, max_rounds=a.max_rounds)
+    elif act == "use-test":
+        rec = cp.use_test(synp, a.parts)
+        out = {"id": rec["id"], "test": rec["test"], "note": "exposed now; a second use is refused"}
+    elif act == "template":
+        if len(rest) != 1:
+            raise SystemExit("template needs the proposed .synt")
+        out = cp.template_proposal(synp, _p(rest[0]), approve=a.approve, note=a.note or "")
+    else:  # pragma: no cover - argparse restricts the choices
+        raise SystemExit(f"unknown action {act}")
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_help(a: argparse.Namespace) -> int:
     """synesis-help through the same environment, so the guide matches the compiler."""
     import shutil
@@ -395,6 +442,8 @@ def main() -> int:
     s.add_argument("--model"); s.add_argument("--env-file"); s.add_argument("--run")
     s.add_argument("--concurrent", type=int, default=3)
     s.add_argument("--language", help='output language of the coder, e.g. "Brazilian Portuguese"')
+    s.add_argument("--verify", action="store_true",
+                   help="abstract + api only: triage, critic (SYNESIS_CODER_CRITIQUE_MODEL) and repair")
     s.set_defaults(fn=cmd_code)
     s = sub.add_parser("view"); s.add_argument("project"); s.add_argument("--out")
     s.add_argument("--lang", choices=sorted(viewer.LANGS)); s.add_argument("--open", action="store_true")
@@ -449,6 +498,16 @@ def main() -> int:
     s.set_defaults(fn=cmd_dashboard)
     s = sub.add_parser("rebuild"); s.add_argument("project"); s.add_argument("--out", required=True)
     s.set_defaults(fn=cmd_rebuild)
+    s = sub.add_parser("campaign"); s.add_argument("project")
+    s.add_argument("action", choices=["split", "bib", "baseline", "compare", "import", "status",
+                                      "use-test", "template"])
+    s.add_argument("args", nargs="*")
+    s.add_argument("--tune", type=int, default=40); s.add_argument("--test", type=int, default=20)
+    s.add_argument("--seed", type=int, default=1); s.add_argument("--strata")
+    s.add_argument("--part", choices=["tune", "test"], default="tune"); s.add_argument("--parts")
+    s.add_argument("--out"); s.add_argument("--label"); s.add_argument("--max-rounds", type=int, default=5)
+    s.add_argument("--approve", action="store_true"); s.add_argument("--note")
+    s.set_defaults(fn=cmd_campaign)
     a = ap.parse_args()
     return a.fn(a)
 

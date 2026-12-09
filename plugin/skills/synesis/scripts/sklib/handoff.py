@@ -23,6 +23,8 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from .coder_api import coder
+
 from .common import PROTOCOL_VERSION, append_jsonl, dumps, sha256_bytes, write_json
 
 
@@ -120,16 +122,23 @@ class _Queue:
                                                      "answered": response is not None})
 
 
-def _fix_messages(previous_output: str, errors: str, system: Optional[str]) -> List[dict]:
-    from synesis_coder.llm_client import LLMClient
+def _fix_messages(previous_output: str, errors: str, system: Optional[str],
+                  generation_messages: Optional[List[dict]] = None) -> List[dict]:
+    LLMClient = coder().LLMClient
 
     # A @staticmethod in synesis-coder 0.15.0: the same messages the API path sends.
+    # From synesis-coder 0.16.0 the free-text correction can also carry the messages of the
+    # generation (the source text): the coder passes them only when it supports them, so
+    # an older coder never receives the extra argument.
+    if generation_messages is not None:
+        return LLMClient._build_fix_messages(previous_output, errors, system,
+                                             generation_messages=generation_messages)
     return LLMClient._build_fix_messages(previous_output, errors, system)
 
 
 def make_handoff_client(run_dir: Path, declared_model: str):
-    from synesis_coder.llm_client import _parse_json_response
-    from synesis_coder.token_usage import TokenUsage
+    _parse_json_response = coder().parse_json_response
+    TokenUsage = coder().TokenUsage
 
     queue = _Queue(run_dir)
 
@@ -183,19 +192,24 @@ def make_handoff_client(run_dir: Path, declared_model: str):
             return self.call(messages)
 
         # --- correction ------------------------------------------------
-        def fix(self, previous_output, errors, temperature=0.2, max_tokens=0, system=None, schema=None):
-            return self._answer("fix", _fix_messages(previous_output, errors, system), schema, True)
+        # Extra keyword arguments from a newer coder are accepted: a client that refused them
+        # would break every handoff run on the first correction.
+        def fix(self, previous_output, errors, temperature=0.2, max_tokens=0, system=None, schema=None,
+                generation_messages=None, **_: Any):
+            msgs = _fix_messages(previous_output, errors, system, generation_messages)
+            return self._answer("fix", msgs, schema, True)
 
         async def fix_async(self, previous_output, errors, temperature=0.2, max_tokens=0,
-                            context=None, system=None, schema=None):
-            return self.fix(previous_output, errors, system=system, schema=schema)
+                            context=None, system=None, schema=None, generation_messages=None, **_: Any):
+            return self.fix(previous_output, errors, system=system, schema=schema,
+                            generation_messages=generation_messages)
 
     return HandoffClient, queue
 
 
 def make_recording_client(run_dir: Path):
     """Real LLMClient subclass that records every request/response in the run."""
-    from synesis_coder.llm_client import LLMClient
+    LLMClient = coder().LLMClient
 
     queue = _Queue(run_dir)
 
@@ -236,19 +250,26 @@ def make_recording_client(run_dir: Path):
             queue.record(request_id("text", messages, None, False), "text", messages, None, False, text)
             return text
 
-        def fix(self, previous_output, errors, temperature=0.2, max_tokens=16000, system=None, schema=None):
+        # Keyword arguments go to the real client unchanged (it is the same coder, so it knows
+        # them); `generation_messages` is passed only when given, so a 0.15 coder never sees it.
+        def fix(self, previous_output, errors, temperature=0.2, max_tokens=16000, system=None, schema=None,
+                generation_messages=None, **kw: Any):
+            if generation_messages is not None:
+                kw["generation_messages"] = generation_messages
             text = super().fix(previous_output, errors, temperature=temperature,
-                               max_tokens=max_tokens, system=system, schema=schema)
-            msgs = _fix_messages(previous_output, errors, system)
+                               max_tokens=max_tokens, system=system, schema=schema, **kw)
+            msgs = _fix_messages(previous_output, errors, system, generation_messages)
             queue.record(request_id("fix", msgs, schema, True), "fix", msgs, schema, True, text)
             return text
 
         async def fix_async(self, previous_output, errors, temperature=0.2, max_tokens=16000,
-                            context=None, system=None, schema=None):
+                            context=None, system=None, schema=None, generation_messages=None, **kw: Any):
+            if generation_messages is not None:
+                kw["generation_messages"] = generation_messages
             text = await super().fix_async(previous_output, errors, temperature=temperature,
                                            max_tokens=max_tokens, context=context,
-                                           system=system, schema=schema)
-            msgs = _fix_messages(previous_output, errors, system)
+                                           system=system, schema=schema, **kw)
+            msgs = _fix_messages(previous_output, errors, system, generation_messages)
             queue.record(request_id("fix", msgs, schema, True), "fix", msgs, schema, True, text)
             return text
 

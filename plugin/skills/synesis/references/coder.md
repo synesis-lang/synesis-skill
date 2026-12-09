@@ -61,6 +61,44 @@ Not yet measured: whether a handoff answer matches an API answer from the same
 model (the request reaches the subagent inside Claude Code's own system prompt).
 The skill's proof compared different models only.
 
+## Internal codebook (synesis-coder 0.16.0+)
+
+The coder builds, on every run, the equivalent of a researcher's codebook from the project's
+annotations on disk and puts it in every extraction prompt, in both backends (a handoff request
+carries it in its SYSTEM section; the subagent uses it like any other instruction):
+
+- **concept cards**: for the most used concepts, uses, sources and one excerpt where the concept
+  was applied (no chains: with them the model copied `X -> INFLUENCES -> central_concept`);
+- **examples per value**: for each CHAIN relation and each ENUMERATED/ORDERED value, the same
+  number of examples, with no frequency.
+
+What follows for the way you work:
+
+- **Accept before the next source** matters more now: each accepted source enriches the cards
+  the next one receives. The first sources of a new project have no cards; only the template
+  guides them. A short pilot reviewed by the researcher gives the next runs better examples.
+- **The researcher's corrections feed the coder.** A correction made in a `.syn` changes the cards
+  on the next run; nothing else needs to be done. Say this in plain words when you hand over a
+  review (§4b).
+- **The reference being coded never appears in the cards** (the coder excludes the batch's own
+  sources), so re-coding an annotated source does not copy its previous annotation. Its concepts
+  are still in the concept list, as before.
+- **Setting**: `SYNESIS_CODER_CODEBOOK` in the project `.env` (`0` turns it off; a number caps the
+  cards, default 200). The manifest records the effective setting (`codebook`). Do not turn it off
+  on your own: it is a decision of the researcher (`sk.py decide`).
+- Measured on one project (20 references, Qwen 4 35B-A3B): half the new concepts, better choice
+  of relation, same fidelity to the text and the GUIDELINES. Do not promise more.
+
+## Verification during extraction (`--verify`, experimental)
+
+`sk.py code project.synp --backend api --mode abstract --target <bibref> --verify` adds a triage
+without a model (quotation not found in the source, concept new to the project, short label outside the
+excerpt, for TEXT fields the project's annotations use as excerpt labels), sends only the suspect ITEMs to the critic (`SYNESIS_CODER_CRITIQUE_MODEL`)
+and repairs them when the critic prefers a candidate that compiles. API backend only: the critic
+cannot be answered by handoff. A suspect the critic keeps above its threshold goes to the
+reading queue (`pending` in the coder report) instead of counting as accepted. The critic's tokens
+are reported apart (`coder_report.usage.critic` in the manifest): tell the researcher the cost.
+
 ## Reproducibility (tell the researcher)
 
 - **Re-running the protocol** (same template, same pipeline, same validator)
@@ -69,9 +107,17 @@ The skill's proof compared different models only.
   reports and dashboard byte for byte: `sk.py rebuild project.synp --out <dir>`
   (tested from a copy in another folder).
 
+## When the coder refuses the project (C020)
+
+From synesis-coder 0.16.0 the coder reads the project with the compiler. If `synesis compile`
+would refuse it (an INCLUDE that does not exist or cannot be read, a missing dataset file, an
+invalid template), `sk.py code` records the run as failed with `error_code: C020` and the
+compiler's diagnostics in `error`. Fix the project first (`synesis compile` shows the same
+problems); nothing was coded.
+
 ## Issues of older versions the skill still guards against
 
-The installers pin synesis 0.16.0 and synesis-coder 0.15.1, which fix these. The skill detects
+The installers pin synesis 0.17.0 and synesis-coder 0.16.0, which fix these. The skill detects
 the installed version and only applies the guards below with older ones:
 
 - Before synesis 0.16.0, an empty `.syno` does not compile, so `synesis-coder ontology` cannot

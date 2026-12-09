@@ -161,6 +161,16 @@ correction side by side. A correction enters the project only when the coordinat
 when the same problem repeats, changing the template and coding again is usually better than many
 corrections by hand.
 
+### Your corrections teach the coder
+
+The coder shows the model how the project's concepts and values have been used so far: for the most used concepts, an excerpt where each one appears; for each relation and each list value, examples from the project itself. It is the equivalent of the codebook a researcher keeps when coding by hand, built from the accepted annotations. So:
+
+- each accepted source improves the examples the next one receives; the first sources of a new project rely on the template alone;
+- when you correct an annotation in the `.syn`, the next coding run already uses the correction, with no other step;
+- the source being coded never appears as an example of itself.
+
+In a test with 20 references, this halved the number of new concepts without lowering fidelity to the text. To turn it off, ask Claude (it is recorded as a decision).
+
 ## 8. See the results
 
 The results page is at `dashboard/dashboard.html`. It opens with two clicks, without internet and

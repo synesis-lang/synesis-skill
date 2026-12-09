@@ -116,4 +116,20 @@ def report(synp: Optional[Path] = None) -> Dict[str, Optional[str]]:
         "rule": ("Keywords, tool output and synesis-help stay in English. Talk to the "
                  "researcher in the language they write in, and write the project's prose "
                  "(DESCRIPTION, GUIDELINES, value descriptions, QUESTIONS) in that language."),
+        **host_hint(),
+    }
+
+
+def host_hint() -> Dict[str, Optional[str]]:
+    """Where Claude Code probably runs, to SUGGEST a usage profile (SKILL.md section 0a).
+
+    Only a hint: VS Code sets VSCODE_* variables in its terminals (internal names, not a
+    contract). The researcher chooses the profile; this never decides it.
+    """
+    import os
+
+    vscode = any(k.startswith("VSCODE_") for k in os.environ) or os.environ.get("TERM_PROGRAM") == "vscode"
+    return {
+        "host_hint": "vscode" if vscode else "desktop-or-cli",
+        "suggested_profile": "orchestrator" if vscode else "didactic",
     }

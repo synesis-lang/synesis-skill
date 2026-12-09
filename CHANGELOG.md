@@ -7,6 +7,69 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-09
+
+One skill, two usage profiles, and the refinement loop of the extraction.
+
+### Changed — pinned versions
+
+- The installers pin **synesis 0.17.0**, **synesis-coder 0.16.0** and **synesis-help 0.4.1**
+  (synesis-graph stays 0.13.1). With them the coder reads the project exactly as the compiler does
+  (`synesis.read_project`): a missing or unreadable INCLUDE, a missing dataset or an invalid template
+  stops `sk.py code` instead of coding against a partial project. The run manifest records the
+  coder's error code (`error_code`, e.g. C020) next to the message; `references/coder.md` explains it.
+
+### Added — uses the coder's internal codebook and `--verify`
+
+- synesis-coder 0.16.0+ puts an internal codebook (concept cards and per-value examples built from
+  the project's annotations) in every extraction prompt. The Skill drives the coder's modes, so it
+  reaches both backends; a test runs `code --mode abstract` by handoff and checks that the request
+  carries the codebook without the previous annotation of the reference being coded.
+- The run manifest records the effective codebook setting (`codebook`: available, on, max_cards,
+  setting) and the coder's token usage (`coder_report.usage`, generator and critic).
+- `sk.py code --verify` (abstract + api only; refused otherwise): the coder's triage, critic and
+  repair of suspect ITEMs.
+- Docs: `references/coder.md` (internal codebook, `--verify`), SKILL.md §3, `references/orchestrator.md`
+  (run version B with the codebook off when a proposal changes the meaning of a field; compare
+  versions on the same project state), researcher guides PT/EN ("Your corrections teach the coder").
+
+### Added
+
+- **Usage profile** (SKILL.md §0a): after the modality, the skill asks how the researcher wants to
+  work and records it (`decide --type profile`). *didactic* (default in Claude Desktop) teaches the
+  method step by step; *orchestrator* (default in VS Code) runs the refinement loop. `sk.py locale`
+  gives `host_hint` and `suggested_profile` (from `VSCODE_*` variables: a hint, never the decision).
+  The orchestrator is not recommended without GUIDELINES in every field and one imported review.
+- **Refinement loop** (`sk.py campaign`, `references/orchestrator.md`, read only in the orchestrator
+  profile): `split` draws a TUNE part and a reserved TEST part, stratified and seeded; `use-test`
+  exposes the TEST part once (`runs/campaign/exposure.jsonl`; exposed sources are never drawn again);
+  `bib` writes the input of `synesis-coder abstract`; `baseline` freezes the current annotations;
+  `compare` writes a BLIND page, side by side and aligned by the quoted excerpt, with the version key
+  in a separate file; `import` reveals the versions and counts the preferences, with an interval;
+  `status` applies the stopping rule (no preference for the candidate in the last two rounds, or the
+  round limit); `template` checks a proposed template (diff, compiles with the project) and replaces
+  it only with `--approve`, keeping the old one and recording both hashes as a decision.
+- **Smoke test** in the README, for Claude Desktop and the VS Code extension, before each release.
+
+### Changed
+
+- The skill reaches synesis-coder through `sklib/coder_api.py`: the public `synesis_coder.api` from
+  synesis-coder 0.16.0, the internal names with 0.15.x. With 0.16.0 the coder's run report is written
+  inside the run record (`runs/<id>/coder-report/`) and summarized in the manifest (`coder_report`).
+
+## [0.4.1] - 2026-12-08
+
+Compatibility release, needed before synesis-coder 0.16.0.
+
+### Fixed
+
+- **The correction request of a run no longer depends on the exact signature of synesis-coder.** The
+  injected clients (handoff and recorded API runs) now accept the messages of the generation in the
+  free-text correction (`generation_messages`, which synesis-coder 0.16.0 will pass so the correction
+  sees the source text) and any further keyword argument. Before, a newer coder would have stopped
+  every handoff run at the first correction with a `TypeError`. With synesis-coder 0.15.1 nothing
+  changes: the new argument is passed on only when the coder sends it.
+
 ## [0.4.0] - 2026-11-27
 
 Release for testing with researchers: large projects, team review, and the role of the plugin made

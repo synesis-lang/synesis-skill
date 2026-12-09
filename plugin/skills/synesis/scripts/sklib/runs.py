@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional
 
 from .common import (PROTOCOL_VERSION, append_jsonl, compiler_has_fixes, die, project_state, read_json,
                      read_jsonl, rel, sha256_file, write_json)
+from .coder_api import coder, last_run_summary
 from .handoff import PendingRequest, make_handoff_client, make_recording_client
 from .project import include_target
 
@@ -84,8 +85,7 @@ def _prepare_inputs(synp: Path, run_dir: Path, mode: str, target: str,
     if mode == "document":
         if input_path is None:
             die("--input is required for mode document")
-        from synesis_coder.modes.document_mode import read_document
-        from synesis_coder.text_cleaner import clean_document
+        read_document, clean_document = coder().read_document, coder().clean_document
 
         raw_copy = idir / f"{_slug(target)}{input_path.suffix.lower()}"
         shutil.copyfile(input_path, raw_copy)
@@ -139,10 +139,14 @@ def _load_env(synp: Path, env_file: Optional[Path]) -> Optional[str]:
 def code(synp: Path, backend: str, mode: str, target: str, input_path: Optional[Path] = None,
          model: Optional[str] = None, env_file: Optional[Path] = None,
          run_id: Optional[str] = None, concurrent: int = 3,
-         language: Optional[str] = None) -> Dict[str, Any]:
+         language: Optional[str] = None, verify: bool = False) -> Dict[str, Any]:
     synp = Path(synp).resolve()
     if mode not in MODES:
         die(f"mode must be one of {MODES}")
+    if verify and (mode != "abstract" or backend != "api"):
+        # The --verify critic is a real model (SYNESIS_CODER_CRITIQUE_MODEL): it cannot be
+        # answered through the handoff, and the coder offers it only in the abstract mode.
+        die("--verify works only with --mode abstract and --backend api")
     if backend not in ("api", "handoff"):
         die("backend must be api or handoff")
     state = project_state(synp)
@@ -178,6 +182,7 @@ def code(synp: Path, backend: str, mode: str, target: str, input_path: Optional[
             "project_state_before": state["state"],
             "project_files_before": state["files"],
             "inputs": _prepare_inputs(synp, run_dir, mode, target, input_path),
+            "verify": bool(verify),
             "passes": 0,
             "status": "started",
         }
@@ -194,6 +199,11 @@ def code(synp: Path, backend: str, mode: str, target: str, input_path: Optional[
     if chosen:
         os.environ["SYNESIS_CODER_LANGUAGE"] = chosen
     manifest["output_language"] = os.environ.get("SYNESIS_CODER_LANGUAGE") or None
+    # synesis-coder 0.16.0+: the internal codebook (concept cards and per-value examples built
+    # from the project's annotations) is part of every extraction prompt. Its state follows
+    # from the project files plus this setting, so recording the setting makes the run
+    # reproducible from project_state_before.
+    manifest["codebook"] = _codebook_state()
     if backend == "api":
         client_cls, queue = make_recording_client(run_dir)
     else:
@@ -217,6 +227,9 @@ def code(synp: Path, backend: str, mode: str, target: str, input_path: Optional[
     original = module.LLMClient
     if not injectable:
         module.LLMClient = client_cls
+    # synesis-coder 0.16.0+: the coder's own run report goes inside this run's record.
+    report_prev = os.environ.get("SYNESIS_CODER_REPORT_DIR")
+    os.environ["SYNESIS_CODER_REPORT_DIR"] = str(run_dir / "coder-report")
     try:
         _run_mode(mode, synp, run_dir, staging, manifest, api_model, concurrent, client_kw)
     except PendingRequest:
@@ -225,8 +238,23 @@ def code(synp: Path, backend: str, mode: str, target: str, input_path: Optional[
         error = f"coder exited: {exc}"
     except Exception as exc:  # recorded, never hidden
         error = f"{type(exc).__name__}: {exc}"
+        try:  # synesis-coder 0.16.0+: the stable error code (C020 = project the compiler refuses)
+            from synesis_coder.errors import classify
+            manifest["error_code"] = classify(exc).get("code")
+        except Exception:
+            pass
     finally:
         module.LLMClient = original
+        if report_prev is None:
+            os.environ.pop("SYNESIS_CODER_REPORT_DIR", None)
+        else:
+            os.environ["SYNESIS_CODER_REPORT_DIR"] = report_prev
+        summary = last_run_summary()
+        if summary:
+            manifest["coder_report"] = {k: summary.get(k) for k in
+                                        ("run_id", "run_dir", "tasks_expected", "tasks_recorded",
+                                         "incomplete", "not_recorded", "absences", "pending",
+                                         "usage")}
 
     manifest["passes"] = int(manifest.get("passes", 0)) + 1
     if backend == "api" and getattr(queue, "model", None):
@@ -291,6 +319,17 @@ class _EmptySynoShim:
         return False
 
 
+def _codebook_state() -> Dict[str, Any]:
+    """Effective setting of the coder's internal codebook for this run."""
+    try:
+        from synesis_coder import codebook
+    except ImportError:            # synesis-coder older than the internal codebook
+        return {"available": False}
+    limit = codebook.max_cards()
+    return {"available": True, "on": limit > 0, "max_cards": limit,
+            "setting": os.environ.get(codebook.ENV) or None}
+
+
 def _mode_module(mode: str):
     import importlib
 
@@ -310,25 +349,18 @@ def _run_mode(mode: str, synp: Path, run_dir: Path, staging: Path, manifest: Dic
     target = manifest["target"]
     info = (manifest.get("inputs") or {}).get(target, {})
     if mode == "document":
-        from synesis_coder.modes.document_mode import process_document
-
-        process_document(synp, target, run_dir / info["raw"], staging / f"{_slug(target)}.syn",
+        coder().process_document(synp, target, run_dir / info["raw"], staging / f"{_slug(target)}.syn",
                          concurrent=concurrent, model=model, overwrite=True, **client_kw)
     elif mode == "abstract":
-        from synesis_coder.modes.abstract_mode import process_abstract
-
-        process_abstract(synp, run_dir / info["path"], staging, concurrent=concurrent,
-                         per_reference=True, model=model, overwrite=True, **client_kw)
+        extra = {"verify": True} if manifest.get("verify") else {}
+        coder().process_abstract(synp, run_dir / info["path"], staging, concurrent=concurrent,
+                         per_reference=True, model=model, overwrite=True, **client_kw, **extra)
     elif mode == "dataset":
-        from synesis_coder.modes.dataset_mode import process_dataset
-
-        process_dataset(synp, staging, concurrent=concurrent, model=model,
+        coder().process_dataset(synp, staging, concurrent=concurrent, model=model,
                         dataset_glob=str((run_dir / info["path"]).resolve()), **client_kw)
     else:
-        from synesis_coder.modes.ontology_mode import process_ontology
-
         with _EmptySynoShim():
-            process_ontology(synp, staging / "ontology.syno", update=True, concurrent=concurrent,
+            coder().process_ontology(synp, staging / "ontology.syno", update=True, concurrent=concurrent,
                              model=model, overwrite=True, **client_kw)
 
 
