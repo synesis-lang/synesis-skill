@@ -32,6 +32,13 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Project view, two tabs that replace the VS Code explorer for reading and navigating, in the seven
+  page languages: **Reading** (each source's text, from the run, `fontes/` or the `.bib` abstract,
+  with every annotated excerpt highlighted beside its annotations; highlights linked both ways and to
+  the cards) and **Navigate** (reference → annotations, relation → chains, ontology topic → concepts).
+  Highlights use `anchor`'s normalization: exact or absent, never approximate; overlapping excerpts
+  become one highlight naming every annotation. In a large project only the selected sources are read;
+  Navigate counts the whole project (`sklib/view_reading.py`).
 - `opencode/`: the files that fit the skill into OpenCode (agent `synesis` asking before commands,
   edits and web access; the `/synesis` command; a configuration template with no server, address
   or secret). Tested with the OpenCode Desktop 2.5.1 engine.

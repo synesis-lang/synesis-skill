@@ -30,6 +30,7 @@ from . import intake
 from . import sample as sampling
 from . import size as sizing
 from . import view_guide as guide
+from . import view_reading as reading_mod
 from .common import iter_state_files, read_json
 from .intake_text import EXAMPLES, SOURCES
 from .view_assets import COMP_CSS, EXTRA_CSS, EXTRA_JS, GH_SVG, PAGE, THEME_CSS
@@ -1072,6 +1073,17 @@ def _render(synp, lang, base, s, vs, comp, fields, relations, types, concepts, a
     def chain_html(fld, text):
         _CUR["field"] = fld
         return _value(text, "CHAIN")
+    # Reading (source text with the excerpts highlighted) and Navigate (reference, relation, topic):
+    # what the VS Code explorer offers, read-only, in the page (sklib/view_reading.py).
+    rnav, rbody, rn, read_ids = reading_mod.reading(lang, synp.parent, comp["analytic"] or {}, types,
+                                                    SEL.get("keys"), rendered)
+    if rn:
+        open_tab("reading", reading_mod.TEXT.get(lang, reading_mod.TEXT["en"])["read"], rn)
+        tabs["reading"]["nav"], tabs["reading"]["body"] = rnav, [rbody]
+    if (comp["analytic"] or {}).get("corpus"):
+        nnav, nbody = reading_mod.navigate(lang, comp["analytic"] or {}, types, concepts, fields, rendered, read_ids)
+        open_tab("navigate", reading_mod.TEXT.get(lang, reading_mod.TEXT["en"])["nav"], len(nnav))
+        tabs["navigate"]["nav"], tabs["navigate"]["body"] = nnav, [nbody]
     pf = guide.facts(entries, types, concepts, fields, anc, OCC, parse_cached, synp.read_text(encoding="utf-8", errors="replace"), UNDEF)
     pname = ((comp["analytic"] or {}).get("project") or {}).get("name") or proj
     pnav, pbody, pn = guide.build(lang, pf, pname, chain_html)
@@ -1130,7 +1142,7 @@ def _render(synp, lang, base, s, vs, comp, fields, relations, types, concepts, a
                        tabs="".join(tabbar), navs="".join(navs), body="".join(panes),
                        docs_url=DOCS_URL, gh_url=GITHUB_URL, gh_svg=GH_SVG, l_docs=E(LINKS[lang]["docs"]),
                        l_made=E(LINKS[lang]["made"]), l_cite=E(LINKS[lang]["cite"]),
-                       css=_CSS + EXTRA_CSS + guide.CSS + THEME_CSS + COMP_CSS + DEPTH_CSS, js=js)
+                       css=_CSS + EXTRA_CSS + guide.CSS + reading_mod.CSS + THEME_CSS + COMP_CSS + DEPTH_CSS, js=js)
 
 
 DEPTH_CSS = """

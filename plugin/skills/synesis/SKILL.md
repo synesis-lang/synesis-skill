@@ -227,7 +227,10 @@ modality B or C, do not offer it. Never install it yourself; the researcher deci
 Researchers should not have to read raw Synesis code. `PY sk.py view project.synp [--open]` writes
 `view/index.html`: one offline, read-only page built from the project's own template, with tabs for
 the overview, the sources, where to start, each kind of file (every block a card with its problems
-and an **Ask the AI assistant** button) and research possibilities.
+and an **Ask the AI assistant** button), **Reading** (each source's text with the annotated excerpts
+highlighted, beside its annotations), **Navigate** (reference → annotations, relation → chains,
+ontology topic → concepts) and research possibilities. With it the researcher reads and navigates
+without VS Code.
 
 - It refreshes by itself after `check`, a finished `code` run and `accept`; run it yourself after you
   change a `.synp`, `.synt`, `.syno` or `.syn`.
