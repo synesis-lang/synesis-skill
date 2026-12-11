@@ -37,6 +37,10 @@ Commands
               baseline --part tune|test --out DIR | compare A B [--label L] [--out F] | import FILE
               status [--max-rounds N] | use-test | template PROPOSED [--approve --note TEXT]
     help      WORDS...           search synesis-help (JSON); --lookup ID for one entry
+    graph     add FILE.mcpb | list | remove NAME   [--config-dir DIR]
+                                 graph database access (MCP) in OpenCode from a project's .mcpb;
+                                 the fields are asked in a window, secrets go to the system's store
+    desktop   [--config-dir DIR] start OpenCode Desktop with the graph secrets from the store
 """
 
 from __future__ import annotations
@@ -428,6 +432,37 @@ def cmd_rebuild(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_graph(a: argparse.Namespace) -> int:
+    from sklib import graph
+    cfg = graph.config_dir(a.config_dir)
+    if a.action == "add":
+        if not a.target:
+            raise SystemExit("usage: sk.py graph add FILE.mcpb")
+        r = graph.add(_p(a.target), cfg)
+        print(f"added     {r['name']}  ({r['secrets']} secret(s) in the system's credential store)")
+        print(f"settings  {r['settings']}")
+        if r["runtime_missing"]:
+            print(f"needs     {r['runtime_missing']} (not found on PATH): install it before using this access")
+        print("next      close OpenCode and open it again with the Synesis shortcut (sk.py desktop)")
+    elif a.action == "remove":
+        if not a.target:
+            raise SystemExit("usage: sk.py graph remove NAME")
+        print(("removed   " if graph.remove(a.target, cfg) else "not found ") + a.target)
+    else:
+        rows = graph.listing(cfg)
+        for r in rows:
+            print(f"{r['name']:<32} {r['state']:<15} {r['secrets']} secret(s)")
+        if not rows:
+            print("no graph access configured")
+    return 0
+
+
+def cmd_desktop(a: argparse.Namespace) -> int:
+    from sklib import graph
+    print("started   " + graph.launch_desktop(graph.config_dir(a.config_dir)))
+    return 0
+
+
 def cmd_runs(a: argparse.Namespace) -> int:
     for m in runs.list_runs(_p(a.project)):
         print(f"{m['id']:<32} {m['status']:<9} {m['backend']:<8} {m.get('model')}")
@@ -438,6 +473,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(prog="sk", description="synesis-skill helpers")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("doctor").set_defaults(fn=cmd_doctor)
+    s = sub.add_parser("graph"); s.add_argument("action", choices=["add", "list", "remove"])
+    s.add_argument("target", nargs="?"); s.add_argument("--config-dir"); s.set_defaults(fn=cmd_graph)
+    s = sub.add_parser("desktop"); s.add_argument("--config-dir"); s.set_defaults(fn=cmd_desktop)
     for name, fn in (("check", cmd_check), ("runs", cmd_runs)):
         s = sub.add_parser(name)
         s.add_argument("project")

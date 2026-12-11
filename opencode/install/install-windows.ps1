@@ -194,7 +194,19 @@ Write-Step 5 "Desktop shortcut"
 if ((Test-Path $DesktopExe) -and $ShortcutDir) {
     $ws = New-Object -ComObject WScript.Shell
     $lnk = $ws.CreateShortcut((Join-Path $ShortcutDir "Synesis.lnk"))
-    $lnk.TargetPath = $DesktopExe
+    # Through "sk.py desktop" (no console window), so graph secrets reach OpenCode from the
+    # system's credential store; straight to OpenCode if the Synesis tools are not there.
+    $pythonw = ""
+    $uvCmd = Get-Command uv -ErrorAction SilentlyContinue
+    if ($uvCmd) { $pythonw = Join-Path ((& $uvCmd.Source tool dir).Trim()) "synesis\Scripts\pythonw.exe" }
+    $skpy = Join-Path $ConfigDir "skills\synesis\scripts\sk.py"
+    if ($pythonw -and (Test-Path $pythonw) -and (Test-Path $skpy)) {
+        $lnk.TargetPath = $pythonw
+        $cfgArg = if ($ConfigDir -ne (Join-Path $HOME ".config\opencode")) { " --config-dir `"$ConfigDir`"" } else { "" }
+        $lnk.Arguments = "`"$skpy`" desktop$cfgArg"
+    } else {
+        $lnk.TargetPath = $DesktopExe
+    }
     $lnk.WorkingDirectory = [Environment]::GetFolderPath("MyDocuments")
     $lnk.IconLocation = "$DesktopExe,0"
     $lnk.Description = "Synesis assistant (OpenCode)"

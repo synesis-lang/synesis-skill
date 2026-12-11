@@ -14,6 +14,8 @@ written anything yet, the language `sk.py locale` suggests):
   what Synesis is (a language for qualitative research projects, and you are its assistant) and
   offer: 1. start a new project, 2. open the example project to learn (`SKILL_DIR/examples/prova`),
   3. ask a question about the language.
+- If they wrote `graph <file.mcpb>` (or `grafo`): add that graph access with
+  `sk.py graph add <file.mcpb>` (section "Graph access in OpenCode" of the skill).
 - If they wrote `help` or a question: answer from `sk.py help` (the reference that matches the
   installed tools), without jargon, and end with one next step they can take.
 - Otherwise treat what they wrote as their request.

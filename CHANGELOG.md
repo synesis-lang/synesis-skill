@@ -50,6 +50,15 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Claude Code and in OpenCode. One HTTPS request, nothing of the researcher's sent, 3-second limit,
   silent offline; off with `SYNESIS_SKILL_NO_UPDATE_CHECK=1` (README and PRIVACY.md updated).
   The skill's version now lives in `sklib.__version__`, kept equal to `plugin.json` by a test.
+- Graph access in OpenCode from a project's `.mcpb` (the file Claude Desktop installs with a
+  double-click): `sk.py graph add FILE.mcpb | list | remove NAME`. The fields are asked in a window
+  of the operating system, never in the chat; secret fields go to the system's credential store
+  (Windows Credential Manager; macOS Keychain and Linux Secret Service written, not yet tested) and
+  the settings refer to them as `{env:SYNESIS_MCP_...}` in `opencode.json`, which OpenCode merges
+  with the researcher's `opencode.jsonc` (never touched). `sk.py desktop` starts OpenCode Desktop
+  with those secrets in its environment only; the installer's **Synesis** shortcut now goes
+  through it. `/synesis graph <file.mcpb>`; SKILL.md §5b. Tested with the FACE85 bundle: OpenCode
+  started its server with the stored password and answered from the graph.
 
 ### Fixed
 

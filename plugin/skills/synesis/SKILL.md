@@ -332,6 +332,23 @@ Classify each problem, propose the class, let the researcher confirm, record it:
 Never hand-edit `.syn` files unless the researcher asks; the dashboard flags
 edits made after acceptance.
 
+## 5b. Graph access in OpenCode (a project's `.mcpb`)
+
+A project that offers its graph database distributes a `.mcpb` file. In Claude Desktop the
+researcher installs it with a double-click. In OpenCode:
+
+    PY sk.py graph add FILE.mcpb      # a window asks the fields; secrets go to the system's store
+    PY sk.py graph list               # names and state only
+    PY sk.py graph remove NAME
+
+- Never ask for the password or key in the chat, and never read the credential store: the window
+  belongs to the researcher. Tell them a window will open and what it asks.
+- After `add`, OpenCode must be restarted through the **Synesis** shortcut (it runs
+  `sk.py desktop`, which hands the secrets to OpenCode only). If `add` says a runtime is missing
+  (`node`), say what to install.
+- The graph's tools then answer questions about that project's data. What they return goes to
+  your model's provider, as anything you read (§0).
+
 ## 6. Hand-over
 
 Tell the researcher which guarantee they have (`references/coder.md` §Reproducibility):
