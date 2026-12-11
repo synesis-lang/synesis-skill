@@ -7,6 +7,15 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- The **Synesis** shortcut (`sk.py desktop`) did not hand graph secrets to OpenCode when its
+  background server (`opencode serve --service`, OpenCode 2.x) was already running: that server
+  keeps the environment it started with. The shortcut now stops the server before opening OpenCode
+  Desktop, which starts a new one with the secrets; if OpenCode is already open, it says in a window
+  to close it and open the shortcut again, instead of silently reusing it. Without graph access or
+  custom settings it just opens OpenCode, as before.
+
 ## [0.6.0] - 2026-12-11
 
 The assistant outside Claude Code: the same skill in OpenCode with any OpenAI-compatible model, a

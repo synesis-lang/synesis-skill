@@ -306,14 +306,71 @@ def desktop_exe() -> Optional[Path]:
     return None
 
 
-def launch_desktop(cfg: Path, store: Store = None) -> str:
+def desktop_running() -> bool:
+    """Is OpenCode Desktop open? A second launch only brings that window forward, with its old environment."""
+    if sys.platform != "win32":
+        return False
+    try:
+        out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq OpenCode.exe", "/NH"], capture_output=True,
+                             text=True, timeout=15).stdout
+        return "opencode.exe" in out.casefold()
+    except Exception:
+        return False
+
+
+def service_cli(exe: Path) -> Optional[str]:
+    """The OpenCode command line that manages the background server (the Desktop's own copy first)."""
+    bundled = exe.parent / "resources" / "opencode-cli.exe"
+    return str(bundled) if bundled.exists() else shutil.which("opencode")
+
+
+def stop_service(cli: Optional[str]) -> None:
+    """OpenCode 2.x keeps a background server (`serve --service`). A server started earlier keeps the
+    environment it started with, so the graph secrets would never reach it: stop it, and the Desktop
+    starts a new one with this environment."""
+    if not cli:
+        return
+    try:
+        subprocess.run([cli, "service", "stop"], capture_output=True, timeout=30)
+    except Exception:
+        pass
+
+
+def tell(message: str) -> None:
+    """The shortcut runs without a console: say it in a window (and on stderr when there is one)."""
+    print(message, file=sys.stderr)
+    if sys.platform == "win32":
+        try:
+            import ctypes
+
+            ctypes.windll.user32.MessageBoxW(None, message, "Synesis", 0x40)
+        except Exception:
+            pass
+
+
+CLOSE_FIRST = ("OpenCode is already open. To start it with your graph access, close every OpenCode window "
+               "and open the Synesis shortcut again.")
+
+
+def launch_desktop(cfg: Path, store: Store = None, running=desktop_running, stop=stop_service,
+                   start=None) -> str:
     exe = desktop_exe()
     if exe is None:
         raise SystemExit("error: OpenCode Desktop not found (this launcher supports Windows for now)")
     env = dict(os.environ)
-    env.update(secrets_env(cfg, store))
-    if cfg.resolve() != (Path.home() / ".config" / "opencode").resolve():
+    secrets = secrets_env(cfg, store)
+    env.update(secrets)
+    custom_cfg = cfg.resolve() != (Path.home() / ".config" / "opencode").resolve()
+    if custom_cfg:
         env["OPENCODE_CONFIG_DIR"] = str(cfg)
-    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-    subprocess.Popen([str(exe)], env=env, creationflags=flags, close_fds=True)
+    if secrets or custom_cfg:
+        if running():
+            tell(CLOSE_FIRST)
+            raise SystemExit(1)
+        stop(service_cli(exe))
+    if start is None:
+        flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        subprocess.Popen([str(exe)], env=env, creationflags=flags, close_fds=True)
+    else:
+        start([str(exe)], env)
     return str(exe)

@@ -127,3 +127,36 @@ def test_windows_credential_store_round_trip():
     finally:
         store.delete(key)
     assert store.get(key) is None
+
+
+# ---------------------------------------------------------------- the desktop shortcut (sk.py desktop)
+def _launch(tmp_path, monkeypatch, *, secrets, running):
+    cfg, store = tmp_path / "cfg", MemoryStore()
+    if secrets:
+        graph.add(_mcpb(tmp_path), cfg, store=store, ask=_answers)
+    exe = tmp_path / "OpenCode.exe"
+    exe.write_text("")
+    monkeypatch.setattr(graph, "desktop_exe", lambda: exe)
+    monkeypatch.setattr(graph, "tell", lambda m: calls.append(("tell", m)))
+    calls = []
+    try:
+        graph.launch_desktop(cfg, store, running=lambda: running,
+                             stop=lambda cli: calls.append(("stop", cli)),
+                             start=lambda argv, env: calls.append(("start", env)))
+    except SystemExit as e:
+        calls.append(("exit", e.code))
+    return calls
+
+
+def test_shortcut_restarts_the_background_server_so_secrets_reach_it(tmp_path, monkeypatch):
+    calls = _launch(tmp_path, monkeypatch, secrets=True, running=False)
+    assert [c[0] for c in calls] == ["stop", "start"]
+    env = calls[1][1]
+    assert env["SYNESIS_MCP_FACE85_ARCADEDB_SENHA"] == SECRET
+
+
+def test_shortcut_asks_to_close_an_open_desktop_instead_of_reusing_it(tmp_path, monkeypatch):
+    calls = _launch(tmp_path, monkeypatch, secrets=True, running=True)
+    assert calls[0][0] == "tell" and "close every OpenCode window" in calls[0][1]
+    assert calls[1] == ("exit", 1)
+    assert not any(c[0] in ("stop", "start") for c in calls)
