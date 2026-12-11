@@ -9,7 +9,7 @@ SKILL = ROOT / "plugin" / "skills" / "synesis" / "SKILL.md"
 
 
 def _frontmatter(path: Path) -> dict:
-    text = path.read_text(encoding="utf-8")
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
     m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
     assert m, f"{path.name} has no frontmatter"
     head, body = m.groups()
