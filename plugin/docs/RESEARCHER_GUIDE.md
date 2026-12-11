@@ -107,7 +107,7 @@ created or change.
   problems in plain words.
 - Hover over a **word in blue** (SCOPE, TYPE, END ITEM…), a field name, a concept or a relation:
   a short explanation appears.
-- **Ask Claude** copies a ready request about that block. Paste it in the conversation: Claude
+- **Ask the AI assistant** copies a ready request about that block. Paste it in the conversation: Claude
   explains and proposes, and changes nothing before you approve.
 - **Possibilities** starts from what you want to investigate (compare, connect, organize, support
   an interpretation) and shows the Synesis feature that does it, with a request to adapt.

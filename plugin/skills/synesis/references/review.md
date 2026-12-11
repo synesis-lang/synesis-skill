@@ -35,13 +35,13 @@
 
 ## Several researchers, one coordinator
 
-1. The coordinator (with Claude) draws the sample and sends `review/index.html` to each researcher.
+1. The coordinator (with the AI assistant) draws the sample and sends `review/index.html` to each researcher.
    The page works offline on any computer; it contains excerpts of the sources, so send it only to
    people allowed to read them.
 2. Each researcher judges on their own computer, writes their name, and exports. They send the `.md`
    file to the coordinator (they can also give it to their own AI: the instructions in the file tell
    it not to apply anything).
-3. The coordinator gives the files to Claude: `--import A.md B.md C.md`. The import refuses files of
+3. The coordinator gives the files to the AI assistant: `--import A.md B.md C.md`. The import refuses files of
    another sample, judgements of annotations outside the sample, and annotations judged twice in the
    same file; importing the same rater again replaces the earlier file.
 4. `--corrections` writes `review/corrections-<sample>.md`: per annotation with a rejection, a doubt

@@ -339,7 +339,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;
 if(location.protocol!=='file:'){b.classList.add('novs')}
 function vsUrl(rel,line){var u=new URL((b.dataset.base||'..')+'/'+rel,location.href),p=decodeURIComponent(u.pathname);if(/^\/[A-Za-z]:/.test(p))p=p.slice(1);return 'vscode://file/'+p+':'+line}
 d.querySelectorAll('.act.vs').forEach(function(a){a.href=vsUrl(a.dataset.file,a.dataset.line)});
-/* Ask Claude: copy the ready request */
+/* Ask the AI assistant: copy the ready request */
 function copy(t){if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(t)}var x=d.createElement('textarea');x.value=t;b.appendChild(x);x.select();d.execCommand('copy');x.remove();return Promise.resolve()}
 var tt;d.addEventListener('click',function(e){var a=e.target.closest('.ask');if(!a)return;e.preventDefault();e.stopPropagation();copy(a.dataset.ask).then(function(){toast.textContent=a.dataset.msg||T.s.copied;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on')},2600)})});
 /* tabs: #id links switch to the tab of the target; search looks in every tab */

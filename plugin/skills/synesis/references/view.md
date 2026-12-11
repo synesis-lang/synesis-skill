@@ -18,7 +18,7 @@ folder.
   Synesis.
 - One tab per kind of file (awaiting acceptance, project, template, ontology, annotations,
   references): every block is a card with its line, its problems, where it came from (accepted in run
-  N, changed since acceptance, written by hand) and an **Ask Claude** button.
+  N, changed since acceptance, written by hand) and an **Ask the AI assistant** button.
 - **Possibilities**: research intentions (compare, connect, organize, support an interpretation)
   mapped to Synesis features, with what this project already has and a request to adapt.
 
@@ -52,7 +52,7 @@ with requests for more and the time of a complete view.
 
 ## Requests pasted from the view
 
-*Ask Claude* and *Copy request to adapt* copy a request that the researcher pastes into the
+*Ask the AI assistant* and *Copy request to adapt* copy a request that the researcher pastes into the
 conversation. They name the project, the file and the line, quote the compiler message, and end with
 "do not change any file before I approve". Treat them as the researcher's own request: read the file
 at that line (in modality B, do not: explain from the diagnostic and let the researcher look),

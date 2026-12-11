@@ -17,6 +17,13 @@ In Claude Code: `/plugin marketplace add synesis-lang/synesis-skill`, then
 `synesis-lang/synesis-skill`, or **Customize → Plugins → Add** with the
 `synesis-plugin-<version>.zip` attached to each [release](../../releases).
 
+**Other agents (open source, any model).** The skill is a plain `SKILL.md` folder and also runs in
+[OpenCode](https://opencode.ai) with any OpenAI-compatible model, cloud or local (llama.cpp,
+Ollama). Copy or link `plugin/skills/synesis` to `~/.config/opencode/skills/synesis` (or a
+project's `.claude/skills/synesis`). There the coder uses the `api` backend; `handoff` needs Claude
+Code's subagents. Tested on 2026-12-11 with Qwen4-35B-A3B on llama.cpp: install, validate, code one
+interview, accept, anchor, project view, results page and an ArcadeDB MCP query.
+
 ## Repository layout
 
 ```

@@ -7,6 +7,27 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed — works outside Claude Code
+
+- `compatibility` and the description no longer require Claude Code: any local coding agent with a
+  terminal and file tools (OpenCode tested) and any OpenAI-compatible model, cloud or local.
+- SKILL.md says what differs between agents: `handoff` needs Claude Code's subagents; elsewhere the
+  `api` backend is the only one. `references/coder.md` shows a local `.env` (llama.cpp, Ollama) and
+  `--concurrent 1` for one GPU.
+- `references/confidentiality.md`: what you read goes to *your* model's provider (Anthropic only in
+  Claude Code); new section on modality C with a local agent, allowed only when the researcher
+  confirms where both models run.
+- The pages (project view, sources inbox, review, results) say **"AI assistant"** instead of
+  "Claude" in all seven languages ("Ask the AI assistant", "Pedir ao assistente de IA",
+  "KI-Assistenten fragen"...), and the review export's guide for the AI no longer names Claude.
+- The project language is recorded only after the researcher confirms it; `anchor` results are not
+  announced before running it (both seen with a local model).
+
+### Fixed
+
+- `install.sh` printed `bin/python` under Git Bash on Windows, where the tool environment has
+  `Scripts/python.exe`.
+
 ## [0.5.0] - 2026-12-09
 
 One skill, two usage profiles, and the refinement loop of the extraction.

@@ -31,7 +31,18 @@ source text of the run that produced it.
 Create the `.env` with empty values and let the researcher paste the key into the
 file. Never ask for a key in the chat. Use `--env-file` only for a file the researcher points to.
 
-**handoff**: no API key; the researcher's own Claude Code session answers. This is
+A **local** model works the same way through its OpenAI-compatible server; no key is needed:
+
+    SYNESIS_CODER_BACKEND=openai
+    SYNESIS_CODER_API_URL=http://<host>:<port>      # llama.cpp server or Ollama; the client adds /v1
+    SYNESIS_CODER_MODEL=<model name the server reports>
+    SYNESIS_CODER_REASONING_EFFORT=none             # reasoning models: faster, steadier JSON
+
+Pass `--concurrent 1` to `sk.py code` when one GPU serves the model (the default 3 makes
+the calls wait for each other). Report the time of the pilot instead of a cost.
+This is the only backend in agents other than Claude Code.
+
+**handoff** (Claude Code only: it needs subagents): no API key; the researcher's own Claude Code session answers. This is
 ordinary use of Claude Code by its subscriber: the coder never touches
 credentials. Loop:
 
