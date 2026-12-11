@@ -12,15 +12,15 @@ S = {
         "edited": ("arquivo editado depois da aceitação", "arquivos editados depois da aceitação"),
         "pending": ("execução aguardando aceitação", "execuções aguardando aceitação"),
         "verified": "{n} de {t} trechos conferidos na fonte",
-        "line": "linha", "open_vs": "Abrir no VS Code", "ask": "Pedir ao Claude", "ask_all": "Pedir ao Claude para resolver tudo",
-        "copied": "Pedido copiado. Cole na conversa com o Claude.",
+        "line": "linha", "open_vs": "Abrir no VS Code", "ask": "Pedir ao assistente de IA", "ask_all": "Pedir ao assistente de IA para resolver tudo",
+        "copied": "Pedido copiado. Cole na conversa com o assistente de IA.",
         "q_found": "trecho conferido na fonte", "q_notfound": "trecho não encontrado na fonte", "q_unver": "fonte indisponível para conferir",
         "notfound_msg": "O trecho não aparece na fonte @{ref}, nem depois de normalizar aspas, travessões e espaços. Copie-o literalmente da fonte.",
         "accepted": "aceito na execução {run} · {date}", "hand_edit": "editado à mão depois da aceitação",
         "hand_edit_file": "editado à mão depois da aceitação (execução {run})", "new_block": "bloco novo, escrito à mão",
         "by_hand": "escrito à mão", "proposal": "proposta da execução {run}",
         "edited_msg": "{n} bloco(s) diferem do que foi aceito na execução {run}.",
-        "undef": "Conceito sem definição na ontologia.", "undef_hint": "Peça ao Claude para propor uma definição.",
+        "undef": "Conceito sem definição na ontologia.", "undef_hint": "Peça ao assistente de IA para propor uma definição.",
         "uses": ("usado em {n} item", "usado em {n} itens"), "goto_def": "ver definição",
         "rel_undef": "Relação não declarada no template para este campo.",
         "declared_rel": "Relações declaradas", "values": "Valores", "guidelines": "Orientações", "scope": "escopo",
@@ -43,15 +43,15 @@ S = {
         "edited": ("file edited after acceptance", "files edited after acceptance"),
         "pending": ("run awaiting acceptance", "runs awaiting acceptance"),
         "verified": "{n} of {t} excerpts checked against the source",
-        "line": "line", "open_vs": "Open in VS Code", "ask": "Ask Claude", "ask_all": "Ask Claude to fix everything",
-        "copied": "Request copied. Paste it in the conversation with Claude.",
+        "line": "line", "open_vs": "Open in VS Code", "ask": "Ask the AI assistant", "ask_all": "Ask the AI assistant to fix everything",
+        "copied": "Request copied. Paste it in the conversation with the AI assistant.",
         "q_found": "excerpt found in the source", "q_notfound": "excerpt not found in the source", "q_unver": "source not available to check",
         "notfound_msg": "The excerpt does not appear in source @{ref}, even after normalizing quotes, dashes and spaces. Copy it literally from the source.",
         "accepted": "accepted in run {run} · {date}", "hand_edit": "edited by hand after acceptance",
         "hand_edit_file": "edited by hand after acceptance (run {run})", "new_block": "new block, written by hand",
         "by_hand": "written by hand", "proposal": "proposed by run {run}",
         "edited_msg": "{n} block(s) differ from what was accepted in run {run}.",
-        "undef": "Concept not defined in the ontology.", "undef_hint": "Ask Claude to propose a definition.",
+        "undef": "Concept not defined in the ontology.", "undef_hint": "Ask the AI assistant to propose a definition.",
         "uses": ("used in {n} item", "used in {n} items"), "goto_def": "see definition",
         "rel_undef": "Relation not declared in the template for this field.",
         "declared_rel": "Declared relations", "values": "Values", "guidelines": "Guidelines", "scope": "scope",
@@ -134,22 +134,22 @@ S["en"].update({
     "matrix_hint2": "Includes every code used in the annotations, even those not yet defined in the ontology.",
 })
 
-S["pt"].update({"no_entry": "Aparece nas anotações; não tem entrada na ontologia, e o template não a exige.", "compile_fail": "Não foi possível compilar o projeto para montar esta página ({err}). Os arquivos aparecem, mas sem validação, conceitos nem ajuda dos campos. Peça ao Claude para rodar sk.py check.", "capped": "Mostrando os {r} conceitos mais frequentes (de {rt}) e as {c} fontes com mais itens (de {ct}).", "eyebrow": "Synesis · projeto de pesquisa", "legend_n": "itens por célula", "corpus": "Corpus"})
+S["pt"].update({"no_entry": "Aparece nas anotações; não tem entrada na ontologia, e o template não a exige.", "compile_fail": "Não foi possível compilar o projeto para montar esta página ({err}). Os arquivos aparecem, mas sem validação, conceitos nem ajuda dos campos. Peça ao assistente de IA para rodar sk.py check.", "capped": "Mostrando os {r} conceitos mais frequentes (de {rt}) e as {c} fontes com mais itens (de {ct}).", "eyebrow": "Synesis · projeto de pesquisa", "legend_n": "itens por célula", "corpus": "Corpus"})
 
-S["en"].update({"no_entry": "Used in the annotations; it has no ontology entry, and the template does not require one.", "compile_fail": "The project could not be compiled for this page ({err}). The files are shown, but without validation, concepts or field help. Ask Claude to run sk.py check.", "capped": "Showing the {r} most frequent concepts (of {rt}) and the {c} sources with most items (of {ct}).", "eyebrow": "Synesis · research project", "legend_n": "items per cell", "corpus": "Corpus"})
+S["en"].update({"no_entry": "Used in the annotations; it has no ontology entry, and the template does not require one.", "compile_fail": "The project could not be compiled for this page ({err}). The files are shown, but without validation, concepts or field help. Ask the AI assistant to run sk.py check.", "capped": "Showing the {r} most frequent concepts (of {rt}) and the {c} sources with most items (of {ct}).", "eyebrow": "Synesis · research project", "legend_n": "items per cell", "corpus": "Corpus"})
 
 S["pt"].update({
     "help": "Como ler esta página", "details": "ver detalhes", "focus": "Conceito em foco",
     "dist": "Distribuição por fonte", "see_all": ("Ver a ocorrência", "Ver as {n} ocorrências"),
     "in_k": "{n} ocorrência(s) em {k} de {s} fontes", "pick_hint": "Passe o mouse sobre uma linha; clique num conceito para fixá-lo.",
-    "scroll_hint": "deslize para ver todas as fontes →", "more": "Decisão metodológica e pedido ao Claude",
+    "scroll_hint": "deslize para ver todas as fontes →", "more": "Decisão metodológica e pedido ao assistente de IA",
 })
 
 S["en"].update({
     "help": "How to read this page", "details": "see details", "focus": "Concept in focus",
     "dist": "Distribution by source", "see_all": ("See the occurrence", "See the {n} occurrences"),
     "in_k": "{n} occurrence(s) in {k} of {s} sources", "pick_hint": "Hover over a row; click a concept to pin it.",
-    "scroll_hint": "swipe to see every source →", "more": "Methodological decision and request to Claude",
+    "scroll_hint": "swipe to see every source →", "more": "Methodological decision and request to the AI assistant",
 })
 
 KW = {
@@ -173,7 +173,7 @@ KW = {
         "DESCRIPTION": "Diz em poucas palavras para que serve o campo {f}.",
         "DESCRIPTION@P": "Descreve o projeto em poucas palavras.",
         "GUIDELINES@G": "Orientações escritas no template sobre como preencher um campo, com exemplos certos e errados. É nelas que ficam os critérios de cada nível ou categoria.",
-        "GUIDELINES": "Orientações de como preencher o campo {f}, com exemplos do que está certo e do que está errado. Quem codifica, você ou o Claude, segue estas orientações.",
+        "GUIDELINES": "Orientações de como preencher o campo {f}, com exemplos do que está certo e do que está errado. Quem codifica, você ou o assistente de IA, segue estas orientações.",
         "RELATIONS": "As relações que podem ligar conceitos neste campo, cada uma com o seu sentido. Só estas podem ser usadas.",
         "VALUES": "As opções permitidas neste campo.",
         "ARITY": "Quantos conceitos a cadeia precisa ligar ({v}).",
@@ -218,7 +218,7 @@ KW = {
         "DESCRIPTION": "Says in a few words what the field {f} is for.",
         "DESCRIPTION@P": "Describes the project in a few words.",
         "GUIDELINES@G": "Instructions written in the template on how to fill in a field, with right and wrong examples. This is where the criteria for each level or category live.",
-        "GUIDELINES": "Instructions on how to fill in the field {f}, with examples of what is right and what is wrong. Whoever codes, you or Claude, follows them.",
+        "GUIDELINES": "Instructions on how to fill in the field {f}, with examples of what is right and what is wrong. Whoever codes, you or the AI assistant, follows them.",
         "RELATIONS": "The relations that may link concepts in this field, each with its meaning. Only these can be used.",
         "VALUES": "The options allowed in this field.",
         "ARITY": "How many concepts the chain must link ({v}).",
@@ -248,32 +248,32 @@ KW = {
 HELP = {
     "pt": {
         "n_tips": ("1 sugestão para começar", "{n} sugestões para começar"), "tab": "Por onde começar",
-        "about": "Este é o projeto {name}: {src} fontes, {items} itens e {conc} conceitos. A página só mostra os arquivos; as mudanças são feitas nos arquivos ou pedindo ao Claude na conversa.",
-        "start_err": "Comece pela validação: há {e} e o projeto não compila assim. Abra {link} e use «Pedir ao Claude» em cada problema.",
+        "about": "Este é o projeto {name}: {src} fontes, {items} itens e {conc} conceitos. A página só mostra os arquivos; as mudanças são feitas nos arquivos ou pedindo ao assistente de IA na conversa.",
+        "start_err": "Comece pela validação: há {e} e o projeto não compila assim. Abra {link} e use «Pedir ao assistente de IA» em cada problema.",
         "start_warn": "Há {w} para revisar em {link}.",
         "nf": "{n} não foi localizado na fonte: volte à fonte e copie-o literalmente.",
-        "pending": "Uma proposta do coder espera a sua decisão na aba {link}. Leia os cartões e diga ao Claude se aceita ou rejeita a execução.",
+        "pending": "Uma proposta do coder espera a sua decisão na aba {link}. Leia os cartões e diga ao assistente de IA se aceita ou rejeita a execução.",
         "edits": "{n} mudaram desde a aceitação. Confira se as mudanças foram intencionais.",
-        "undef": ("O código {codes} ainda não tem definição na ontologia; o Claude pode propor uma.", "Os códigos {codes} ainda não têm definição na ontologia; o Claude pode propor as definições."),
+        "undef": ("O código {codes} ainda não tem definição na ontologia; o assistente de IA pode propor uma.", "Os códigos {codes} ainda não têm definição na ontologia; o assistente de IA pode propor as definições."),
         "clear": "Nada pendente: o projeto compila e todos os trechos foram localizados nas fontes.",
         "explore": "Para explorar, use a matriz {link}: clique num conceito para vê-lo em foco e numa célula para ler os trechos daquela fonte. O conceito mais frequente é «{top}» ({n} itens).",
-        "learn": "As palavras em azul nos arquivos (como SCOPE e END ITEM) explicam-se ao passar o mouse. A aba {link} sugere o que mais registrar, com pedidos prontos para o Claude.",
+        "learn": "As palavras em azul nos arquivos (como SCOPE e END ITEM) explicam-se ao passar o mouse. A aba {link} sugere o que mais registrar, com pedidos prontos para o assistente de IA.",
         "review_link": "Validação e revisão", "matrix_link": "Conceitos por fonte",
         "err": ("1 erro", "{n} erros"), "warn": ("1 aviso", "{n} avisos"), "q": ("1 trecho", "{n} trechos"),
         "files": ("1 arquivo", "{n} arquivos"),
     },
     "en": {
         "n_tips": ("1 suggestion to get started", "{n} suggestions to get started"), "tab": "Where to start",
-        "about": "This is project {name}: {src} sources, {items} items and {conc} concepts. The page only shows the files; changes are made in the files or by asking Claude in the conversation.",
-        "start_err": "Start with validation: there are {e} and the project does not compile like this. Open {link} and use «Ask Claude» on each problem.",
+        "about": "This is project {name}: {src} sources, {items} items and {conc} concepts. The page only shows the files; changes are made in the files or by asking the AI assistant in the conversation.",
+        "start_err": "Start with validation: there are {e} and the project does not compile like this. Open {link} and use «Ask the AI assistant» on each problem.",
         "start_warn": "There are {w} to review in {link}.",
         "nf": "{n} could not be located in the source: go back to the source and copy it literally.",
-        "pending": "A coder proposal awaits your decision in the {link} tab. Read the cards and tell Claude whether to accept or reject the run.",
+        "pending": "A coder proposal awaits your decision in the {link} tab. Read the cards and tell the AI assistant whether to accept or reject the run.",
         "edits": "{n} changed since acceptance. Check that the changes were intended.",
-        "undef": ("The code {codes} has no definition in the ontology yet; Claude can propose one.", "The codes {codes} have no definition in the ontology yet; Claude can propose them."),
+        "undef": ("The code {codes} has no definition in the ontology yet; the AI assistant can propose one.", "The codes {codes} have no definition in the ontology yet; the AI assistant can propose them."),
         "clear": "Nothing pending: the project compiles and every excerpt was located in the sources.",
         "explore": "To explore, use the matrix {link}: click a concept to put it in focus and a cell to read the excerpts of that source. The most frequent concept is «{top}» ({n} items).",
-        "learn": "The words in blue in the files (such as SCOPE and END ITEM) explain themselves on hover. The {link} tab suggests what else to record, with requests ready for Claude.",
+        "learn": "The words in blue in the files (such as SCOPE and END ITEM) explain themselves on hover. The {link} tab suggests what else to record, with requests ready for the AI assistant.",
         "review_link": "Validation and review", "matrix_link": "Concepts by source",
         "err": ("1 error", "{n} errors"), "warn": ("1 warning", "{n} warnings"), "q": ("1 excerpt", "{n} excerpts"),
         "files": ("1 file", "{n} files"),
@@ -391,12 +391,12 @@ GUIDE = {
         "tab": "Research possibilities", "sep": ", ", "some": "a phenomenon of the research",
         "intro": ("Start from what you want to investigate, not from the name of a field. Each possibility shows a "
                   "need, an example, the decision it asks for and the Synesis feature that carries it out. The "
-                  "request can be copied and adapted in the conversation with Claude: Claude will clarify your "
+                  "request can be copied and adapted in the conversation with the AI assistant: it will clarify your "
                   "intention and present alternatives before proposing a structure."),
         "goal": "Goal: you can say “I want to investigate this; help me record and analyze it”, even without knowing the names of the fields.",
         "example": "Example", "decision": "Decision to make", "resource": "Synesis feature", "here": "In this project",
         "ask_label": "Request to adapt", "copy": "Copy request to adapt",
-        "tail": " Do not change any file before I approve.", "more": "Methodological decision and request to Claude",
+        "tail": " Do not change any file before I approve.", "more": "Methodological decision and request to the AI assistant",
         "groups": {
             "compare": {"title": "I want to compare", "lead": "Comparing sources, excerpts or groups needs a common criterion, recorded the same way everywhere."},
             "connect": {"title": "I want to connect", "lead": "Links between concepts show mechanisms: what leads to what, what enables or prevents what."},
@@ -423,7 +423,7 @@ GUIDE = {
             "chain": {"need": "I need to represent how the sources connect concepts or other information.",
                       "ex": "infrastructure → ENABLES → change of habit",
                       "dec": ("The chain records the connection; the relations (RELATIONS) define the meaning of each allowed connection. Use "
-                              "the chain when the source supports the link. If the connection is your own hypothesis, agree with Claude on a way "
+                              "the chain when the source supports the link. If the connection is your own hypothesis, agree with the AI assistant on a way "
                               "to record it as interpretation, for example in the memo."),
                       "ask": ("I want to represent how the sources of project {proj} connect concepts, for example {q1} and {q2}. First "
                               "ask me which kind of connection interests me and how to tell a connection stated by the source from one that is "
@@ -485,12 +485,12 @@ GUIDE = {
         "tab": "Possibilidades de pesquisa", "sep": ", ", "some": "um fenômeno da pesquisa",
         "intro": ("Comece pelo que você quer investigar, não pelo nome do campo. Cada possibilidade traz uma "
                   "necessidade, um exemplo, a decisão que ela pede e o recurso do Synesis que a realiza. O pedido "
-                  "pode ser copiado e adaptado na conversa com o Claude: ele vai esclarecer a sua intenção e "
+                  "pode ser copiado e adaptado na conversa com o assistente de IA: ele vai esclarecer a sua intenção e "
                   "apresentar alternativas antes de propor uma estrutura."),
         "goal": "Objetivo: você consegue dizer «quero investigar isto; ajude-me a registrar e analisar essa informação», mesmo sem conhecer os nomes dos campos.",
         "example": "Exemplo", "decision": "Decisão a tomar", "resource": "Recurso no Synesis", "here": "Neste projeto",
         "ask_label": "Pedido para adaptar", "copy": "Copiar pedido para adaptar",
-        "tail": " Não altere nenhum arquivo antes da minha aprovação.", "more": "Decisão metodológica e pedido ao Claude",
+        "tail": " Não altere nenhum arquivo antes da minha aprovação.", "more": "Decisão metodológica e pedido ao assistente de IA",
         "groups": {
             "compare": {"title": "Quero comparar", "lead": "Comparar fontes, trechos ou grupos exige um critério comum, registrado do mesmo jeito em todo lugar."},
             "connect": {"title": "Quero conectar", "lead": "Ligações entre conceitos mostram mecanismos: o que leva a quê, o que permite ou impede o quê."},
@@ -517,7 +517,7 @@ GUIDE = {
             "chain": {"need": "Preciso representar como as fontes conectam conceitos ou outras informações.",
                       "ex": "infraestrutura → HABILITA → mudança de hábito",
                       "dec": ("A cadeia registra a conexão; as relações (RELATIONS) definem o significado de cada conexão permitida. Use a "
-                              "cadeia quando a fonte sustenta a ligação. Se a conexão é uma hipótese sua, combine com o Claude uma forma de "
+                              "cadeia quando a fonte sustenta a ligação. Se a conexão é uma hipótese sua, combine com o assistente de IA uma forma de "
                               "registrá-la como interpretação, por exemplo na nota."),
                       "ask": ("Quero representar como as fontes do projeto {proj} conectam conceitos, por exemplo {q1} e {q2}. "
                               "Pergunte-me primeiro que tipo de conexão me interessa e como distinguir a conexão afirmada pela fonte da que é "
@@ -607,8 +607,8 @@ add_language(
         "edited": ("archivo modificado desde la aceptación", "archivos modificados desde la aceptación"),
         "pending": ("ejecución pendiente de aceptación", "ejecuciones pendientes de aceptación"),
         "verified": "{n} de {t} fragmentos localizados en la fuente",
-        "line": "línea", "open_vs": "Abrir en VS Code", "ask": "Pedir a Claude", "ask_all": "Pedir a Claude que lo resuelva todo",
-        "copied": "Solicitud copiada. Pégala en la conversación con Claude.",
+        "line": "línea", "open_vs": "Abrir en VS Code", "ask": "Pedir al asistente de IA", "ask_all": "Pedir al asistente de IA que lo resuelva todo",
+        "copied": "Solicitud copiada. Pégala en la conversación con el asistente de IA.",
         "q_found": "fragmento localizado en la fuente", "q_notfound": "fragmento no localizado en la fuente",
         "q_unver": "fuente no disponible para comprobar",
         "notfound_msg": ("El fragmento no aparece en la fuente @{ref}, ni siquiera tras normalizar comillas, guiones y espacios. "
@@ -617,7 +617,7 @@ add_language(
         "hand_edit_file": "modificado desde la aceptación (ejecución {run})", "new_block": "bloque nuevo, escrito a mano",
         "by_hand": "escrito a mano", "proposal": "propuesto por la ejecución {run}",
         "edited_msg": "{n} bloque(s) difieren del contenido aceptado en la ejecución {run}.",
-        "undef": "Concepto sin definición en la ontología.", "undef_hint": "Pide a Claude que proponga una definición.",
+        "undef": "Concepto sin definición en la ontología.", "undef_hint": "Pide al asistente de IA que proponga una definición.",
         "uses": ("usado en {n} ítem", "usado en {n} ítems"), "goto_def": "ver definición",
         "rel_undef": "Relación no declarada en el template para este campo.", "declared_rel": "Relaciones declaradas",
         "values": "Valores", "guidelines": "Orientaciones", "scope": "ámbito",
@@ -660,13 +660,13 @@ add_language(
         "matrix_hint2": "Incluye todos los códigos usados en las anotaciones, incluso los que aún no tienen definición en la ontología.",
         "no_entry": "Aparece en las anotaciones; no tiene entrada en la ontología, y el template no la exige.",
         "compile_fail": ("No se pudo compilar el proyecto para esta página ({err}). Los archivos se muestran, pero sin validación, "
-                         "conceptos ni ayuda de los campos. Pide a Claude que ejecute sk.py check."),
+                         "conceptos ni ayuda de los campos. Pide al asistente de IA que ejecute sk.py check."),
         "capped": "Se muestran los {r} conceptos más frecuentes (de {rt}) y las {c} fuentes con más ítems (de {ct}).",
         "eyebrow": "Synesis · proyecto de investigación", "legend_n": "ítems por celda", "corpus": "Corpus",
         "help": "Cómo leer esta página", "details": "ver detalles", "focus": "Concepto en foco", "dist": "Distribución por fuente",
         "see_all": ("Ver la aparición", "Ver las {n} apariciones"), "in_k": "{n} aparición(es) en {k} de {s} fuentes",
         "pick_hint": "Pasa el ratón sobre una fila; haz clic en un concepto para fijarlo.",
-        "scroll_hint": "desliza para ver todas las fuentes →", "more": "Decisión metodológica y solicitud a Claude",
+        "scroll_hint": "desliza para ver todas las fuentes →", "more": "Decisión metodológica y solicitud al asistente de IA",
     },
     kw={
         "FIELD": "Crea un campo: una de las informaciones que registrarás en el proyecto. Este se llama {f}.",
@@ -690,7 +690,7 @@ add_language(
         "DESCRIPTION": "Dice en pocas palabras para qué sirve el campo {f}.",
         "DESCRIPTION@P": "Describe el proyecto en pocas palabras.",
         "GUIDELINES": ("Orientaciones para rellenar el campo {f}, con ejemplos de lo que está bien y lo que está mal. "
-                       "Quien codifica, tú o Claude, sigue estas orientaciones."),
+                       "Quien codifica, tú o el asistente de IA, sigue estas orientaciones."),
         "RELATIONS": "Las relaciones que pueden unir conceptos en este campo, cada una con su significado. Solo se pueden usar estas.",
         "VALUES": "Las opciones permitidas en este campo.",
         "ARITY": "Cuántos conceptos debe unir la cadena ({v}).",
@@ -718,19 +718,19 @@ add_language(
     help_={
         "n_tips": ("1 sugerencia para empezar", "{n} sugerencias para empezar"), "tab": "Por dónde empezar",
         "about": ("Este es el proyecto {name}: {src} fuentes, {items} ítems y {conc} conceptos. La página solo muestra los archivos; "
-                  "los cambios se hacen en los archivos o pidiéndoselos a Claude en la conversación."),
-        "start_err": ("Empieza por la validación: hay {e} y el proyecto no compila así. Abre {link} y usa «Pedir a Claude» en cada problema."),
+                  "los cambios se hacen en los archivos o pidiéndoselos al asistente de IA en la conversación."),
+        "start_err": ("Empieza por la validación: hay {e} y el proyecto no compila así. Abre {link} y usa «Pedir al asistente de IA» en cada problema."),
         "start_warn": "Hay {w} que revisar en {link}.",
         "nf": "{n} no se localizó en la fuente: vuelve a la fuente y cópialo literalmente.",
-        "pending": "Una propuesta del coder espera tu decisión en la pestaña {link}. Lee las tarjetas y dile a Claude si aceptas o rechazas la ejecución.",
+        "pending": "Una propuesta del coder espera tu decisión en la pestaña {link}. Lee las tarjetas y dile al asistente de IA si aceptas o rechazas la ejecución.",
         "edits": "{n} cambiaron desde la aceptación. Comprueba que los cambios fueron intencionados.",
-        "undef": ("El código {codes} todavía no tiene definición en la ontología; Claude puede proponer una.",
-                  "Los códigos {codes} todavía no tienen definición en la ontología; Claude puede proponerlas."),
+        "undef": ("El código {codes} todavía no tiene definición en la ontología; el asistente de IA puede proponer una.",
+                  "Los códigos {codes} todavía no tienen definición en la ontología; el asistente de IA puede proponerlas."),
         "clear": "Nada pendiente: el proyecto compila y todos los fragmentos se localizaron en las fuentes.",
         "explore": ("Para explorar, usa la matriz {link}: haz clic en un concepto para verlo en foco y en una celda para leer los fragmentos "
                     "de esa fuente. El concepto más frecuente es «{top}» ({n} ítems)."),
         "learn": ("Las palabras en azul de los archivos (como SCOPE y END ITEM) se explican al pasar el ratón. La pestaña {link} sugiere "
-                  "qué más registrar, con solicitudes listas para Claude."),
+                  "qué más registrar, con solicitudes listas para el asistente de IA."),
         "review_link": "Validación y revisión", "matrix_link": "Conceptos por fuente",
         "err": ("1 error", "{n} errores"), "warn": ("1 aviso", "{n} avisos"), "q": ("1 fragmento", "{n} fragmentos"),
         "files": ("1 archivo", "{n} archivos"),
@@ -751,11 +751,11 @@ add_language(
         "tab": "Posibilidades de investigación", "sep": ", ", "some": "un fenómeno de la investigación",
         "intro": ("Empieza por lo que quieres investigar, no por el nombre del campo. Cada posibilidad muestra una necesidad, un "
                   "ejemplo, la decisión que requiere y el recurso de Synesis que la lleva a cabo. La solicitud puede copiarse y "
-                  "adaptarse en la conversación con Claude: aclarará tu intención y presentará alternativas antes de proponer una estructura."),
+                  "adaptarse en la conversación con el asistente de IA: aclarará tu intención y presentará alternativas antes de proponer una estructura."),
         "goal": "Objetivo: que puedas decir «quiero investigar esto; ayúdame a registrarlo y analizarlo», aunque no conozcas los nombres de los campos.",
         "example": "Ejemplo", "decision": "Decisión que tomar", "resource": "Recurso de Synesis", "here": "En este proyecto",
         "ask_label": "Solicitud para adaptar", "copy": "Copiar solicitud para adaptar",
-        "tail": " No modifiques ningún archivo antes de que yo lo apruebe.", "more": "Decisión metodológica y solicitud a Claude",
+        "tail": " No modifiques ningún archivo antes de que yo lo apruebe.", "more": "Decisión metodológica y solicitud al asistente de IA",
         "groups": {
             "compare": {"title": "Quiero comparar", "lead": "Comparar fuentes, fragmentos o grupos exige un criterio común, registrado de la misma manera en todas partes."},
             "connect": {"title": "Quiero conectar", "lead": "Los vínculos entre conceptos muestran mecanismos: qué lleva a qué, qué permite o impide qué."},
@@ -782,7 +782,7 @@ add_language(
             "chain": {"need": "Necesito representar cómo las fuentes conectan conceptos u otras informaciones.",
                       "ex": "infraestructura → HABILITA → cambio de hábito",
                       "dec": ("La cadena registra la conexión; las relaciones (RELATIONS) definen el significado de cada conexión permitida. "
-                              "Usa la cadena cuando la fuente sostiene el vínculo. Si la conexión es una hipótesis tuya, acuerda con Claude "
+                              "Usa la cadena cuando la fuente sostiene el vínculo. Si la conexión es una hipótesis tuya, acuerda con el asistente de IA "
                               "una forma de registrarla como interpretación, por ejemplo en la nota."),
                       "ask": ("Quiero representar cómo las fuentes del proyecto {proj} conectan conceptos, por ejemplo {q1} y {q2}. "
                               "Pregúntame primero qué tipo de conexión me interesa y cómo distinguir la conexión afirmada por la fuente de la "
@@ -868,8 +868,8 @@ add_language(
         "edited": ("fichier modifié depuis la validation", "fichiers modifiés depuis la validation"),
         "pending": ("exécution en attente de validation", "exécutions en attente de validation"),
         "verified": "{n} extraits sur {t} retrouvés dans la source",
-        "line": "ligne", "open_vs": "Ouvrir dans VS Code", "ask": "Demander à Claude", "ask_all": "Demander à Claude de tout corriger",
-        "copied": "Demande copiée. Collez-la dans la conversation avec Claude.",
+        "line": "ligne", "open_vs": "Ouvrir dans VS Code", "ask": "Demander à l’assistant IA", "ask_all": "Demander à l’assistant IA de tout corriger",
+        "copied": "Demande copiée. Collez-la dans la conversation avec l’assistant IA.",
         "q_found": "extrait retrouvé dans la source", "q_notfound": "extrait non retrouvé dans la source",
         "q_unver": "source indisponible pour la vérification",
         "notfound_msg": ("L’extrait n’apparaît pas dans la source @{ref}, même après normalisation des guillemets, des tirets et des "
@@ -878,7 +878,7 @@ add_language(
         "hand_edit_file": "modifié depuis la validation (exécution {run})", "new_block": "nouveau bloc, écrit à la main",
         "by_hand": "écrit à la main", "proposal": "proposé par l’exécution {run}",
         "edited_msg": "{n} bloc(s) diffèrent du contenu accepté dans l’exécution {run}.",
-        "undef": "Concept sans définition dans l’ontologie.", "undef_hint": "Demandez à Claude de proposer une définition.",
+        "undef": "Concept sans définition dans l’ontologie.", "undef_hint": "Demandez à l’assistant IA de proposer une définition.",
         "uses": ("utilisé dans {n} item", "utilisé dans {n} items"), "goto_def": "voir la définition",
         "rel_undef": "Relation non déclarée dans le template pour ce champ.", "declared_rel": "Relations déclarées",
         "values": "Valeurs", "guidelines": "Consignes", "scope": "portée",
@@ -921,13 +921,13 @@ add_language(
         "matrix_hint2": "Inclut tous les codes utilisés dans les annotations, même ceux qui n’ont pas encore de définition dans l’ontologie.",
         "no_entry": "Utilisé dans les annotations ; sans entrée dans l’ontologie, et le template ne l’exige pas.",
         "compile_fail": ("Le projet n’a pas pu être compilé pour cette page ({err}). Les fichiers s’affichent, mais sans validation, "
-                         "concepts ni aide des champs. Demandez à Claude d’exécuter sk.py check."),
+                         "concepts ni aide des champs. Demandez à l’assistant IA d’exécuter sk.py check."),
         "capped": "Affichage des {r} concepts les plus fréquents (sur {rt}) et des {c} sources ayant le plus d’items (sur {ct}).",
         "eyebrow": "Synesis · projet de recherche", "legend_n": "items par cellule", "corpus": "Corpus",
         "help": "Comment lire cette page", "details": "voir les détails", "focus": "Concept en vue", "dist": "Répartition par source",
         "see_all": ("Voir l’occurrence", "Voir les {n} occurrences"), "in_k": "{n} occurrence(s) dans {k} sources sur {s}",
         "pick_hint": "Survolez une ligne ; cliquez sur un concept pour le fixer.",
-        "scroll_hint": "faites défiler pour voir toutes les sources →", "more": "Décision méthodologique et demande à Claude",
+        "scroll_hint": "faites défiler pour voir toutes les sources →", "more": "Décision méthodologique et demande à l’assistant IA",
     },
     kw={
         "FIELD": "Crée un champ : une des informations que vous allez enregistrer dans le projet. Celui-ci s’appelle {f}.",
@@ -951,7 +951,7 @@ add_language(
         "DESCRIPTION": "Dit en quelques mots à quoi sert le champ {f}.",
         "DESCRIPTION@P": "Décrit le projet en quelques mots.",
         "GUIDELINES": ("Consignes pour remplir le champ {f}, avec des exemples de ce qui est juste et de ce qui ne l’est pas. "
-                       "Qui code, vous ou Claude, suit ces consignes."),
+                       "Qui code, vous ou l’assistant IA, suit ces consignes."),
         "RELATIONS": "Les relations qui peuvent relier des concepts dans ce champ, chacune avec son sens. Seules celles-ci peuvent être utilisées.",
         "VALUES": "Les options autorisées dans ce champ.",
         "ARITY": "Combien de concepts la chaîne doit relier ({v}).",
@@ -979,21 +979,21 @@ add_language(
     help_={
         "n_tips": ("1 suggestion pour commencer", "{n} suggestions pour commencer"), "tab": "Par où commencer",
         "about": ("Voici le projet {name} : {src} sources, {items} items et {conc} concepts. La page ne fait que montrer les fichiers ; "
-                  "les modifications se font dans les fichiers ou en les demandant à Claude dans la conversation."),
+                  "les modifications se font dans les fichiers ou en les demandant à l’assistant IA dans la conversation."),
         "start_err": ("Commencez par la validation : il y a {e} et le projet ne compile pas en l’état. Ouvrez {link} et utilisez "
-                      "« Demander à Claude » pour chaque problème."),
+                      "« Demander à l’assistant IA » pour chaque problème."),
         "start_warn": "Il y a {w} à examiner dans {link}.",
         "nf": "{n} n’a pas été retrouvé dans la source : revenez à la source et copiez-le littéralement.",
-        "pending": ("Une proposition du coder attend votre décision dans l’onglet {link}. Lisez les fiches et dites à Claude si vous "
+        "pending": ("Une proposition du coder attend votre décision dans l’onglet {link}. Lisez les fiches et dites à l’assistant IA si vous "
                     "acceptez ou refusez l’exécution."),
         "edits": "{n} ont changé depuis la validation. Vérifiez que les changements sont voulus.",
-        "undef": ("Le code {codes} n’a pas encore de définition dans l’ontologie ; Claude peut en proposer une.",
-                  "Les codes {codes} n’ont pas encore de définition dans l’ontologie ; Claude peut les proposer."),
+        "undef": ("Le code {codes} n’a pas encore de définition dans l’ontologie ; l’assistant IA peut en proposer une.",
+                  "Les codes {codes} n’ont pas encore de définition dans l’ontologie ; l’assistant IA peut les proposer."),
         "clear": "Rien en attente : le projet compile et tous les extraits ont été retrouvés dans les sources.",
         "explore": ("Pour explorer, utilisez la matrice {link} : cliquez sur un concept pour le mettre en vue et sur une cellule pour lire "
                     "les extraits de cette source. Le concept le plus fréquent est «{top}» ({n} items)."),
         "learn": ("Les mots en bleu dans les fichiers (comme SCOPE et END ITEM) s’expliquent au survol. L’onglet {link} suggère ce "
-                  "qu’on peut encore enregistrer, avec des demandes prêtes pour Claude."),
+                  "qu’on peut encore enregistrer, avec des demandes prêtes pour l’assistant IA."),
         "review_link": "Validation et révision", "matrix_link": "Concepts par source",
         "err": ("1 erreur", "{n} erreurs"), "warn": ("1 avertissement", "{n} avertissements"), "q": ("1 extrait", "{n} extraits"),
         "files": ("1 fichier", "{n} fichiers"),
@@ -1014,11 +1014,11 @@ add_language(
         "tab": "Possibilités de recherche", "sep": ", ", "some": "un phénomène de la recherche",
         "intro": ("Partez de ce que vous voulez étudier, pas du nom d’un champ. Chaque possibilité présente un besoin, un exemple, "
                   "la décision qu’elle demande et la fonction de Synesis qui la réalise. La demande peut être copiée et adaptée dans "
-                  "la conversation avec Claude : il clarifiera votre intention et proposera des alternatives avant de suggérer une structure."),
+                  "la conversation avec l’assistant IA : il clarifiera votre intention et proposera des alternatives avant de suggérer une structure."),
         "goal": "Objectif : pouvoir dire « je veux étudier ceci ; aidez-moi à l’enregistrer et à l’analyser », sans connaître le nom des champs.",
         "example": "Exemple", "decision": "Décision à prendre", "resource": "Fonction de Synesis", "here": "Dans ce projet",
         "ask_label": "Demande à adapter", "copy": "Copier la demande à adapter",
-        "tail": " Ne modifiez aucun fichier avant mon accord.", "more": "Décision méthodologique et demande à Claude",
+        "tail": " Ne modifiez aucun fichier avant mon accord.", "more": "Décision méthodologique et demande à l’assistant IA",
         "groups": {
             "compare": {"title": "Je veux comparer", "lead": "Comparer des sources, des extraits ou des groupes exige un critère commun, enregistré partout de la même façon."},
             "connect": {"title": "Je veux relier", "lead": "Les liens entre concepts montrent des mécanismes : ce qui mène à quoi, ce qui permet ou empêche quoi."},
@@ -1045,7 +1045,7 @@ add_language(
             "chain": {"need": "J’ai besoin de représenter comment les sources relient des concepts ou d’autres informations.",
                       "ex": "infrastructure → PERMET → changement d’habitude",
                       "dec": ("La chaîne enregistre le lien ; les relations (RELATIONS) définissent le sens de chaque lien autorisé. Utilisez "
-                              "la chaîne quand la source soutient le lien. Si le lien est votre propre hypothèse, convenez avec Claude d’une "
+                              "la chaîne quand la source soutient le lien. Si le lien est votre propre hypothèse, convenez avec l’assistant IA d’une "
                               "façon de l’enregistrer comme interprétation, par exemple dans la note."),
                       "ask": ("Je veux représenter comment les sources du projet {proj} relient des concepts, par exemple {q1} et {q2}. "
                               "Demandez-moi d’abord quel type de lien m’intéresse et comment distinguer un lien affirmé par la source d’un lien "
@@ -1131,8 +1131,8 @@ add_language(
         "edited": ("Datei seit der Freigabe geändert", "Dateien seit der Freigabe geändert"),
         "pending": ("Lauf wartet auf Freigabe", "Läufe warten auf Freigabe"),
         "verified": "{n} von {t} Auszügen in der Quelle gefunden",
-        "line": "Zeile", "open_vs": "In VS Code öffnen", "ask": "Claude fragen", "ask_all": "Claude bitten, alles zu beheben",
-        "copied": "Anfrage kopiert. Fügen Sie sie in das Gespräch mit Claude ein.",
+        "line": "Zeile", "open_vs": "In VS Code öffnen", "ask": "KI-Assistenten fragen", "ask_all": "Den KI-Assistenten bitten, alles zu beheben",
+        "copied": "Anfrage kopiert. Fügen Sie sie in das Gespräch mit dem KI-Assistenten ein.",
         "q_found": "Auszug in der Quelle gefunden", "q_notfound": "Auszug nicht in der Quelle gefunden",
         "q_unver": "Quelle zur Prüfung nicht verfügbar",
         "notfound_msg": ("Der Auszug kommt in der Quelle @{ref} nicht vor, auch nicht nach Angleichung von Anführungszeichen, "
@@ -1141,7 +1141,7 @@ add_language(
         "hand_edit_file": "seit der Freigabe geändert (Lauf {run})", "new_block": "neuer Block, von Hand geschrieben",
         "by_hand": "von Hand geschrieben", "proposal": "vorgeschlagen von Lauf {run}",
         "edited_msg": "{n} Block/Blöcke weichen vom in Lauf {run} freigegebenen Inhalt ab.",
-        "undef": "Konzept ohne Definition in der Ontologie.", "undef_hint": "Bitten Sie Claude, eine Definition vorzuschlagen.",
+        "undef": "Konzept ohne Definition in der Ontologie.", "undef_hint": "Bitten Sie den KI-Assistenten, eine Definition vorzuschlagen.",
         "uses": ("in {n} Item verwendet", "in {n} Items verwendet"), "goto_def": "Definition ansehen",
         "rel_undef": "Relation ist im Template für dieses Feld nicht deklariert.", "declared_rel": "Deklarierte Relationen",
         "values": "Werte", "guidelines": "Hinweise", "scope": "Geltungsbereich",
@@ -1184,13 +1184,13 @@ add_language(
         "matrix_hint2": "Enthält alle in den Annotationen verwendeten Codes, auch solche, die in der Ontologie noch keine Definition haben.",
         "no_entry": "Kommt in den Annotationen vor; hat keinen Eintrag in der Ontologie, und das Template verlangt keinen.",
         "compile_fail": ("Das Projekt konnte für diese Seite nicht kompiliert werden ({err}). Die Dateien werden angezeigt, aber ohne "
-                         "Prüfung, Konzepte und Feldhilfe. Bitten Sie Claude, sk.py check auszuführen."),
+                         "Prüfung, Konzepte und Feldhilfe. Bitten Sie den KI-Assistenten, sk.py check auszuführen."),
         "capped": "Angezeigt werden die {r} häufigsten Konzepte (von {rt}) und die {c} Quellen mit den meisten Items (von {ct}).",
         "eyebrow": "Synesis · Forschungsprojekt", "legend_n": "Items pro Zelle", "corpus": "Korpus",
         "help": "So lesen Sie diese Seite", "details": "Details ansehen", "focus": "Konzept im Fokus", "dist": "Verteilung nach Quelle",
         "see_all": ("Das Vorkommen ansehen", "Die {n} Vorkommen ansehen"), "in_k": "{n} Vorkommen in {k} von {s} Quellen",
         "pick_hint": "Fahren Sie über eine Zeile; klicken Sie auf ein Konzept, um es festzuhalten.",
-        "scroll_hint": "wischen, um alle Quellen zu sehen →", "more": "Methodische Entscheidung und Anfrage an Claude",
+        "scroll_hint": "wischen, um alle Quellen zu sehen →", "more": "Methodische Entscheidung und Anfrage an den KI-Assistenten",
     },
     kw={
         "FIELD": "Legt ein Feld an: eine der Angaben, die Sie im Projekt festhalten. Dieses heißt {f}.",
@@ -1214,7 +1214,7 @@ add_language(
         "DESCRIPTION": "Sagt in wenigen Worten, wozu das Feld {f} dient.",
         "DESCRIPTION@P": "Beschreibt das Projekt in wenigen Worten.",
         "GUIDELINES": ("Hinweise zum Ausfüllen des Feldes {f}, mit Beispielen für Richtiges und Falsches. "
-                       "Wer codiert, Sie oder Claude, folgt diesen Hinweisen."),
+                       "Wer codiert, Sie oder der KI-Assistent, folgt diesen Hinweisen."),
         "RELATIONS": "Die Relationen, die in diesem Feld Konzepte verbinden dürfen, jede mit ihrer Bedeutung. Nur diese sind erlaubt.",
         "VALUES": "Die in diesem Feld erlaubten Optionen.",
         "ARITY": "Wie viele Konzepte die Kette verbinden muss ({v}).",
@@ -1242,21 +1242,21 @@ add_language(
     help_={
         "n_tips": ("1 Vorschlag für den Einstieg", "{n} Vorschläge für den Einstieg"), "tab": "Wo anfangen",
         "about": ("Dies ist das Projekt {name}: {src} Quellen, {items} Items und {conc} Konzepte. Die Seite zeigt nur die Dateien; "
-                  "Änderungen erfolgen in den Dateien oder durch eine Bitte an Claude im Gespräch."),
+                  "Änderungen erfolgen in den Dateien oder durch eine Bitte an den KI-Assistenten im Gespräch."),
         "start_err": ("Beginnen Sie mit der Prüfung: Es gibt {e}, und so kompiliert das Projekt nicht. Öffnen Sie {link} und nutzen "
-                      "Sie bei jedem Problem «Claude fragen»."),
+                      "Sie bei jedem Problem «KI-Assistenten fragen»."),
         "start_warn": "In {link} sind {w} zu prüfen.",
         "nf": "{n} wurde in der Quelle nicht gefunden: Gehen Sie zur Quelle zurück und kopieren Sie den Text wörtlich.",
-        "pending": ("Ein Vorschlag des Coders wartet im Reiter {link} auf Ihre Entscheidung. Lesen Sie die Karten und sagen Sie Claude, "
+        "pending": ("Ein Vorschlag des Coders wartet im Reiter {link} auf Ihre Entscheidung. Lesen Sie die Karten und sagen Sie dem KI-Assistenten, "
                     "ob Sie den Lauf freigeben oder ablehnen."),
         "edits": "{n} wurden seit der Freigabe geändert. Prüfen Sie, ob die Änderungen beabsichtigt waren.",
-        "undef": ("Der Code {codes} hat noch keine Definition in der Ontologie; Claude kann eine vorschlagen.",
-                  "Die Codes {codes} haben noch keine Definition in der Ontologie; Claude kann sie vorschlagen."),
+        "undef": ("Der Code {codes} hat noch keine Definition in der Ontologie; der KI-Assistent kann eine vorschlagen.",
+                  "Die Codes {codes} haben noch keine Definition in der Ontologie; der KI-Assistent kann sie vorschlagen."),
         "clear": "Nichts offen: Das Projekt kompiliert, und alle Auszüge wurden in den Quellen gefunden.",
         "explore": ("Zum Erkunden nutzen Sie die Matrix {link}: Klicken Sie auf ein Konzept, um es in den Fokus zu nehmen, und auf "
                     "eine Zelle, um die Auszüge dieser Quelle zu lesen. Das häufigste Konzept ist «{top}» ({n} Items)."),
         "learn": ("Die blauen Wörter in den Dateien (etwa SCOPE und END ITEM) erklären sich beim Überfahren mit der Maus. Der Reiter "
-                  "{link} schlägt vor, was sich noch festhalten lässt, mit fertigen Anfragen an Claude."),
+                  "{link} schlägt vor, was sich noch festhalten lässt, mit fertigen Anfragen an den KI-Assistenten."),
         "review_link": "Prüfung und Durchsicht", "matrix_link": "Konzepte nach Quelle",
         "err": ("1 Fehler", "{n} Fehler"), "warn": ("1 Warnung", "{n} Warnungen"), "q": ("1 Auszug", "{n} Auszüge"),
         "files": ("1 Datei", "{n} Dateien"),
@@ -1277,12 +1277,12 @@ add_language(
         "tab": "Forschungsmöglichkeiten", "sep": ", ", "some": "ein Phänomen der Forschung",
         "intro": ("Gehen Sie von dem aus, was Sie untersuchen wollen, nicht vom Namen eines Feldes. Jede Möglichkeit zeigt ein "
                   "Anliegen, ein Beispiel, die dafür nötige Entscheidung und die Synesis-Funktion, die es umsetzt. Die Anfrage lässt "
-                  "sich kopieren und im Gespräch mit Claude anpassen: Claude klärt Ihre Absicht und stellt Alternativen vor, bevor eine "
+                  "sich kopieren und im Gespräch mit dem KI-Assistenten anpassen: der KI-Assistent klärt Ihre Absicht und stellt Alternativen vor, bevor eine "
                   "Struktur vorgeschlagen wird."),
         "goal": "Ziel: Sie können sagen „Das will ich untersuchen; hilf mir, es festzuhalten und auszuwerten“, auch ohne die Feldnamen zu kennen.",
         "example": "Beispiel", "decision": "Zu treffende Entscheidung", "resource": "Synesis-Funktion", "here": "In diesem Projekt",
         "ask_label": "Anfrage zum Anpassen", "copy": "Anfrage zum Anpassen kopieren",
-        "tail": " Ändern Sie keine Datei, bevor ich zustimme.", "more": "Methodische Entscheidung und Anfrage an Claude",
+        "tail": " Ändern Sie keine Datei, bevor ich zustimme.", "more": "Methodische Entscheidung und Anfrage an den KI-Assistenten",
         "groups": {
             "compare": {"title": "Ich will vergleichen", "lead": "Quellen, Auszüge oder Gruppen zu vergleichen erfordert ein gemeinsames Kriterium, das überall gleich festgehalten wird."},
             "connect": {"title": "Ich will verknüpfen", "lead": "Verbindungen zwischen Konzepten zeigen Mechanismen: was wozu führt, was etwas ermöglicht oder verhindert."},
@@ -1311,7 +1311,7 @@ add_language(
                       "ex": "Infrastruktur → ERMÖGLICHT → Gewohnheitswandel",
                       "dec": ("Die Kette hält die Verbindung fest; die Relationen (RELATIONS) legen die Bedeutung jeder erlaubten Verbindung "
                               "fest. Nutzen Sie die Kette, wenn die Quelle die Verbindung stützt. Ist die Verbindung Ihre eigene Hypothese, "
-                              "vereinbaren Sie mit Claude, wie sie als Interpretation festgehalten wird, etwa in der Notiz."),
+                              "vereinbaren Sie mit dem KI-Assistenten, wie sie als Interpretation festgehalten wird, etwa in der Notiz."),
                       "ask": ("Ich möchte darstellen, wie die Quellen des Projekts {proj} Konzepte verknüpfen, zum Beispiel {q1} und {q2}. "
                               "Fragen Sie mich zuerst, welche Art von Verbindung mich interessiert und wie sich eine von der Quelle behauptete "
                               "Verbindung von meiner Interpretation unterscheiden lässt. Stellen Sie dann Alternativen vor und schlagen Sie "
@@ -1397,8 +1397,8 @@ add_language(
         "edited": ("file modificato dopo l’accettazione", "file modificati dopo l’accettazione"),
         "pending": ("esecuzione in attesa di accettazione", "esecuzioni in attesa di accettazione"),
         "verified": "{n} brani su {t} trovati nella fonte",
-        "line": "riga", "open_vs": "Apri in VS Code", "ask": "Chiedi a Claude", "ask_all": "Chiedi a Claude di risolvere tutto",
-        "copied": "Richiesta copiata. Incollala nella conversazione con Claude.",
+        "line": "riga", "open_vs": "Apri in VS Code", "ask": "Chiedi all’assistente IA", "ask_all": "Chiedi all’assistente IA di risolvere tutto",
+        "copied": "Richiesta copiata. Incollala nella conversazione con l’assistente IA.",
         "q_found": "brano trovato nella fonte", "q_notfound": "brano non trovato nella fonte",
         "q_unver": "fonte non disponibile per la verifica",
         "notfound_msg": ("Il brano non compare nella fonte @{ref}, nemmeno dopo aver uniformato virgolette, trattini e spazi. "
@@ -1407,7 +1407,7 @@ add_language(
         "hand_edit_file": "modificato dopo l’accettazione (esecuzione {run})", "new_block": "blocco nuovo, scritto a mano",
         "by_hand": "scritto a mano", "proposal": "proposto dall’esecuzione {run}",
         "edited_msg": "{n} blocco/i differiscono dal contenuto accettato nell’esecuzione {run}.",
-        "undef": "Concetto senza definizione nell’ontologia.", "undef_hint": "Chiedi a Claude di proporre una definizione.",
+        "undef": "Concetto senza definizione nell’ontologia.", "undef_hint": "Chiedi all’assistente IA di proporre una definizione.",
         "uses": ("usato in {n} item", "usato in {n} item"), "goto_def": "vedi definizione",
         "rel_undef": "Relazione non dichiarata nel template per questo campo.", "declared_rel": "Relazioni dichiarate",
         "values": "Valori", "guidelines": "Indicazioni", "scope": "ambito",
@@ -1450,14 +1450,14 @@ add_language(
         "matrix_hint2": "Include tutti i codici usati nelle annotazioni, anche quelli che non hanno ancora una definizione nell’ontologia.",
         "no_entry": "Usato nelle annotazioni; non ha una voce nell’ontologia, e il template non la richiede.",
         "compile_fail": ("Non è stato possibile compilare il progetto per questa pagina ({err}). I file sono mostrati, ma senza "
-                         "validazione, concetti né aiuto sui campi. Chiedi a Claude di eseguire sk.py check."),
+                         "validazione, concetti né aiuto sui campi. Chiedi all’assistente IA di eseguire sk.py check."),
         "capped": "Sono mostrati i {r} concetti più frequenti (su {rt}) e le {c} fonti con più item (su {ct}).",
         "eyebrow": "Synesis · progetto di ricerca", "legend_n": "item per cella", "corpus": "Corpus",
         "help": "Come leggere questa pagina", "details": "vedi dettagli", "focus": "Concetto in primo piano",
         "dist": "Distribuzione per fonte", "see_all": ("Vedi l’occorrenza", "Vedi le {n} occorrenze"),
         "in_k": "{n} occorrenza/e in {k} fonti su {s}",
         "pick_hint": "Passa il mouse su una riga; fai clic su un concetto per fissarlo.",
-        "scroll_hint": "scorri per vedere tutte le fonti →", "more": "Decisione metodologica e richiesta a Claude",
+        "scroll_hint": "scorri per vedere tutte le fonti →", "more": "Decisione metodologica e richiesta all’assistente IA",
     },
     kw={
         "FIELD": "Crea un campo: una delle informazioni che registrerai nel progetto. Questo si chiama {f}.",
@@ -1481,7 +1481,7 @@ add_language(
         "DESCRIPTION": "Dice in poche parole a cosa serve il campo {f}.",
         "DESCRIPTION@P": "Descrive il progetto in poche parole.",
         "GUIDELINES": ("Indicazioni su come compilare il campo {f}, con esempi di ciò che è giusto e di ciò che è sbagliato. "
-                       "Chi codifica, tu o Claude, segue queste indicazioni."),
+                       "Chi codifica, tu o l’assistente IA, segue queste indicazioni."),
         "RELATIONS": "Le relazioni che possono collegare i concetti in questo campo, ciascuna con il suo significato. Si possono usare solo queste.",
         "VALUES": "Le opzioni ammesse in questo campo.",
         "ARITY": "Quanti concetti deve collegare la catena ({v}).",
@@ -1509,21 +1509,21 @@ add_language(
     help_={
         "n_tips": ("1 suggerimento per iniziare", "{n} suggerimenti per iniziare"), "tab": "Da dove iniziare",
         "about": ("Questo è il progetto {name}: {src} fonti, {items} item e {conc} concetti. La pagina mostra solo i file; le modifiche "
-                  "si fanno nei file o chiedendole a Claude nella conversazione."),
-        "start_err": ("Inizia dalla validazione: ci sono {e} e così il progetto non compila. Apri {link} e usa «Chiedi a Claude» su "
+                  "si fanno nei file o chiedendole all’assistente IA nella conversazione."),
+        "start_err": ("Inizia dalla validazione: ci sono {e} e così il progetto non compila. Apri {link} e usa «Chiedi all’assistente IA» su "
                       "ogni problema."),
         "start_warn": "Ci sono {w} da rivedere in {link}.",
         "nf": "{n} non è stato trovato nella fonte: torna alla fonte e copialo alla lettera.",
-        "pending": ("Una proposta del coder attende la tua decisione nella scheda {link}. Leggi le schede e di’ a Claude se accetti o "
+        "pending": ("Una proposta del coder attende la tua decisione nella scheda {link}. Leggi le schede e di’ all’assistente IA se accetti o "
                     "rifiuti l’esecuzione."),
         "edits": "{n} sono cambiati dopo l’accettazione. Verifica che i cambiamenti siano voluti.",
-        "undef": ("Il codice {codes} non ha ancora una definizione nell’ontologia; Claude può proporne una.",
-                  "I codici {codes} non hanno ancora una definizione nell’ontologia; Claude può proporle."),
+        "undef": ("Il codice {codes} non ha ancora una definizione nell’ontologia; l’assistente IA può proporne una.",
+                  "I codici {codes} non hanno ancora una definizione nell’ontologia; l’assistente IA può proporle."),
         "clear": "Niente in sospeso: il progetto compila e tutti i brani sono stati trovati nelle fonti.",
         "explore": ("Per esplorare, usa la matrice {link}: fai clic su un concetto per metterlo in primo piano e su una cella per leggere "
                     "i brani di quella fonte. Il concetto più frequente è «{top}» ({n} item)."),
         "learn": ("Le parole in blu nei file (come SCOPE e END ITEM) si spiegano passandoci sopra con il mouse. La scheda {link} suggerisce "
-                  "cos’altro registrare, con richieste pronte per Claude."),
+                  "cos’altro registrare, con richieste pronte per l’assistente IA."),
         "review_link": "Validazione e revisione", "matrix_link": "Concetti per fonte",
         "err": ("1 errore", "{n} errori"), "warn": ("1 avviso", "{n} avvisi"), "q": ("1 brano", "{n} brani"),
         "files": ("1 file", "{n} file"),
@@ -1544,11 +1544,11 @@ add_language(
         "tab": "Possibilità di ricerca", "sep": ", ", "some": "un fenomeno della ricerca",
         "intro": ("Parti da ciò che vuoi indagare, non dal nome di un campo. Ogni possibilità mostra un’esigenza, un esempio, la "
                   "decisione che richiede e la funzione di Synesis che la realizza. La richiesta si può copiare e adattare nella "
-                  "conversazione con Claude: chiarirà la tua intenzione e presenterà alternative prima di proporre una struttura."),
+                  "conversazione con l’assistente IA: chiarirà la tua intenzione e presenterà alternative prima di proporre una struttura."),
         "goal": "Obiettivo: poter dire «voglio indagare questo; aiutami a registrarlo e analizzarlo», anche senza conoscere i nomi dei campi.",
         "example": "Esempio", "decision": "Decisione da prendere", "resource": "Funzione di Synesis", "here": "In questo progetto",
         "ask_label": "Richiesta da adattare", "copy": "Copia la richiesta da adattare",
-        "tail": " Non modificare alcun file prima della mia approvazione.", "more": "Decisione metodologica e richiesta a Claude",
+        "tail": " Non modificare alcun file prima della mia approvazione.", "more": "Decisione metodologica e richiesta all’assistente IA",
         "groups": {
             "compare": {"title": "Voglio confrontare", "lead": "Confrontare fonti, brani o gruppi richiede un criterio comune, registrato ovunque allo stesso modo."},
             "connect": {"title": "Voglio collegare", "lead": "I legami tra concetti mostrano meccanismi: cosa porta a cosa, cosa permette o impedisce cosa."},
@@ -1576,7 +1576,7 @@ add_language(
                       "ex": "infrastruttura → ABILITA → cambiamento di abitudine",
                       "dec": ("La catena registra il collegamento; le relazioni (RELATIONS) definiscono il significato di ogni collegamento "
                               "ammesso. Usa la catena quando la fonte sostiene il legame. Se il collegamento è una tua ipotesi, concorda con "
-                              "Claude un modo per registrarlo come interpretazione, per esempio nella nota."),
+                              "L’assistente IA un modo per registrarlo come interpretazione, per esempio nella nota."),
                       "ask": ("Voglio rappresentare come le fonti del progetto {proj} collegano concetti, per esempio {q1} e {q2}. Chiedimi "
                               "prima che tipo di collegamento mi interessa e come distinguere un collegamento affermato dalla fonte da uno che "
                               "è una mia interpretazione. Poi presenta alternative e proponi il campo, le relazioni e indicazioni con esempi "
@@ -1659,15 +1659,15 @@ add_language(
         "edited": ("个文件在接受后被修改", "个文件在接受后被修改"),
         "pending": ("次运行等待接受", "次运行等待接受"),
         "verified": "{t} 段摘录中有 {n} 段在来源中找到",
-        "line": "行", "open_vs": "在 VS Code 中打开", "ask": "询问 Claude", "ask_all": "请 Claude 全部修复",
-        "copied": "请求已复制。请粘贴到与 Claude 的对话中。",
+        "line": "行", "open_vs": "在 VS Code 中打开", "ask": "询问 AI 助手", "ask_all": "请 AI 助手全部修复",
+        "copied": "请求已复制。请粘贴到与 AI 助手的对话中。",
         "q_found": "摘录已在来源中找到", "q_notfound": "摘录未在来源中找到", "q_unver": "无法获取来源进行核对",
         "notfound_msg": "即使统一了引号、破折号和空格，摘录仍未出现在来源 @{ref} 中。请从来源中逐字复制。",
         "accepted": "已在运行 {run} 中接受 · {date}", "hand_edit": "接受后已修改",
         "hand_edit_file": "接受后已修改（运行 {run}）", "new_block": "新块，手工编写",
         "by_hand": "手工编写", "proposal": "由运行 {run} 提议",
         "edited_msg": "有 {n} 个块与运行 {run} 中接受的内容不同。",
-        "undef": "该概念在本体中没有定义。", "undef_hint": "请 Claude 提议一个定义。",
+        "undef": "该概念在本体中没有定义。", "undef_hint": "请 AI 助手提议一个定义。",
         "uses": ("用于 {n} 个条目", "用于 {n} 个条目"), "goto_def": "查看定义",
         "rel_undef": "该关系未在模板中为此字段声明。", "declared_rel": "已声明的关系",
         "values": "取值", "guidelines": "填写指引", "scope": "范围",
@@ -1708,13 +1708,13 @@ add_language(
         "no_group": "（无分组）",
         "matrix_hint2": "包含标注中使用的所有代码，包括尚未在本体中定义的代码。",
         "no_entry": "出现在标注中；本体中没有对应条目，模板也不要求。",
-        "compile_fail": "无法为本页面编译项目（{err}）。文件仍会显示，但没有校验、概念和字段帮助。请 Claude 运行 sk.py check。",
+        "compile_fail": "无法为本页面编译项目（{err}）。文件仍会显示，但没有校验、概念和字段帮助。请 AI 助手运行 sk.py check。",
         "capped": "显示最常见的 {r} 个概念（共 {rt} 个）和条目最多的 {c} 个来源（共 {ct} 个）。",
         "eyebrow": "Synesis · 研究项目", "legend_n": "每个单元格的条目数", "corpus": "语料",
         "help": "如何阅读本页", "details": "查看详情", "focus": "当前概念", "dist": "按来源分布",
         "see_all": ("查看该处出现", "查看全部 {n} 处出现"), "in_k": "{n} 处出现，分布在 {s} 个来源中的 {k} 个",
         "pick_hint": "将鼠标悬停在某一行上；点击概念可将其固定。",
-        "scroll_hint": "滑动以查看所有来源 →", "more": "方法论决定与给 Claude 的请求",
+        "scroll_hint": "滑动以查看所有来源 →", "more": "方法论决定与给 AI 助手的请求",
     },
     kw={
         "FIELD": "创建一个字段：您将在项目中记录的一项信息。此字段名为 {f}。",
@@ -1736,7 +1736,7 @@ add_language(
         "GUIDELINES@G": "写在模板中的填写指引，附有正确和错误的示例。每个等级或类别的判断标准就写在这里。",
         "DESCRIPTION": "用几句话说明字段 {f} 的用途。",
         "DESCRIPTION@P": "用几句话描述项目。",
-        "GUIDELINES": "字段 {f} 的填写指引，附有正确与错误的示例。无论由您还是 Claude 编码，都遵循这些指引。",
+        "GUIDELINES": "字段 {f} 的填写指引，附有正确与错误的示例。无论由您还是 AI 助手编码，都遵循这些指引。",
         "RELATIONS": "在此字段中可用于连接概念的关系，每个都有其含义。只能使用这些关系。",
         "VALUES": "此字段允许的选项。",
         "ARITY": "链必须连接的概念数量（{v}）。",
@@ -1763,17 +1763,17 @@ add_language(
     },
     help_={
         "n_tips": ("1 条入门建议", "{n} 条入门建议"), "tab": "从哪里开始",
-        "about": "这是项目 {name}：{src} 个来源、{items} 个条目和 {conc} 个概念。本页面只展示文件；修改需在文件中进行，或在对话中请 Claude 完成。",
-        "start_err": "先处理校验：有 {e}，项目因此无法编译。请打开 {link}，并对每个问题使用「询问 Claude」。",
+        "about": "这是项目 {name}：{src} 个来源、{items} 个条目和 {conc} 个概念。本页面只展示文件；修改需在文件中进行，或在对话中请 AI 助手完成。",
+        "start_err": "先处理校验：有 {e}，项目因此无法编译。请打开 {link}，并对每个问题使用「询问 AI 助手」。",
         "start_warn": "{link} 中有 {w} 需要查看。",
         "nf": "{n} 未在来源中找到：请回到来源并逐字复制。",
-        "pending": "coder 的一项提议正在 {link} 标签页中等待您的决定。请阅读卡片，并告诉 Claude 您接受还是拒绝这次运行。",
+        "pending": "coder 的一项提议正在 {link} 标签页中等待您的决定。请阅读卡片，并告诉 AI 助手您接受还是拒绝这次运行。",
         "edits": "{n} 在接受后发生了变化。请确认这些修改是有意的。",
-        "undef": ("代码 {codes} 尚未在本体中定义；Claude 可以提议一个定义。",
-                  "代码 {codes} 尚未在本体中定义；Claude 可以提议这些定义。"),
+        "undef": ("代码 {codes} 尚未在本体中定义；AI 助手可以提议一个定义。",
+                  "代码 {codes} 尚未在本体中定义；AI 助手可以提议这些定义。"),
         "clear": "没有待处理事项：项目可以编译，所有摘录都已在来源中找到。",
         "explore": "要进行探索，请使用矩阵 {link}：点击概念可将其设为当前概念，点击单元格可阅读该来源的摘录。最常见的概念是「{top}」（{n} 个条目）。",
-        "learn": "文件中的蓝色词语（如 SCOPE 和 END ITEM）在鼠标悬停时会显示说明。{link} 标签页建议还可以记录什么，并附有可直接交给 Claude 的请求。",
+        "learn": "文件中的蓝色词语（如 SCOPE 和 END ITEM）在鼠标悬停时会显示说明。{link} 标签页建议还可以记录什么，并附有可直接交给 AI 助手的请求。",
         "review_link": "校验与审阅", "matrix_link": "按来源的概念",
         "err": ("1 个错误", "{n} 个错误"), "warn": ("1 个警告", "{n} 个警告"), "q": ("1 段摘录", "{n} 段摘录"),
         "files": ("1 个文件", "{n} 个文件"),
@@ -1792,11 +1792,11 @@ add_language(
     guide={
         "tab": "研究可能性", "sep": "、", "some": "研究中的某个现象",
         "intro": ("从您想研究的问题出发，而不是从字段名称出发。每种可能性都给出一个需求、一个示例、它所要求的决定，以及实现它的 "
-                  "Synesis 功能。请求可以复制到与 Claude 的对话中并加以调整：Claude 会先澄清您的意图并给出备选方案，再提议结构。"),
+                  "Synesis 功能。请求可以复制到与 AI 助手的对话中并加以调整：AI 助手会先澄清您的意图并给出备选方案，再提议结构。"),
         "goal": "目标：即使不知道字段名称，您也能说出“我想研究这个；请帮我记录并分析它”。",
         "example": "示例", "decision": "需要做出的决定", "resource": "Synesis 功能", "here": "在本项目中",
         "ask_label": "可调整的请求", "copy": "复制可调整的请求",
-        "tail": " 在我批准之前，不要修改任何文件。", "more": "方法论决定与给 Claude 的请求",
+        "tail": " 在我批准之前，不要修改任何文件。", "more": "方法论决定与给 AI 助手的请求",
         "groups": {
             "compare": {"title": "我想比较", "lead": "比较来源、摘录或群体，需要一个在各处以相同方式记录的共同标准。"},
             "connect": {"title": "我想建立联系", "lead": "概念之间的联系揭示机制：什么导致什么，什么促成或阻碍什么。"},
@@ -1818,7 +1818,7 @@ add_language(
             "chain": {"need": "我需要表示来源如何把概念或其他信息联系起来。",
                       "ex": "基础设施 → 促成 → 习惯改变",
                       "dec": ("链记录联系；关系（RELATIONS）规定每种允许的联系的含义。当来源支持这一联系时使用链。如果联系是您自己的假设，"
-                              "请与 Claude 商定一种把它作为解释来记录的方式，例如写在备注中。"),
+                              "请与 AI 助手商定一种把它作为解释来记录的方式，例如写在备注中。"),
                       "ask": ("我想表示项目 {proj} 的来源如何把概念联系起来，例如{q1}和{q2}。请先问我关心哪类联系，以及如何区分来源明确提出的联系与我的解释。"
                               "然后给出备选方案，并提议字段、关系以及附有正误示例的填写指引。")},
             "rel": {"need": "我需要区分事物之间不同的关联方式。",

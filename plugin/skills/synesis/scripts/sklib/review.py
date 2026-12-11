@@ -57,8 +57,8 @@ LANGUAGE_NAMES = {"en": "English", "pt": "Brazilian Portuguese", "es": "Spanish"
 # Read by any AI that receives an exported review or the consolidated corrections. English, like the
 # rest of the Synesis tooling; the AI answers the coordinator in the language given.
 AI_GUIDE = """You are helping the coordinator of a qualitative research project written in the Synesis
-language (https://synesis-lang.org). This file comes from the review page of the Synesis plugin for
-Claude (synesis-skill). Read these rules before you say or change anything.
+language (https://synesis-lang.org). This file comes from the review page of the Synesis skill
+(synesis-skill), used with Claude Code or another AI agent. Read these rules before you say or change anything.
 
 1. What this is. Researchers judged a frozen sample of annotations (ITEM blocks) drawn at random
    from the project, stratified by group. Each annotation has a verdict: approved, rejected or
@@ -82,7 +82,7 @@ Claude (synesis-skill). Read these rules before you say or change anything.
    block is no longer the same.
 5. When the same reason repeats across annotations, recommend a template change and a new run
    instead of many hand edits: edits by hand are recorded and hard to reproduce.
-6. With the Synesis plugin for Claude, in the project folder:
+6. With the Synesis skill, in the project folder:
    `sk.py review PROJECT.synp --import FILE...` records reviews (it checks the sample, the rater and
    duplicates); `sk.py review PROJECT.synp --corrections` consolidates every rater's proposals;
    each approved hand edit is recorded with `sk.py decide PROJECT.synp --type manual_edit --item ID

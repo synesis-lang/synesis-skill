@@ -22,6 +22,7 @@ explains what the plugin does with your data. Questions: see [Contact](#contact)
 | Local model (for example Ollama), **modality B** | Nothing leaves your computer for the coding. Claude only sees the method, invented examples and counts. |
 | **PDF connector**, only if you add one yourself and ask Claude to use it (modality A) | The connector is a third-party product with its own terms. What its tools return to Claude goes to Anthropic, as in any use of Claude. |
 | First-time installation | Your computer downloads `uv` from astral.sh (only if it is missing) and the pinned Synesis packages from PyPI. No data of yours is sent. |
+| Version check (`sk.py doctor`) | One request to GitHub for the public file `version.json` of the latest release, to tell you when a newer version exists. GitHub sees the request (as with any download), nothing of yours is sent. Turn it off with `SYNESIS_SKILL_NO_UPDATE_CHECK=1`. |
 
 You choose the modality **before** any source file is opened, and Claude states it back to
 you. For data under strict legal or ethical confidentiality, use **modality C** (no Claude
@@ -52,7 +53,8 @@ researchers**, and not for people under 18.
 ## Third parties
 
 The plugin does not send data to any service other than the ones you choose above. It installs
-open-source packages from PyPI and the `uv` tool from astral.sh; see their own policies.
+open-source packages from PyPI and the `uv` tool from astral.sh, and asks GitHub for the latest
+version number; see their own policies.
 
 ## Changes
 

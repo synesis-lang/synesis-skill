@@ -18,7 +18,16 @@ folder.
   Synesis.
 - One tab per kind of file (awaiting acceptance, project, template, ontology, annotations,
   references): every block is a card with its line, its problems, where it came from (accepted in run
-  N, changed since acceptance, written by hand) and an **Ask Claude** button.
+  N, changed since acceptance, written by hand) and an **Ask the AI assistant** button.
+- **Reading** (*Leitura*): each source's text (the run's copy, `fontes/<ref>.txt` or the `.bib`
+  abstract: the same text `anchor` checks) with every annotated excerpt highlighted, and the source's
+  annotations beside it (excerpt, codes, chains); a highlight leads to its annotation, an annotation to
+  its excerpt and to its card. Highlights use the normalization of `anchor`: exact or absent, never
+  approximate; a text that cannot be aligned is shown plain, with a note, and excerpts not located in
+  it are listed apart. In a large project only the selected sources are shown.
+- **Navigate** (*Navegar*): reference → its annotations; relation → the chains that use it; ontology
+  topic → its concepts and how many annotations use each. Counts cover the whole project; hovering a
+  concept shows where it is used.
 - **Possibilities**: research intentions (compare, connect, organize, support an interpretation)
   mapped to Synesis features, with what this project already has and a request to adapt.
 
@@ -52,7 +61,7 @@ with requests for more and the time of a complete view.
 
 ## Requests pasted from the view
 
-*Ask Claude* and *Copy request to adapt* copy a request that the researcher pastes into the
+*Ask the AI assistant* and *Copy request to adapt* copy a request that the researcher pastes into the
 conversation. They name the project, the file and the line, quote the compiler message, and end with
 "do not change any file before I approve". Treat them as the researcher's own request: read the file
 at that line (in modality B, do not: explain from the diagnostic and let the researcher look),

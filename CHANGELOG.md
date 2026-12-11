@@ -7,6 +7,71 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed — works outside Claude Code
+
+- `compatibility` and the description no longer require Claude Code: any local coding agent with a
+  terminal and file tools (OpenCode tested) and any OpenAI-compatible model, cloud or local.
+- SKILL.md says what differs between agents: `handoff` needs Claude Code's subagents; elsewhere the
+  `api` backend is the only one. `references/coder.md` shows a local `.env` (llama.cpp, Ollama) and
+  `--concurrent 1` for one GPU.
+- `references/confidentiality.md`: what you read goes to *your* model's provider (Anthropic only in
+  Claude Code); new section on modality C with a local agent, allowed only when the researcher
+  confirms where both models run.
+- The pages (project view, sources inbox, review, results) say **"AI assistant"** instead of
+  "Claude" in all seven languages ("Ask the AI assistant", "Pedir ao assistente de IA",
+  "KI-Assistenten fragen"...), and the review export's guide for the AI no longer names Claude.
+- SKILL.md says what the skill is: the researcher's assistant for **Synesis, a language**; the
+  research method is the researcher's. New "How you talk" rules for every agent: no jargon, say
+  what a command will do before it and what it meant after it, no raw output, one question at a
+  time, never ask for keys in the chat.
+- §0 lists what counts as a source (`fontes/`, the `.bib` abstracts, dataset records, annotations,
+  `runs/`, the pages): before the modality is agreed, only `sk.py size`, `check` and `locale`.
+  Seen with a local model that, with commands refused, read the `.bib` to get its bearings.
+- The project language is recorded only after the researcher confirms it; `anchor` results are not
+  announced before running it (both seen with a local model).
+
+### Added
+
+- Project view, two tabs that replace the VS Code explorer for reading and navigating, in the seven
+  page languages: **Reading** (each source's text, from the run, `fontes/` or the `.bib` abstract,
+  with every annotated excerpt highlighted beside its annotations; highlights linked both ways and to
+  the cards) and **Navigate** (reference → annotations, relation → chains, ontology topic → concepts).
+  Highlights use `anchor`'s normalization: exact or absent, never approximate; overlapping excerpts
+  become one highlight naming every annotation. In a large project only the selected sources are read;
+  Navigate counts the whole project (`sklib/view_reading.py`).
+- `opencode/`: the files that fit the skill into OpenCode (agent `synesis` asking before commands,
+  edits and web access; the `/synesis` command; a configuration template with no server, address
+  or secret). Tested with the OpenCode Desktop 2.5.1 engine.
+- Windows installer for the assistant in OpenCode (`opencode/install/install-windows.ps1`, released
+  as `instalar-synesis-windows.cmd`, a double-click file): installs OpenCode Desktop through winget
+  if missing, the skill, agent and command, the Synesis tools, the AI model (lab server, Ollama on
+  the computer, or a cloud provider set in OpenCode) and a desktop shortcut. Running it again
+  updates; existing OpenCode settings are never overwritten, and a changed agent or command is kept
+  in `backup\`. The agent opens in the computer's language until the researcher writes.
+- `tools/build_kit.py` builds `dist/synesis-kit-opencode.zip`, `dist/instalar-synesis-windows.cmd`,
+  `dist/version.json` and `dist/synesis-plugin.zip`, with fixed names. Each release attaches them
+  next to `synesis-plugin-<version>.zip`, so `releases/latest/download/<name>` always serves the
+  newest release (the address the site's buttons will use).
+- `sk.py doctor` prints the skill's version and asks GitHub for the latest release's
+  `version.json`: when a newer version exists it says `UPDATE AVAILABLE` and how to update in
+  Claude Code and in OpenCode. One HTTPS request, nothing of the researcher's sent, 3-second limit,
+  silent offline; off with `SYNESIS_SKILL_NO_UPDATE_CHECK=1` (README and PRIVACY.md updated).
+  The skill's version now lives in `sklib.__version__`, kept equal to `plugin.json` by a test.
+- Graph access in OpenCode from a project's `.mcpb` (the file Claude Desktop installs with a
+  double-click): `sk.py graph add FILE.mcpb | list | remove NAME`. The fields are asked in a window
+  of the operating system, never in the chat; secret fields go to the system's credential store
+  (Windows Credential Manager; macOS Keychain and Linux Secret Service written, not yet tested) and
+  the settings refer to them as `{env:SYNESIS_MCP_...}` in `opencode.json`, which OpenCode merges
+  with the researcher's `opencode.jsonc` (never touched). `sk.py desktop` starts OpenCode Desktop
+  with those secrets in its environment only; the installer's **Synesis** shortcut now goes
+  through it. `/synesis graph <file.mcpb>`; SKILL.md §5b. Tested with the FACE85 bundle: OpenCode
+  started its server with the stored password and answered from the graph.
+
+### Fixed
+
+- `install.sh` printed `bin/python` under Git Bash on Windows, where the tool environment has
+  `Scripts/python.exe`.
+
 ## [0.5.0] - 2026-12-09
 
 One skill, two usage profiles, and the refinement loop of the extraction.

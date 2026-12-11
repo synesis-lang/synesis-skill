@@ -45,6 +45,8 @@ fi
 
 BIN=$("$UV" tool dir --bin)
 PY="$("$UV" tool dir)/synesis/bin/python"
+# Git Bash / MSYS on Windows: the tool environment has Scripts/python.exe instead.
+[ -x "$PY" ] || { [ -x "$("$UV" tool dir)/synesis/Scripts/python.exe" ] && PY="$("$UV" tool dir)/synesis/Scripts/python.exe"; }
 
 TMP=$(mktemp -d)
 ( cd "$TMP" && "$BIN/synesis" init >/dev/null && "$BIN/synesis" compile project.synp >/dev/null ) \

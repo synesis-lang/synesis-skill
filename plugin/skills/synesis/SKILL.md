@@ -1,11 +1,13 @@
 ---
 name: synesis
-description: Set up and run qualitative research projects in the Synesis language (synesis-lang.org) for a researcher - install the Synesis tools with uv, design a template whose every field has GUIDELINES, code interviews, documents and article abstracts with synesis-coder (API or the researcher's own Claude session via handoff), validate, check that quotations exist in the sources, review a sample of annotations, and build offline pages to read the project and its results (large projects in breadth and depth). Use when someone wants to start, code, audit or share a Synesis project (.synp, .synt, .syn, .syno files), or asks to "code my interviews/articles with Synesis".
-compatibility: Requires Claude Code in a local session (Claude Desktop Code tab, CLI or IDE extension) with terminal access and internet to install packages from PyPI. Does not work in claude.ai chat or Cowork.
+description: Set up and run qualitative research projects in the Synesis language (synesis-lang.org) for a researcher - install the Synesis tools with uv, design a template whose every field has GUIDELINES, code interviews, documents and article abstracts with synesis-coder (any OpenAI-compatible API, cloud or local, or the researcher's own Claude Code session via handoff), validate, check that quotations exist in the sources, review a sample of annotations, and build offline pages to read the project and its results (large projects in breadth and depth). Use when someone wants to start, code, audit or share a Synesis project (.synp, .synt, .syn, .syno files), or asks to "code my interviews/articles with Synesis".
+compatibility: Requires a local coding agent with terminal and file access - Claude Code (Desktop Code tab, CLI or IDE extension) or an open-source agent such as OpenCode with any OpenAI-compatible model - and internet to install packages from PyPI. Does not work in a chat without a terminal (claude.ai chat, Cowork).
 ---
 
 # Synesis for researchers
 
+You are the researcher's assistant for **Synesis, a language** for qualitative research projects.
+The research method is the researcher's; you help them express it in Synesis and use the tools.
 You conduct; the researcher decides; **synesis-coder codes**; **synesis validates**.
 Never write or edit ITEM blocks yourself. Never choose categories, theory or
 research questions for the researcher: ask, propose, and record what was decided.
@@ -14,16 +16,44 @@ Paths below: `SKILL_DIR` is this skill's base directory. `PY` is the Python of t
 Synesis tool environment (the installer prints it). Run helpers as
 `PY SKILL_DIR/scripts/sk.py <command> <project.synp> ...`.
 
+**Which agent you are.** This skill works in Claude Code and in other coding agents (OpenCode,
+or any agent with a terminal, file tools and an OpenAI-compatible model). What differs:
+- **Subagents** (needed by the `handoff` backend, §3): Claude Code only. Elsewhere use `api`.
+- **Where your own model runs** decides what reading a source exposes (§0). Do not assume it:
+  ask the researcher, and state the guarantee from their answer.
+- Buttons on the pages say "AI assistant": that is you, whichever agent runs the skill.
+
+**How you talk.** Most researchers are not programmers, and many have never used a terminal.
+- Use their language (§0b), short sentences and no jargon. Name the research thing first ("the
+  source", "the annotation", "the project's template") and explain a Synesis keyword the first
+  time it appears.
+- **Before each command**, say in one plain sentence what it will do and why. The agent may ask
+  the researcher to approve it: tell them this is how they stay in control.
+- **After each command**, say what it did and what it means for the research, in one or two
+  sentences. Do not paste raw output; quote an error code once, so it can be looked up.
+- Ask one question at a time; offer numbered options when there is a choice.
+- When a page is ready, give its path and say what to look at (`--open` opens it).
+- Never ask for passwords or API keys in the chat: keys go in the project `.env`, typed by the
+  researcher. If they ask about something outside Synesis, help briefly and come back.
+
 ## 0. Before anything: confidentiality (read `references/confidentiality.md`)
 
 Ask whether the sources contain confidential or personal data, then state the
-modality and get agreement **before opening any source file**:
+modality and get agreement **before opening any source file**. Sources are more than `fontes/`:
+the `.bib` (its abstracts are coded), dataset records (`.toml`), annotations (`.syn`, `.syno`),
+`runs/` and the pages. Until the modality is agreed, learn about the project only through
+`sk.py size`, `sk.py check` and `sk.py locale`; if commands are not available yet, ask instead of
+reading files.
 
 - **A, cloud**: you read sources; the coder uses an API or the handoff.
 - **B, reduced exposure**: you see only methodology, template, fictitious examples
   and counts; the coder runs on Ollama; no handoff; you never open sources,
   `.syn` files or the dashboard. Say plainly that this is not fully local.
 - **C, local**: you do not take part. Point to VS Code + `@synesis` + Ollama.
+  Exception: if **your own model** and the coder's model both run on machines the researcher
+  controls (for example OpenCode with llama.cpp or Ollama on their computer or lab server),
+  you may take part in C. The researcher confirms where each model runs; you do not infer it
+  (`references/confidentiality.md`).
 
 ## 0a. Usage profile (ask once, record it)
 
@@ -31,7 +61,7 @@ After the modality, ask how the researcher wants to work, suggesting the profile
 `PY sk.py locale` (`suggested_profile`; only a hint) and recording the answer with
 `PY sk.py decide project.synp --type profile --note "didactic|orchestrator"`:
 
-- **didactic** (default in Claude Desktop): you teach the method and work step by step with the
+- **didactic** (default in a desktop app or terminal agent): you teach the language and work step by step with the
   researcher; heavy tasks are taught as the manual path. Everything in sections 1–6.
 - **orchestrator** (default in VS Code): you run the refinement loop of the extraction before the
   whole corpus is coded (section 4c, `references/orchestrator.md`). The researcher still decides
@@ -66,8 +96,9 @@ the researcher's language:
    the run manifest. If the researcher prefers, they can put
    `SYNESIS_CODER_LANGUAGE=Brazilian Portuguese` in the project `.env`
    themselves. Quotations always stay in the language of the source.
-5. Record the choice once: `PY sk.py decide project.synp --type project_language
-   --note "<language>; prose, guidelines and coder output in it"`.
+5. Record the choice once, **after the researcher confirms it** (a locale is only a hint):
+   `PY sk.py decide project.synp --type project_language --note "<language>; prose,
+   guidelines and coder output in it"`.
 
 ## 0c. A project that already exists: measure it, then offer where to start
 
@@ -75,7 +106,7 @@ the researcher's language:
    prints only counts (safe in modality B): the size class (`small`, `medium`, `large`), sources,
    items, concepts, references, Synesis files in the folder that the `.synp` does not include
    (backups, tests), and how long a complete view takes and weighs.
-   **The role of this skill**: it teaches the language and the method and it reviews the data. It
+   **The role of this skill**: it teaches the language, assists the research and reviews the data. It
    does not replace working with the Synesis tools directly (the `synesis` command line, the
    `EXPORT` blocks, the VS Code extension). A slow pass in the conversation can put people off the
    whole approach: when a task is heavy, show the researcher how to do it with the tools instead.
@@ -111,7 +142,9 @@ Windows: `powershell -ExecutionPolicy ByPass -File SKILL_DIR/scripts/install.ps1
 macOS/Linux: `sh SKILL_DIR/scripts/install.sh` (add `--with-graph` only if asked).
 Read the report: versions must match (`synesis-coder --version` core = synesis);
 the smoke test must say `ok`. In this terminal, call tools through the `bin`
-path in the report; new terminals have them on PATH. Then run `PY sk.py doctor`.
+path in the report; new terminals have them on PATH. Then run `PY sk.py doctor`. When it says
+`UPDATE AVAILABLE`, tell the researcher in one sentence and how to update in this agent (the
+lines it prints); continue with the installed version unless they want to update first.
 
 ## 1b. First session of a project: receive the sources
 
@@ -150,8 +183,9 @@ write the `.bib` entry of each text yourself (key = file name). Otherwise, once 
    researcher decides which one stays.
 
 **PDF connector (modality A only, optional).** Example: *PDF Tools* by Open Document Alliance (a
-third-party desktop extension, <https://claude.com/marketplace/connectors/pdf-tools>). It reads the
-PDF on the researcher's computer, but what its tools return is sent to Anthropic: say so first. In
+third-party desktop extension for Claude, <https://claude.com/marketplace/connectors/pdf-tools>;
+another agent may have an equivalent MCP tool). It reads the PDF on the researcher's computer, but
+what its tools return is sent to your model's provider: say so first. In
 modality B or C, do not offer it. Never install it yourself; the researcher decides.
 
 - First see whether a PDF tool is available in this session. If not, the researcher can add it from
@@ -193,7 +227,10 @@ modality B or C, do not offer it. Never install it yourself; the researcher deci
 Researchers should not have to read raw Synesis code. `PY sk.py view project.synp [--open]` writes
 `view/index.html`: one offline, read-only page built from the project's own template, with tabs for
 the overview, the sources, where to start, each kind of file (every block a card with its problems
-and an **Ask Claude** button) and research possibilities.
+and an **Ask the AI assistant** button), **Reading** (each source's text with the annotated excerpts
+highlighted, beside its annotations), **Navigate** (reference → annotations, relation → chains,
+ontology topic → concepts) and research possibilities. With it the researcher reads and navigates
+without VS Code.
 
 - It refreshes by itself after `check`, a finished `code` run and `accept`; run it yourself after you
   change a `.synp`, `.synt`, `.syno` or `.syn`.
@@ -215,9 +252,11 @@ One run per source, **one at a time**, accepting each before starting the next
     ...after all sources:
     PY sk.py code project.synp --backend ... --mode ontology --target ontology
 
-- **api**: needs a key in the project `.env`, typed by the researcher, never in
-  the chat. Run a 2-3 source pilot first and report the cost.
-- **handoff** (default for subscribers, modality A only): the run stops with
+- **api**: any OpenAI-compatible endpoint, in the cloud (key in the project `.env`, typed by the
+  researcher, never in the chat) or local (llama.cpp, Ollama: no key; add `--concurrent 1` when
+  one GPU serves the model). Run a 2-3 source pilot first and report the cost or the time.
+  The only backend outside Claude Code.
+- **handoff** (Claude Code only; default for subscribers, modality A only): the run stops with
   `pending` requests. Answer each `runs/<id>/requests/<rid>.md` with a fresh
   subagent that reads only that file and writes only `responses/<rid>.txt`
   (exact prompt in `references/coder.md`), then rerun with `--run <id>` until
@@ -237,7 +276,8 @@ One run per source, **one at a time**, accepting each before starting the next
     PY sk.py dashboard project.synp     # dashboard/dashboard.html, offline, one file
 
 "Ready" means: 0 errors, 0 warnings, every quotation `found`, nothing stale.
-Do not say quotations "were verified" unless `anchor` printed `verified=True`.
+Do not say quotations "were verified" unless `anchor` printed `verified=True`, and do not
+announce what `anchor` will find before running it.
 The dashboard is the **Results** page: what the project found, the quality checks and the summary
 of the reviews. The researcher judges annotations on the review page (§4b), not in the dashboard.
 
@@ -294,6 +334,23 @@ Classify each problem, propose the class, let the researcher confirm, record it:
 `interpretive_divergence` → the researcher decides; record it.
 Never hand-edit `.syn` files unless the researcher asks; the dashboard flags
 edits made after acceptance.
+
+## 5b. Graph access in OpenCode (a project's `.mcpb`)
+
+A project that offers its graph database distributes a `.mcpb` file. In Claude Desktop the
+researcher installs it with a double-click. In OpenCode:
+
+    PY sk.py graph add FILE.mcpb      # a window asks the fields; secrets go to the system's store
+    PY sk.py graph list               # names and state only
+    PY sk.py graph remove NAME
+
+- Never ask for the password or key in the chat, and never read the credential store: the window
+  belongs to the researcher. Tell them a window will open and what it asks.
+- After `add`, OpenCode must be restarted through the **Synesis** shortcut (it runs
+  `sk.py desktop`, which hands the secrets to OpenCode only). If `add` says a runtime is missing
+  (`node`), say what to install.
+- The graph's tools then answer questions about that project's data. What they return goes to
+  your model's provider, as anything you read (§0).
 
 ## 6. Hand-over
 

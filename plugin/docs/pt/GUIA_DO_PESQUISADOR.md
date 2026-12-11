@@ -106,7 +106,7 @@ atualiza sempre que arquivos são criados ou mudam.
   desde a aceitação) e mostra os seus problemas em linguagem simples.
 - Passe o mouse sobre uma **palavra em azul** (SCOPE, TYPE, END ITEM…), um nome de campo, um
   conceito ou uma relação: aparece uma explicação curta.
-- **Pedir ao Claude** copia um pedido pronto sobre aquele bloco. Cole na conversa: o Claude
+- **Pedir ao assistente de IA** copia um pedido pronto sobre aquele bloco. Cole na conversa: o Claude
   explica e propõe, e não altera nada antes da sua aprovação.
 - **Possibilidades** parte do que você quer investigar (comparar, conectar, organizar, sustentar
   uma interpretação) e mostra o recurso do Synesis que faz isso, com um pedido para adaptar.
