@@ -35,6 +35,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `opencode/`: the files that fit the skill into OpenCode (agent `synesis` asking before commands,
   edits and web access; the `/synesis` command; a configuration template with no server, address
   or secret). Tested with the OpenCode Desktop 2.5.1 engine.
+- Windows installer for the assistant in OpenCode (`opencode/install/install-windows.ps1`, released
+  as `instalar-synesis-windows.cmd`, a double-click file): installs OpenCode Desktop through winget
+  if missing, the skill, agent and command, the Synesis tools, the AI model (lab server, Ollama on
+  the computer, or a cloud provider set in OpenCode) and a desktop shortcut. Running it again
+  updates; existing OpenCode settings are never overwritten, and a changed agent or command is kept
+  in `backup\`. The agent opens in the computer's language until the researcher writes.
+- `tools/build_kit.py` builds `dist/synesis-kit-opencode.zip`, `dist/instalar-synesis-windows.cmd`
+  and `dist/version.json`, with fixed names.
 
 ### Fixed
 

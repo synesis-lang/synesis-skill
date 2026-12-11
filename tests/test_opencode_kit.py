@@ -57,6 +57,7 @@ def test_config_template_parses_and_holds_no_server_or_secret():
     text = (KIT / "opencode.jsonc").read_text(encoding="utf-8")
     data = json.loads(re.sub(r"^\s*//.*$", "", text, flags=re.M))
     assert data["default_agent"] == "synesis"
+    assert text.count("// SYNESIS-MODEL:") == 1, "the installer needs exactly one marker"
     assert "mcp" not in data and "provider" not in data
     assert not re.search(r"\b\d{1,3}(\.\d{1,3}){3}\b", text), "no fixed address"
     assert not re.search(r"(?i)authorization|password|api[_-]?key\s*[:=]", text)

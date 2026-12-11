@@ -17,6 +17,7 @@
   //
   // Graph databases (MCP) are not set here: each project that offers one distributes its own
   // access file (.mcpb).
+  // SYNESIS-MODEL: the installer writes the chosen model in place of this line.
   "default_agent": "synesis",
   "share": "disabled"
 }
