@@ -7,6 +7,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-11
+
+The assistant outside Claude Code: the same skill in OpenCode with any OpenAI-compatible model, a
+Windows installer, graph access from a project's `.mcpb`, and reading and navigating a project
+without VS Code.
+
 ### Changed — works outside Claude Code
 
 - `compatibility` and the description no longer require Claude Code: any local coding agent with a
