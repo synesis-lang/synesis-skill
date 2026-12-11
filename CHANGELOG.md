@@ -20,8 +20,21 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The pages (project view, sources inbox, review, results) say **"AI assistant"** instead of
   "Claude" in all seven languages ("Ask the AI assistant", "Pedir ao assistente de IA",
   "KI-Assistenten fragen"...), and the review export's guide for the AI no longer names Claude.
+- SKILL.md says what the skill is: the researcher's assistant for **Synesis, a language**; the
+  research method is the researcher's. New "How you talk" rules for every agent: no jargon, say
+  what a command will do before it and what it meant after it, no raw output, one question at a
+  time, never ask for keys in the chat.
+- §0 lists what counts as a source (`fontes/`, the `.bib` abstracts, dataset records, annotations,
+  `runs/`, the pages): before the modality is agreed, only `sk.py size`, `check` and `locale`.
+  Seen with a local model that, with commands refused, read the `.bib` to get its bearings.
 - The project language is recorded only after the researcher confirms it; `anchor` results are not
   announced before running it (both seen with a local model).
+
+### Added
+
+- `opencode/`: the files that fit the skill into OpenCode (agent `synesis` asking before commands,
+  edits and web access; the `/synesis` command; a configuration template with no server, address
+  or secret). Tested with the OpenCode Desktop 2.5.1 engine.
 
 ### Fixed
 

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Synesis assistant for OpenCode (Desktop or terminal). The installer copies this file to
+  // ~/.config/opencode/ only if none exists there, and then adds the model the researcher chose.
+  //
+  // A model on a server the researcher controls (llama.cpp, Ollama) looks like this:
+  //   "provider": {
+  //     "lab": {
+  //       "npm": "@ai-sdk/openai-compatible",
+  //       "name": "Lab server",
+  //       "options": { "baseURL": "http://SERVER:PORT/v1" },
+  //       "models": { "MODEL": { "name": "MODEL", "tool_call": true } }
+  //     }
+  //   },
+  //   "model": "lab/MODEL",
+  // Cloud models are added in OpenCode itself (Settings > Providers); the key stays in OpenCode.
+  //
+  // Graph databases (MCP) are not set here: each project that offers one distributes its own
+  // access file (.mcpb).
+  "default_agent": "synesis",
+  "share": "disabled"
+}
