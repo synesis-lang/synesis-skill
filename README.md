@@ -1,28 +1,71 @@
-# synesis-skill
+# synesis-skill: the Synesis assistant
 
-The **Synesis plugin for Claude**: a skill that lets a researcher run a qualitative research project
-in the [Synesis](https://synesis-lang.org) language from Claude Code. Claude conducts, the
-researcher decides, `synesis-coder` codes and `synesis` validates.
+[Synesis](https://synesis-lang.org) is a language for qualitative research projects. This skill is
+its **assistant**: it helps a researcher write and use a project in Synesis. It installs the tools,
+designs a template where every field has guidelines, codes interviews, documents and abstracts with
+`synesis-coder`, validates the project, checks that every excerpt exists in its source, and builds
+offline pages to read, review and navigate the project. The researcher decides; the assistant
+conducts; `synesis-coder` codes; `synesis` validates.
 
-- **The plugin** lives in [`plugin/`](plugin/). Start with [`plugin/README.md`](plugin/README.md)
-  (what it does, what it runs, sends and fetches) and
-  [`plugin/docs/RESEARCHER_GUIDE.md`](plugin/docs/RESEARCHER_GUIDE.md).
-- **Documentation of the language:** <https://synesis-lang.org>
-- **Privacy:** [`plugin/PRIVACY.md`](plugin/PRIVACY.md) · **Security:** [`SECURITY.md`](SECURITY.md)
+**The same skill runs in two desktop apps.** Pick the one that suits you:
 
-## Install
+| | **Claude** (Claude Desktop, Code tab, or Claude Code) | **OpenCode Desktop** (open source) |
+|---|---|---|
+| What you install | the **plugin** | the **Kit**: the skill, the `synesis` agent and the `/synesis` command |
+| AI model | Claude, with your Claude plan | any OpenAI-compatible model: a cloud provider, a server of your lab, or Ollama on your computer |
+| Coding sources | your Claude session (handoff) or an API key | the model you choose (`api`), local models included |
+| Fully local work | no: what the assistant reads goes to Anthropic | possible, when both models run on machines you control |
+| How to start | ask Claude to use Synesis | type `/synesis` |
+
+Both read the same project files, so a project can move from one app to the other.
+
+## Install in Claude
 
 In Claude Code: `/plugin marketplace add synesis-lang/synesis-skill`, then
 `/plugin install synesis@synesis-lang`. In Claude Desktop (Code tab): **+ → Add plugins** →
-`synesis-lang/synesis-skill`, or **Customize → Plugins → Add** with the
-`synesis-plugin-<version>.zip` attached to each [release](../../releases).
+`synesis-lang/synesis-skill`, or **Customize → Plugins → Add** with
+[`synesis-plugin.zip`](https://github.com/synesis-lang/synesis-skill/releases/latest/download/synesis-plugin.zip)
+(always the latest version).
 
-**Other agents (open source, any model).** The skill is a plain `SKILL.md` folder and also runs in
-[OpenCode](https://opencode.ai) with any OpenAI-compatible model, cloud or local (llama.cpp,
-Ollama). Copy or link `plugin/skills/synesis` to `~/.config/opencode/skills/synesis` (or a
-project's `.claude/skills/synesis`). There the coder uses the `api` backend; `handoff` needs Claude
-Code's subagents. Tested on 2026-12-11 with Qwen4-35B-A3B on llama.cpp: install, validate, code one
-interview, accept, anchor, project view, results page and an ArcadeDB MCP query.
+## Install in OpenCode (the Kit)
+
+**Windows:** download
+[`instalar-synesis-windows.cmd`](https://github.com/synesis-lang/synesis-skill/releases/latest/download/instalar-synesis-windows.cmd)
+and double-click it. Windows may warn about an unknown publisher (the file is not signed): choose
+*More info → Run anyway*. The installer:
+
+1. installs [OpenCode Desktop](https://opencode.ai) from its official channel (winget), if missing;
+2. downloads the latest Kit and installs the skill, the `synesis` agent (it asks your approval
+   before every command and file change) and the `/synesis` command;
+3. installs the Synesis tools (`synesis`, `synesis-coder`, `synesis-help`) from PyPI;
+4. asks which AI model to use: a server of your lab or university, Ollama on this computer, or a
+   cloud provider (set inside OpenCode);
+5. creates a **Synesis** shortcut on the desktop.
+
+Run it again at any time to update; it never changes your projects or your OpenCode settings. The
+assistant also tells you when a newer version exists.
+
+**macOS and Linux:** no installer yet. Install [OpenCode](https://opencode.ai), unzip
+[`synesis-kit-opencode.zip`](https://github.com/synesis-lang/synesis-skill/releases/latest/download/synesis-kit-opencode.zip)
+and copy `skills/synesis` to `~/.config/opencode/skills/synesis`, `opencode/agents/synesis.md` to
+`~/.config/opencode/agents/` and `opencode/commands/synesis.md` to `~/.config/opencode/commands/`.
+
+**A project's graph database.** A project that offers its graph (ArcadeDB, Neo4j) distributes an
+access file (`.mcpb`). In Claude Desktop, double-click it. In OpenCode, type
+`/synesis graph <file.mcpb>`: a window asks the login, and the password goes to the system's
+credential store, never to a file or the chat.
+
+Tested on 2026-12-11 with OpenCode and Qwen4-35B-A3B on a local llama.cpp server: install,
+validate, code an interview, accept, check excerpts, project view, results page, graph queries.
+
+## More
+
+- [`plugin/README.md`](plugin/README.md): what the assistant does, and what it runs, sends and fetches.
+- [`plugin/docs/RESEARCHER_GUIDE.md`](plugin/docs/RESEARCHER_GUIDE.md) (Portuguese:
+  [`GUIA_DO_PESQUISADOR.md`](plugin/docs/pt/GUIA_DO_PESQUISADOR.md)).
+- [`opencode/`](opencode/): the files that fit the skill into OpenCode.
+- **Documentation of the language:** <https://synesis-lang.org>
+- **Privacy:** [`plugin/PRIVACY.md`](plugin/PRIVACY.md) · **Security:** [`SECURITY.md`](SECURITY.md)
 
 ## Repository layout
 
@@ -33,8 +76,10 @@ plugin/                the plugin folder (the only one submitted to the Claude p
   docs/                  guide for researchers (English; Portuguese translation in docs/pt/)
   README.md  LICENSE  NOTICE  PRIVACY.md
 .claude-plugin/        marketplace.json (lists the plugin so the repository works as a marketplace)
+opencode/              the Kit's own files: agent, /synesis command, settings template, Windows installer
 tests/                 pytest
-tools/                 build_dist.py (the zip), check_plugin.py (the directory checklist),
+tools/                 build_dist.py (the plugin zip), build_kit.py (the Kit, the installer .cmd and
+                       version.json), check_plugin.py (the directory checklist),
                        build_references.py (regenerates references/language.md)
 proof/prova/           the end-to-end proof, with the full run record
 ```
@@ -46,6 +91,7 @@ pip install -r requirements-dev.txt     # the exact Synesis versions the install
 pytest -q
 python tools/check_plugin.py --strict   # layout, manifest, README, license, disclosure, version sync
 python tools/build_dist.py              # dist/synesis-plugin-<version>.zip
+python tools/build_kit.py               # dist/synesis-kit-opencode.zip, instalar-synesis-windows.cmd, version.json
 ```
 
 **Smoke test before each release**, in Claude Desktop (Code tab) and in the VS Code extension, on a
@@ -54,9 +100,11 @@ copy of `proof/prova`: install the plugin; `sk.py locale` (check `suggested_prof
 `sk.py campaign split --tune 2 --test 1` and `campaign compare` of two folders, open the page,
 export and `campaign import` the file. About an hour; the automated tests do not open a host.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Releases are made by tagging `vX.Y.Z`; the CI runs the tests
-and the plugin checks, then attaches the zip to a GitHub Release with the notes of
-[CHANGELOG.md](CHANGELOG.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Releases are made by tagging `vX.Y.Z` (after raising the
+version in `plugin/.claude-plugin/plugin.json` and `sklib.__version__`); the CI runs the tests and
+the plugin checks, then attaches to a GitHub Release, with the notes of [CHANGELOG.md](CHANGELOG.md),
+the versioned plugin zip and the fixed-name files the links above use
+(`releases/latest/download/<name>` always serves the newest release).
 
 ## What the proof established
 
