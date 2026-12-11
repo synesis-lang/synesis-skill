@@ -7,7 +7,9 @@ Writes, with fixed names (the site links to releases/latest/download/<name>):
   settings template) and version.json;
 - dist/instalar-synesis-windows.cmd: opencode/install/install-windows.ps1 inside a .cmd, so a
   double-click runs it;
-- dist/version.json: the assistant's version and the tool versions the installers pin.
+- dist/version.json: the assistant's version and the tool versions the installers pin
+  (`sk.py doctor` reads it from the latest release to tell the researcher about updates);
+- dist/synesis-plugin.zip: a copy of synesis-plugin-<version>.zip, when tools/build_dist.py ran first.
 """
 import json
 import re
@@ -68,11 +70,21 @@ def build_cmd() -> Path:
     return out
 
 
+def copy_plugin(info: dict) -> list:
+    """synesis-plugin.zip: fixed-name copy of the versioned plugin zip, if build_dist made it."""
+    src = DIST / f"synesis-plugin-{info['version']}.zip"
+    if not src.exists():
+        return []
+    out = DIST / "synesis-plugin.zip"
+    out.write_bytes(src.read_bytes())
+    return [out]
+
+
 def main() -> None:
     DIST.mkdir(exist_ok=True)
     info = version_info()
     (DIST / "version.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
-    for p in (build_zip(info), build_cmd(), DIST / "version.json"):
+    for p in [build_zip(info), build_cmd(), DIST / "version.json", *copy_plugin(info)]:
         print(f"{p.relative_to(ROOT)}  {p.stat().st_size:,} bytes")
 
 

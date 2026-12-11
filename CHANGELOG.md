@@ -41,8 +41,15 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the computer, or a cloud provider set in OpenCode) and a desktop shortcut. Running it again
   updates; existing OpenCode settings are never overwritten, and a changed agent or command is kept
   in `backup\`. The agent opens in the computer's language until the researcher writes.
-- `tools/build_kit.py` builds `dist/synesis-kit-opencode.zip`, `dist/instalar-synesis-windows.cmd`
-  and `dist/version.json`, with fixed names.
+- `tools/build_kit.py` builds `dist/synesis-kit-opencode.zip`, `dist/instalar-synesis-windows.cmd`,
+  `dist/version.json` and `dist/synesis-plugin.zip`, with fixed names. Each release attaches them
+  next to `synesis-plugin-<version>.zip`, so `releases/latest/download/<name>` always serves the
+  newest release (the address the site's buttons will use).
+- `sk.py doctor` prints the skill's version and asks GitHub for the latest release's
+  `version.json`: when a newer version exists it says `UPDATE AVAILABLE` and how to update in
+  Claude Code and in OpenCode. One HTTPS request, nothing of the researcher's sent, 3-second limit,
+  silent offline; off with `SYNESIS_SKILL_NO_UPDATE_CHECK=1` (README and PRIVACY.md updated).
+  The skill's version now lives in `sklib.__version__`, kept equal to `plugin.json` by a test.
 
 ### Fixed
 

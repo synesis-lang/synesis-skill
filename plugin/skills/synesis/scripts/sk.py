@@ -92,6 +92,17 @@ def cmd_doctor(_: argparse.Namespace) -> int:
             print(f"{pkg:<15} NOT INSTALLED")
     for exe in ("uv", "synesis", "synesis-coder", "synesis-help"):
         print(f"{exe + ' (PATH)':<15} {shutil.which(exe) or 'not on PATH'}")
+    from sklib.update import status
+    st = status()
+    print(f"{'skill':<15} {st['installed']}")
+    if st["state"] == "update_available":
+        print(f"{'latest':<15} {st['latest']}  UPDATE AVAILABLE")
+        print("  Claude Code: update the plugin in /plugin (Claude Desktop: Customize > Plugins)")
+        print("  OpenCode:    run the Synesis installer again (instalar-synesis-windows.cmd)")
+    elif st["state"] == "current":
+        print(f"{'latest':<15} {st['latest']}  (up to date)")
+    else:
+        print(f"{'latest':<15} unknown (offline, or check turned off)")
     return 0
 
 

@@ -142,7 +142,9 @@ Windows: `powershell -ExecutionPolicy ByPass -File SKILL_DIR/scripts/install.ps1
 macOS/Linux: `sh SKILL_DIR/scripts/install.sh` (add `--with-graph` only if asked).
 Read the report: versions must match (`synesis-coder --version` core = synesis);
 the smoke test must say `ok`. In this terminal, call tools through the `bin`
-path in the report; new terminals have them on PATH. Then run `PY sk.py doctor`.
+path in the report; new terminals have them on PATH. Then run `PY sk.py doctor`. When it says
+`UPDATE AVAILABLE`, tell the researcher in one sentence and how to update in this agent (the
+lines it prints); continue with the installed version unless they want to update first.
 
 ## 1b. First session of a project: receive the sources
 

@@ -101,6 +101,7 @@ A complete, small starter project with fictitious sources is in
 | `sk.py view` | when files change | writes `view/index.html` in your project; local only, no network |
 | `sk.py review` | when you review a sample | writes `review/index.html` and the sample in `runs/audit/`; your answers stay in your browser until you export them; local only, no network |
 | `sk.py size` | when a project is opened | counts the blocks of the project files; prints counts only; no network |
+| `sk.py doctor` asks whether a newer version of the plugin exists | after installation, when the assistant checks the tools | one HTTPS request for the public file `version.json` of the latest release on GitHub; nothing of yours is sent; 3-second limit; turn it off with `SYNESIS_SKILL_NO_UPDATE_CHECK=1` |
 | **api** backend: `synesis-coder` calls the model set in the project `.env` | coding, only if you chose it and typed a key | the provider you chose (Anthropic, OpenRouter…) receives the source texts and bills you |
 | **handoff** backend: requests are answered by your own Claude session | coding, default for subscribers | Anthropic, as in any use of Claude Code |
 | Claude reads sources, annotations, the dashboard or the view | confidentiality **modality A** only | Anthropic, as in any use of Claude Code |
