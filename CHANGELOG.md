@@ -7,6 +7,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-11
+
 ### Fixed
 
 - The **Synesis** shortcut (`sk.py desktop`) did not hand graph secrets to OpenCode when its

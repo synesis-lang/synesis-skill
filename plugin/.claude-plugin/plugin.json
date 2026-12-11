@@ -1,7 +1,7 @@
 {
   "name": "synesis",
   "displayName": "Synesis for researchers",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Run qualitative research projects in the Synesis language: install the tools, design templates with guidelines, code sources with synesis-coder (API or your own Claude session), validate, anchor quotations, read the project in a friendly view (large projects in breadth and depth), review a sample of annotations as a team, and see the results offline.",
   "author": {
     "name": "Synesis Language Organization",
