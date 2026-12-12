@@ -1,11 +1,13 @@
 # synesis-skill: the Synesis assistant
 
-[Synesis](https://synesis-lang.org) is a language for qualitative research projects. This skill is
-its **assistant**: it helps a researcher write and use a project in Synesis. It installs the tools,
-designs a template where every field has guidelines, codes interviews, documents and abstracts with
-`synesis-coder`, validates the project, checks that every excerpt exists in its source, and builds
-offline pages to read, review and navigate the project. The researcher decides; the assistant
-conducts; `synesis-coder` codes; `synesis` validates.
+[Synesis](https://synesis-lang.org) is an open declarative language for knowledge produced by people or by AI: you declare your project's rules, and the compiler checks every representation against them and produces traceable structures for analysis, graphs and AI applications.
+
+This repository is its **assistant**. You say what you want to study, in your own language; the
+assistant installs the tools, designs with you a template where every field has guidelines, codes
+interviews, documents and abstracts with `synesis-coder`, validates the project, checks that every
+excerpt exists in its source, and builds offline pages to read, review and navigate the result.
+You decide; the assistant conducts; `synesis-coder` codes; `synesis` validates. Nothing happens
+without your approval.
 
 **The same skill runs in two desktop apps.** Pick the one that suits you:
 
@@ -122,6 +124,23 @@ the versioned plugin zip and the fixed-name files the links above use
 
 Not established: handoff versus API with the same model, evaluation with researchers, real runs of
 the installers on macOS and Linux.
+
+## Synesis ecosystem
+
+| Module | Role | Repository |
+|---|---|---|
+| Compiler | Validates a project against its template and exports the knowledge | [synesis](https://github.com/synesis-lang/synesis) |
+| Coder | Method-guided AI extraction; agents drive it over MCP | [synesis-coder](https://github.com/synesis-lang/synesis-coder) |
+| **Skill** ← you are here | The assistant: teaches the language and runs a project with you, in Claude or OpenCode | [synesis-skill](https://github.com/synesis-lang/synesis-skill) |
+| Graph | Materializes the knowledge in graph databases for queries, metrics and AI agents | [synesis-graph](https://github.com/synesis-lang/synesis-graph) |
+| Explorer | VS Code extension: editing, validation, conceptual navigation, relation views | [synesis-vscode](https://github.com/synesis-lang/synesis-vscode) |
+| LSP | Language server: the compiler's diagnostics in any editor | [synesis-lsp](https://github.com/synesis-lang/synesis-lsp) |
+| Help | Offline language reference for people and agents | [synesis-help](https://github.com/synesis-lang/synesis-help) |
+| Zotero | Sources, highlights and notes enter the project | [zotero-synesis-export](https://github.com/synesis-lang/zotero-synesis-export) |
+
+Website: [synesis-lang.org](https://synesis-lang.org) · Documentation: [English](https://synesis-lang.org/en/) · [Português](https://synesis-lang.org/pt/) · Examples: [case-studies](https://github.com/synesis-lang/case-studies)
+
+---
 
 ## License
 
