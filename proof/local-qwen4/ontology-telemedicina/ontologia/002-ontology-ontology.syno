@@ -1,0 +1,14 @@
+ONTOLOGY letramento_digital
+    definicao: Capacidade do indivíduo de operar recursos tecnológicos (aplicativos, plataformas de vídeo, dispositivos digitais) necessária para acessar e utilizar serviços de saúde remotos. Não se aplica a restrições de infraestrutura como ausência de internet ou sinal, que constituem barreiras materiais distintas.
+    grupo: barreiras_tecnologicas
+END ONTOLOGY
+
+ONTOLOGY renovacao_de_receita
+    definicao: Prática de obter nova validade de medicação já prescrita sem necessidade de avaliação presencial. Aplica-se quando o entrevistado menciona especificamente a renovação de receitas ou medicamentos de uso contínuo como demanda que poderia ser atendida por atendimento remoto.
+    grupo: telemedicina
+END ONTOLOGY
+
+ONTOLOGY sinal_de_celular
+    definicao: Condição de cobertura de rede telefônica disponível ou insuficiente em um determinado local, capaz de impedir ou dificultar a comunicação remota. Aplica-se quando o entrevistado descreve a ausência, a instabilidade ou a dependência de localização para obter sinal, como fator que condiciona o uso de consultas por vídeo ou outros meios digitais. Não se aplica a problemas de equipamento, plano contratado ou falhas do aplicativo, que devem ser codificados em conceitos distintos.
+    grupo: acesso_tecnologico
+END ONTOLOGY

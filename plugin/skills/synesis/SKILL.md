@@ -53,7 +53,7 @@ reading files.
   Exception: if **your own model** and the coder's model both run on machines the researcher
   controls (for example OpenCode with llama.cpp or Ollama on their computer or lab server),
   you may take part in C. The researcher confirms where each model runs; you do not infer it
-  (`references/confidentiality.md`).
+  (`references/confidentiality.md`); `sk.py where` shows them both settings.
 
 ## 0a. Usage profile (ask once, record it)
 
@@ -256,6 +256,16 @@ One run per source, **one at a time**, accepting each before starting the next
   researcher, never in the chat) or local (llama.cpp, Ollama: no key; add `--concurrent 1` when
   one GPU serves the model). Run a 2-3 source pilot first and report the cost or the time.
   The only backend outside Claude Code.
+- **Before the pilot, say where the texts go.** Run `PY sk.py where project.synp`: it shows the
+  assistant's model (what you read in the conversation) and the coder's model (what receives the
+  sources), with where each setting came from, and never a key. Tell the researcher both in plain
+  words; they are separate settings, and a local model in the agent does not make the coder local.
+  The project `.env` wins over variables inherited from the computer (pass the same `--env-file`
+  you will give `sk.py code`). If a line says "not confirmed", say so and ask the researcher to
+  check the model chosen in OpenCode; never call a destination local without an address that shows
+  it. For a lab server or Ollama,
+  run `PY sk.py check-model URL --model M` once: it checks tool calls (the assistant) and JSON
+  answers (the coder) with fictitious content.
 - **handoff** (Claude Code only; default for subscribers, modality A only): the run stops with
   `pending` requests. Answer each `runs/<id>/requests/<rid>.md` with a fresh
   subagent that reads only that file and writes only `responses/<rid>.txt`
@@ -266,6 +276,12 @@ One run per source, **one at a time**, accepting each before starting the next
   used so far (cards and examples built from the accepted annotations). Accepting each source
   before the next one improves the examples, and the researcher's corrections in the `.syn`
   files reach the next run by themselves. Details and the switch: `references/coder.md`.
+- **Ontology topics, right after the ontology run.** The first run sees no topics: each concept
+  is asked on its own and invents its theme, so near-synonyms appear. Run `PY sk.py topics
+  project.synp`, show the researcher the topics and their concepts (or the **Navigate** tab of the
+  view), and propose merges of near-synonyms in one line each. Merge only what they approve:
+  `PY sk.py topics project.synp --merge OLD NEW --note "<why>"` (rewrites only those TOPIC lines and
+  records the decision). Later runs offer the existing topics to the model, so the tidy list holds.
 - **`--verify`** (abstract + api, experimental): triage, critic and repair of suspect ITEMs;
   report the critic's cost (`references/coder.md`).
 

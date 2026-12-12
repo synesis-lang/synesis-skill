@@ -1,0 +1,40 @@
+ONTOLOGY acesso_a_internet
+    definicao: Condição de infraestrutura que permite a conexão digital necessária para a realização de atendimento remoto. Aplica-se quando a fonte menciona disponibilidade, qualidade ou ausência de conexão como fator que viabiliza ou impede o uso de consulta por vídeo. Não se aplica a menções genéricas a tecnologia ou equipamentos sem referência específica à conectividade.
+    grupo: infraestrutura_tecnologica
+END ONTOLOGY
+
+ONTOLOGY apoio_no_posto
+    definicao: Condição de contar com orientação presencial em uma unidade de saúde para aprender a utilizar recursos digitais, incluindo o acesso a equipamentos e conexão adequados. Não se aplica a suporte remoto ou autônomo; requer a presença de um mediador no espaço físico da unidade.
+    grupo: facilitadores_de_telemedicina
+END ONTOLOGY
+
+ONTOLOGY atendimento_presencial
+    definicao: Modalidade de consulta médica em que o paciente e o profissional estão fisicamente no mesmo espaço, com contato direto e possibilidade de exame corporal. Aplicar quando a fonte descreve ou compara a consulta tradicional no posto ou unidade de saúde, seja como preferência, hábito ou alternativa à consulta à distância. Não aplicar quando a referência for apenas ao local (posto de saúde) sem contraposição com o atendimento remoto.
+    grupo: modalidade_de_atendimento
+END ONTOLOGY
+
+ONTOLOGY confianca_no_atendimento
+    definicao: Percepção de segurança e credibilidade no atendimento médico, vinculada à capacidade de verificar fisicamente o estado do paciente e ao vínculo interpessoal com a equipe de saúde. Aplicar quando a fonte expressa desconfiança ou ceticismo quanto à qualidade do atendimento remoto, ou quando descreve a confiança como fator que favorece o atendimento presencial. Não aplicar quando a fonte se refere apenas a preferência de costume sem implicação de credibilidade no atendimento.
+    grupo: relacao_paciente_profissional
+END ONTOLOGY
+
+ONTOLOGY consulta_por_video
+    definicao: Modalidade de atendimento clínico em que médico e paciente se comunicam por meio de dispositivo com câmera e conexão à internet, sem presença física mútua. Aplica-se quando a fonte descreve ou menciona explicitamente a consulta a distância por vídeo; não se aplica a contato apenas telefônico ou a mensagens escritas.
+    grupo: telemedicina
+END ONTOLOGY
+
+ONTOLOGY deslocamento_ate_a_cidade
+    definicao: Trajeto que o paciente ou familiar percorre fisicamente para chegar até a unidade de saúde ou cidade onde o atendimento presencial é oferecido. Aplica-se quando a fonte menciona o custo, a duração ou o esforço do transporte como fator que pesa na decisão de buscar ou não atendimento presencial, ou que a consulta remota reduziria. Não se aplica a menções genéricas a distância sem referência ao trajeto concreto.
+    grupo: acesso_a_servicos_de_saude
+END ONTOLOGY
+
+ONTOLOGY exame_fisico
+    definicao: Ato de contato físico direto entre profissional e paciente durante a consulta, incluindo palpação, ausculta e inspeção corporal. Aplicar quando a fonte menciona a realização ou a ausência de toque, palpação ou exame corporal como elemento do atendimento. Não aplicar quando a fonte se refere apenas a exames complementares (laboratoriais ou de imagem) ou a procedimentos que não envolvem contato corporal direto.
+    grupo: modalidade_de_atendimento
+END ONTOLOGY
+
+ONTOLOGY instabilidade_da_conexao
+    definicao: Condição de conectividade de rede que se apresenta de forma irregular, com quedas, congelamento ou interrupção do fluxo de dados durante a comunicação. Aplica-se quando a instabilidade é atribuída à infraestrutura de rede (sinal, internet) como fator que compromete ou impede a realização da consulta remota. Não se aplica a falhas de equipamento isoladas ou a problemas de software não relacionados à rede.
+    grupo: barreiras_tecnicas_ao_acesso
+END ONTOLOGY
+

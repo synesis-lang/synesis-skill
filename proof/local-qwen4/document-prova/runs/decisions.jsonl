@@ -1,0 +1,4 @@
+{"date": "2026-12-11", "note": "portuguese brasileiro; prosa, guidelines e saida do coder nesse idioma", "project_state": "ead0cb78ea67f6c942ae0e2678ee69ea64bbb2aaca3ad7463bde54bfad8c3594", "type": "project_language"}
+{"date": "2026-12-11", "note": "didactic; researcher asked for it (host hint was vscode/orchestrator)", "project_state": "ead0cb78ea67f6c942ae0e2678ee69ea64bbb2aaca3ad7463bde54bfad8c3594", "type": "profile"}
+{"date": "2026-12-11", "note": "A cloud; coder uses API (local llama.cpp via .env); no handoff", "project_state": "ead0cb78ea67f6c942ae0e2678ee69ea64bbb2aaca3ad7463bde54bfad8c3594", "type": "modality"}
+{"date": "2026-12-11", "files": {"anotacoes/ent01.syn": "dd49a49d6f8dd61f25c79366cac005e7a8b032a5ddabcaf4287ac5ab55178237"}, "note": "accepted run 001-document-ent01", "project_state": "0e5ea7ce3a99121bc9b53baea9b6ee35ab125eb9bc0607d9fb981505925a3b96", "run": "001-document-ent01", "type": "accept_run"}

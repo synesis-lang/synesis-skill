@@ -1,0 +1,48 @@
+{
+  "accepted_files": {
+    "ontologia/001-ontology-ontology.syno": "d46b29da30165b88c2efcd0238c2eadb8605db4e20543f7d7dc25abbd8f11346"
+  },
+  "accepted_on": "2026-12-11",
+  "backend": "api",
+  "client_injection": "parameter",
+  "codebook": {
+    "available": true,
+    "max_cards": 200,
+    "on": true,
+    "setting": null
+  },
+  "created_on": "2026-12-11",
+  "id": "001-ontology-ontology",
+  "inputs": {},
+  "kind": "synesis-skill/run",
+  "mode": "ontology",
+  "model": "openai:Qwen4-35B-A3B-Ora",
+  "output_language": "Brazilian Portuguese",
+  "outputs": {
+    "output/ontology.syno": "d46b29da30165b88c2efcd0238c2eadb8605db4e20543f7d7dc25abbd8f11346"
+  },
+  "passes": 1,
+  "project_files_before": {
+    "anotacoes/entrevista_dona_maria.syn": "fd5499201255618f6f9a2633617353f8b88da18a36d5e2d761359fd07b97d724",
+    "anotacoes/entrevista_dra_ana.syn": "ee00dd5c5f97f0bae2733d276be9bfb0b393aa12d214659baaad862fc4c5dd4e",
+    "anotacoes/entrevista_sr_joao.syn": "fdb415cc64c34104c94e14de3f8fe049575c5ad9fa053a4e2db3004b307e953d",
+    "fontes/entrevista_dona_maria.txt": "cc78cc204b9c7283c8d78b95c9e1189a5b592ae22faab2d7a835a6c7b6e5d84d",
+    "fontes/entrevista_dra_ana.txt": "951a58c1f5ac7f560df6f268d5a9b7e9c721040c8b8824e95345b5933f39890b",
+    "fontes/entrevista_sr_joao.txt": "aca10b2f41029a32284413e1eaefd68520476512b22d907fe2610b745df3fa54",
+    "referencias.bib": "45fafa16aa2cf68c3fb62a88e947901f9fdfcd4424c091f9bb963d66d9220d68",
+    "telemedicina.synp": "c288dc5eb28409cdd2c05dca584ff292a94045b2ad675343a79b18c2b82b525e",
+    "template.synt": "b0b6bb8cfc79d950da94b602404217b5f5c271907211b1cfb10db6a777d804ca"
+  },
+  "project_state_before": "00c8a1398135196481903f1b6a6c458abdec0a013f3962f4b9fefa92bd01259b",
+  "protocol": "synesis-skill/1",
+  "requests_answered": 11,
+  "settings_from": ".env (project)",
+  "status": "accepted",
+  "target": "ontology",
+  "unused_responses": [],
+  "verify": false,
+  "versions": {
+    "synesis": "0.17.0",
+    "synesis-coder": "0.16.0"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "run_id": "20261211T173420923857Z-document",
+  "mode": "document",
+  "project": "D:\\GitHub\\synesis-planning\\synesis-skill\\teste_opencode_qwen4\\projeto\\prova.synp",
+  "started": "2026-12-11T17:34:20Z",
+  "tasks_expected": 1,
+  "tasks_recorded": 1,
+  "not_recorded": [],
+  "execution": {
+    "completed": 1
+  },
+  "evaluation": {
+    "structure": {
+      "accepted": 1
+    },
+    "anchoring": {
+      "not_evaluated": 1
+    },
+    "interpretation": {
+      "not_evaluated": 1
+    },
+    "coverage": {
+      "not_evaluated": 1
+    }
+  },
+  "absences": 0,
+  "pending": [],
+  "incomplete": [],
+  "run_dir": "D:\\GitHub\\synesis-planning\\synesis-skill\\teste_opencode_qwen4\\projeto\\runs\\001-document-ent01\\coder-report\\20261211T173420923857Z-document",
+  "finished": "2026-12-11T17:34:27Z"
+}

@@ -1,0 +1,36 @@
+{
+  "correction": false,
+  "id": "fa54f3aa6bf3a61cbabb8c33",
+  "kind": "json",
+  "messages": [
+    {
+      "cache": true,
+      "content": "You are an expert in qualitative analysis and domain ontology.\nGenerate the structured VALUES of a Synesis ONTOLOGY entry for an analytical code, based on the semantic context derived from the already annotated corpus.\n\nOUTPUT CONTRACT:\n- Return ONLY a JSON object with the ONTOLOGY field values\n- Provide values only — do NOT write Synesis block keywords (ONTOLOGY, END ONTOLOGY, ITEM, TYPE), field names with colons, or indentation. The system assembles the block.\n- Omit OPTIONAL fields you have no content for; include all REQUIRED fields\n\nOUTPUT LANGUAGE: All free-text values (TEXT, TOPIC) must be written in Brazilian Portuguese.\n\nPROJECT CONTEXT:\nTrês entrevistas fictícias sobre telemedicina em contexto rural: duas com moradores de comunidade rural (agricultora e comerciante) e uma com médica de família de unidade rural. O foco é o que dificulta e o que beneficia o uso da consulta remota, e como os entrevistados relacionam esses fatores.\n\nCompetency questions (what this project's structure must allow to answer):\n- Q1: Que barreiras ao uso da telemedicina os entrevistados relatam?\n- Q2: Que benefícios da telemedicina os entrevistados percebem?\n- Q3: Que relações causais entre fatores os entrevistados afirmam?\n\nONTOLOGY FIELDS (generate all REQUIRED fields; OPTIONAL only when relevant):\n\n  definicao (TEXT) [REQUIRED]:\n    Definition: Definição do conceito com critério de aplicação\n    Defina o conceito em uma ou duas frases.\n    Diga quando aplicar e, se ajudar, quando não aplicar.\n    Não use o nome do próprio conceito na definição.\n    Correto: \"Alteração duradoura na forma habitual de deslocamento. Não se aplica a uso eventual.\"\n    Errado: \"Mudança de hábito é quando o hábito muda.\"\n\n  grupo (TOPIC) [OPTIONAL]:\n    Definition: Tema amplo que reúne conceitos\n    Atribua um tema amplo que reúna vários conceitos.\n    Reutilize um tema existente sempre que possível.\n    Correto: comportamento\n    Errado: comportamento_de_quem_pedala_de_manha",
+      "role": "system"
+    },
+    {
+      "cache": false,
+      "content": "CODE: consulta_por_video\n\nCORPUS USAGE: 6 occurrence(s) across 3 distinct source(s)\n\nRELATIONS STATED BY SOURCES (evidence of use; do not copy them as field values):\n  sinal_de_celular -> RESTRINGE -> consulta_por_video\n  instabilidade_da_conexao -> RESTRINGE -> consulta_por_video\n  letramento_digital -> RESTRINGE -> consulta_por_video\n  consulta_por_video -> CAUSA -> deslocamento_ate_a_cidade\n  acesso_a_internet -> HABILITA -> consulta_por_video\n\nCO-OCCURRENCES (codes in the same ITEM): deslocamento_ate_a_cidade, instabilidade_da_conexao, acesso_a_internet, exame_fisico, letramento_digital, sinal_de_celular\n\nUSAGE EXAMPLES:\n  Example 1:\n    trecho: Na minha roça, o celular só funciona quando a gente sobe no morro. Então eu nunca consegui fazer uma consulta em casa. A tela congelava e a moça do posto desistia.\n    nota: A fonte relata falta de sinal em casa e ausência de consulta remota domiciliar; a interpretação é que a conectividade funciona como pré-condição para o uso, sendo uma barreira central.\n    cadeia: sinal_de_celular -> RESTRINGE -> consulta_por_video\n  Example 2:\n    trecho: Muitas vezes a internet da unidade cai no meio da teleconsulta e eu preciso remarcar. A infraestrutura é o nosso maior obstáculo hoje.\n    nota: A fonte relata quedas de conexão que interrompem a teleconsulta e a classifica como principal obstáculo. Interpretação: a instabilidade da conexão funciona como barreira central ao uso da consulta por vídeo na unidade.\n    codigos: consulta_por_video\n    cadeia: instabilidade_da_conexao -> RESTRINGE -> consulta_por_video\n  Example 3:\n    trecho: Mas eu reconheço: quando meu pai ficou doente, perdemos três horas de estrada para uma consulta de dez minutos. Se desse para resolver pelo telefone, teria poupado muito sofrimento.\n    nota: A fonte contrapõe o custo do deslocamento à brevidade da consulta e supõe que o atendimento remoto o evitaria. Interpretação: indica benefício percebido da telemedicina na redução do deslocamento.\n    codigos: consulta_por_video\n\nGenerate the ONTOLOGY entry for code 'consulta_por_video'.",
+      "role": "user"
+    }
+  ],
+  "schema": {
+    "additionalProperties": false,
+    "properties": {
+      "definicao": {
+        "type": "string"
+      },
+      "grupo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "definicao",
+      "grupo"
+    ],
+    "type": "object"
+  }
+}

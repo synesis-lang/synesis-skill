@@ -41,6 +41,11 @@ Commands
                                  graph database access (MCP) in OpenCode from a project's .mcpb;
                                  the fields are asked in a window, secrets go to the system's store
     desktop   [--config-dir DIR] start OpenCode Desktop with the graph secrets from the store
+    where     PROJECT [--env-file F]  where the texts go: the assistant's model and the coder's model (no secrets)
+    check-model URL [--model M]  can an OpenAI-compatible server act as assistant and coder? (fictitious tests)
+    topics    PROJECT [--merge OLD NEW [--note TEXT]]
+                                 ontology topics (TOPIC fields) and their concepts; merge two topics
+                                 the researcher decided to unite (rewrites only those TOPIC lines)
 """
 
 from __future__ import annotations
@@ -457,6 +462,43 @@ def cmd_graph(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_where(a: argparse.Namespace) -> int:
+    from sklib import where
+    print(where.report(_p(a.project), _p(a.env_file) if a.env_file else None))
+    return 0
+
+
+def cmd_check_model(a: argparse.Namespace) -> int:
+    from sklib import model_check
+    results = model_check.run(a.url, a.model, timeout=a.timeout)
+    for name, ok, detail in results:
+        print(f"{'PASS' if ok else 'FAIL'}  {name:<7} {detail}")
+    s = model_check.summary(results)
+    print("ready for the assistant and the coder" if s["ok"] else "not ready: " + ", ".join(s["failed"]))
+    return 0 if s["ok"] else 1
+
+
+def cmd_topics(a: argparse.Namespace) -> int:
+    from sklib import topics
+    synp = _p(a.project)
+    if a.merge:
+        old, new = a.merge
+        changed = topics.merge(synp, old, new, note=a.note or "")
+        for rel, n in changed.items():
+            print(f"merged    {old} -> {new}  ({n} line(s) in {rel})")
+        print("recorded  manual_edit (topic merge)")
+        return 0
+    fields, data = topics.listing(synp)
+    if not fields:
+        print("the template has no TOPIC field in the ONTOLOGY scope")
+        return 0
+    for f in fields:
+        print(f"{f}: {len(data[f])} topic(s)")
+        for t, cs in data[f].items():
+            print(f"  {t:<40} {len(cs)}  {', '.join(cs)}")
+    return 0
+
+
 def cmd_desktop(a: argparse.Namespace) -> int:
     from sklib import graph
     print("started   " + graph.launch_desktop(graph.config_dir(a.config_dir)))
@@ -476,6 +518,12 @@ def main() -> int:
     s = sub.add_parser("graph"); s.add_argument("action", choices=["add", "list", "remove"])
     s.add_argument("target", nargs="?"); s.add_argument("--config-dir"); s.set_defaults(fn=cmd_graph)
     s = sub.add_parser("desktop"); s.add_argument("--config-dir"); s.set_defaults(fn=cmd_desktop)
+    s = sub.add_parser("where"); s.add_argument("project"); s.add_argument("--env-file")
+    s.set_defaults(fn=cmd_where)
+    s = sub.add_parser("check-model"); s.add_argument("url"); s.add_argument("--model")
+    s.add_argument("--timeout", type=float, default=120); s.set_defaults(fn=cmd_check_model)
+    s = sub.add_parser("topics"); s.add_argument("project"); s.add_argument("--merge", nargs=2, metavar=("OLD", "NEW"))
+    s.add_argument("--note"); s.set_defaults(fn=cmd_topics)
     for name, fn in (("check", cmd_check), ("runs", cmd_runs)):
         s = sub.add_parser(name)
         s.add_argument("project")
