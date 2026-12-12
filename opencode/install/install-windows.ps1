@@ -27,6 +27,14 @@ $Report = [ordered]@{}
 
 function Write-Step($n, $text) { Write-Host ""; Write-Host "[$n/5] $text" -ForegroundColor Cyan }
 function Write-Text($path, $text) { [System.IO.File]::WriteAllText($path, $text, $Utf8) }
+function Get-SynesisPython($window) {
+    # The Python of the Synesis tools (uv tool environment); "" when the tools are not installed.
+    $uvCmd = Get-Command uv -ErrorAction SilentlyContinue
+    if (-not $uvCmd) { return "" }
+    $exe = if ($window) { "pythonw.exe" } else { "python.exe" }
+    $p = Join-Path ((& $uvCmd.Source tool dir).Trim()) "synesis\Scripts\$exe"
+    if (Test-Path $p) { return $p } else { return "" }
+}
 
 # ------------------------------------------------------------------ 1. OpenCode Desktop
 Write-Step 1 "OpenCode Desktop"
@@ -122,6 +130,11 @@ if ($SkipTools) {
 Write-Step 4 "AI model"
 $configFile = Join-Path $ConfigDir "opencode.jsonc"
 $hasConfig = (Test-Path $configFile) -or (Test-Path (Join-Path $ConfigDir "opencode.json"))
+# Settings this kit wrote and whose model line is still empty (for example, the server did not answer
+# the first time): a new run completes them. Settings written by the researcher are never changed.
+$marker = "  // SYNESIS-MODEL: the installer writes the chosen model in place of this line.`n"
+$ownIncomplete = (Test-Path $configFile) -and ((Get-Content $configFile -Raw) -replace "\r\n", "`n").Contains($marker)
+$userConfig = $hasConfig -and -not $ownIncomplete
 
 function Get-ServerModels($base) {
     $base = $base.TrimEnd("/") -replace "/v1$", ""
@@ -131,9 +144,9 @@ function Get-ServerModels($base) {
     } catch { return @() }
 }
 
-if ($Model -eq "keep" -or ($hasConfig -and $Model -eq "ask")) {
-    $Report["model"] = if ($hasConfig) { "kept: $configFile already exists (change models in OpenCode)" } else { "not set" }
-    if ($hasConfig) { Write-Host "Your OpenCode settings already exist; the model stays as it is." }
+if ($Model -eq "keep" -or ($userConfig -and $Model -eq "ask")) {
+    $Report["model"] = if ($userConfig) { "kept: $configFile already exists (change models in OpenCode)" } else { "not set" }
+    if ($userConfig) { Write-Host "Your OpenCode settings already exist; the model stays as it is." }
 } else {
     if ($Model -eq "ask") {
         Write-Host "Which AI model will the assistant use?"
@@ -173,13 +186,22 @@ if ($Model -eq "keep" -or ($hasConfig -and $Model -eq "ask")) {
   "model": "$name/$pick",
 "@
             $Report["model"] = "$name/$pick at $base"
+            # Listing models only shows the server is up: check tool calls (assistant) and JSON (coder).
+            $py = Get-SynesisPython $false
+            $skpy = Join-Path $ConfigDir "skills\synesis\scripts\sk.py"
+            if ($py -and (Test-Path $skpy)) {
+                Write-Host "Checking that this model can work as the assistant and as the coder..."
+                & $py $skpy check-model $base --model $pick
+                $Report["model_check"] = if ($LASTEXITCODE -eq 0) { "passed (tool calls and JSON answers)" } else { "FAILED: see the lines above; the assistant may not work with this model" }
+            }
         }
     } else {
         $Report["model"] = "cloud: in OpenCode, open Settings > Providers and sign in or paste the key there"
     }
-    if (-not $hasConfig) {
-        $marker = "  // SYNESIS-MODEL: the installer writes the chosen model in place of this line.`n"
-        $text = $template -replace "\r\n", "`n"
+    if (-not $hasConfig -or $ownIncomplete) {
+        # A new file comes from the kit's template; an incomplete one of ours keeps what it has.
+        $text = if ($ownIncomplete) { Get-Content $configFile -Raw } else { $template }
+        $text = $text -replace "\r\n", "`n"
         if ($block) { $text = $text.Replace($marker, $block.Replace("`r`n", "`n") + "`n") }
         Write-Text $configFile $text
         $Report["settings"] = $configFile
@@ -196,9 +218,7 @@ if ((Test-Path $DesktopExe) -and $ShortcutDir) {
     $lnk = $ws.CreateShortcut((Join-Path $ShortcutDir "Synesis.lnk"))
     # Through "sk.py desktop" (no console window), so graph secrets reach OpenCode from the
     # system's credential store; straight to OpenCode if the Synesis tools are not there.
-    $pythonw = ""
-    $uvCmd = Get-Command uv -ErrorAction SilentlyContinue
-    if ($uvCmd) { $pythonw = Join-Path ((& $uvCmd.Source tool dir).Trim()) "synesis\Scripts\pythonw.exe" }
+    $pythonw = Get-SynesisPython $true
     $skpy = Join-Path $ConfigDir "skills\synesis\scripts\sk.py"
     if ($pythonw -and (Test-Path $pythonw) -and (Test-Path $skpy)) {
         $lnk.TargetPath = $pythonw

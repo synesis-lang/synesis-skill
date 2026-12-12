@@ -53,7 +53,7 @@ reading files.
   Exception: if **your own model** and the coder's model both run on machines the researcher
   controls (for example OpenCode with llama.cpp or Ollama on their computer or lab server),
   you may take part in C. The researcher confirms where each model runs; you do not infer it
-  (`references/confidentiality.md`).
+  (`references/confidentiality.md`); `sk.py where` shows them both settings.
 
 ## 0a. Usage profile (ask once, record it)
 
@@ -256,6 +256,13 @@ One run per source, **one at a time**, accepting each before starting the next
   researcher, never in the chat) or local (llama.cpp, Ollama: no key; add `--concurrent 1` when
   one GPU serves the model). Run a 2-3 source pilot first and report the cost or the time.
   The only backend outside Claude Code.
+- **Before the pilot, say where the texts go.** Run `PY sk.py where project.synp`: it shows the
+  assistant's model (what you read in the conversation) and the coder's model (what receives the
+  sources), with where each setting came from, and never a key. Tell the researcher both in plain
+  words; they are separate settings, and a local model in the agent does not make the coder local.
+  The project `.env` wins over variables inherited from the computer. For a lab server or Ollama,
+  run `PY sk.py check-model URL --model M` once: it checks tool calls (the assistant) and JSON
+  answers (the coder) with fictitious content.
 - **handoff** (Claude Code only; default for subscribers, modality A only): the run stops with
   `pending` requests. Answer each `runs/<id>/requests/<rid>.md` with a fresh
   subagent that reads only that file and writes only `responses/<rid>.txt`

@@ -1,0 +1,1 @@
+{"definicao": "Modalidade de atendimento clínico em que médico e paciente se comunicam por meio de dispositivo com câmera e conexão à internet, sem presença física mútua. Aplica-se quando a fonte descreve ou menciona explicitamente a consulta a distância por vídeo; não se aplica a contato apenas telefônico ou a mensagens escritas.", "grupo": "telemedicina"}

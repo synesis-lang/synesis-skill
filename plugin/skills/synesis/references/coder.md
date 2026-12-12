@@ -38,6 +38,12 @@ A **local** model works the same way through its OpenAI-compatible server; no ke
     SYNESIS_CODER_MODEL=<model name the server reports>
     SYNESIS_CODER_REASONING_EFFORT=none             # reasoning models: faster, steadier JSON
 
+`none` is the value the llama.cpp server documents for turning reasoning off; a model's own
+template may name it differently (Qwen4's native template says `off`), so note the engine when you
+record a setting. The project `.env` (and `--env-file`) wins over variables inherited from the
+computer, for the names it declares; `sk.py code` prints which inherited names it replaced (never
+the values), and `sk.py where` shows the effective destination before a run.
+
 Pass `--concurrent 1` to `sk.py code` when one GPU serves the model (the default 3 makes
 the calls wait for each other). Report the time of the pilot instead of a cost.
 This is the only backend in agents other than Claude Code.

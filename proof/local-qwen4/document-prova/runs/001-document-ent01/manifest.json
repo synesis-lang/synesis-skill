@@ -1,0 +1,63 @@
+{
+  "accepted_files": {
+    "anotacoes/ent01.syn": "dd49a49d6f8dd61f25c79366cac005e7a8b032a5ddabcaf4287ac5ab55178237"
+  },
+  "accepted_on": "2026-12-11",
+  "backend": "api",
+  "client_injection": "parameter",
+  "codebook": {
+    "available": true,
+    "max_cards": 200,
+    "on": true,
+    "setting": null
+  },
+  "coder_report": {
+    "absences": 0,
+    "incomplete": [],
+    "not_recorded": [],
+    "pending": [],
+    "run_dir": "D:\\GitHub\\synesis-planning\\synesis-skill\\teste_opencode_qwen4\\projeto\\runs\\001-document-ent01\\coder-report\\20261211T173420923857Z-document",
+    "run_id": "20261211T173420923857Z-document",
+    "tasks_expected": 1,
+    "tasks_recorded": 1,
+    "usage": null
+  },
+  "created_on": "2026-12-11",
+  "id": "001-document-ent01",
+  "inputs": {
+    "ent01": {
+      "kind": "document_text",
+      "path": "inputs/ent01.text.txt",
+      "raw": "inputs/ent01.txt",
+      "sha256": "83296fa61ceb6056cd62bd073cc417970b02594c77997fc4c4c45d777b52ce42",
+      "source": "fontes/ent01.txt"
+    }
+  },
+  "kind": "synesis-skill/run",
+  "mode": "document",
+  "model": "openai:Qwen4-35B-A3B-Ora",
+  "output_language": "Brazilian Portuguese",
+  "outputs": {
+    "output/ent01.syn": "dd49a49d6f8dd61f25c79366cac005e7a8b032a5ddabcaf4287ac5ab55178237"
+  },
+  "passes": 1,
+  "project_files_before": {
+    "fontes/ent01.txt": "83296fa61ceb6056cd62bd073cc417970b02594c77997fc4c4c45d777b52ce42",
+    "fontes/ent02.txt": "7e1360874e338911e889ae262e8518644806ac66732a31855fb87dd30ea37bb1",
+    "prova.synp": "d46eaa589aca4f310899c0849d59b1cf604fc2e51524c37eeccb8c0c51c62358",
+    "referencias.bib": "97857f7b07de05b47eeedc67ab8fdacd609b3d72d0c726c1094c5ddd49107b54",
+    "template.synt": "36439b7f1ce7d805b939a65940e46dd13a5af5a4692a4c210b77eedf44885cff"
+  },
+  "project_state_before": "ead0cb78ea67f6c942ae0e2678ee69ea64bbb2aaca3ad7463bde54bfad8c3594",
+  "protocol": "synesis-skill/1",
+  "requests_answered": 2,
+  "settings_from": ".env (project)",
+  "status": "accepted",
+  "target": "ent01",
+  "unused_responses": [],
+  "verify": false,
+  "versions": {
+    "synesis": "0.17.0",
+    "synesis-coder": "0.16.0"
+  }
+}

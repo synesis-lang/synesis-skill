@@ -16,6 +16,7 @@ import importlib.metadata as _md
 import os
 import re
 import shutil
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -118,16 +119,35 @@ def _prepare_inputs(synp: Path, run_dir: Path, mode: str, target: str,
     return inputs
 
 
+def _load_declared(path: Path) -> List[str]:
+    """Load a settings file the researcher chose for this project, over inherited variables.
+
+    The project's `.env` (or `--env-file`) says where the sources go. A variable inherited from the
+    computer (for example a cloud backend set for another project) must not silently win over it:
+    that would send the sources somewhere the researcher did not choose for this project. Returns
+    the names (never the values) of the inherited settings it replaced."""
+    from dotenv import dotenv_values, load_dotenv
+
+    declared = {k: v for k, v in dotenv_values(path).items() if v is not None}
+    replaced = sorted(k for k, v in declared.items() if k in os.environ and os.environ[k] != v)
+    load_dotenv(path, override=True)
+    if replaced:
+        print(f"note: the project settings replaced {len(replaced)} inherited setting(s) for this run: "
+              + ", ".join(replaced), file=sys.stderr)
+    return replaced
+
+
 def _load_env(synp: Path, env_file: Optional[Path]) -> Optional[str]:
-    """Load the coder settings the same way the CLI does, plus an explicit file."""
+    """Load the coder settings: an explicit file, else the project's `.env` (both win over inherited
+    variables), else a `.env` found from the working directory (inherited variables win)."""
     from dotenv import find_dotenv, load_dotenv
 
     if env_file is not None:
-        load_dotenv(env_file, override=False)
+        _load_declared(env_file)
         return "explicit file (--env-file)"  # the path itself stays out of the shared record
     local = Path(synp).resolve().parent / ".env"
     if local.exists():
-        load_dotenv(local, override=False)
+        _load_declared(local)
         return ".env (project)"
     found = find_dotenv(usecwd=True)
     if found:

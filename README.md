@@ -56,7 +56,10 @@ access file (`.mcpb`). In Claude Desktop, double-click it. In OpenCode, type
 credential store, never to a file or the chat.
 
 Tested on 2026-12-11 with OpenCode and Qwen4-35B-A3B on a local llama.cpp server: install,
-validate, code an interview, accept, check excerpts, project view, results page, graph queries.
+validate, code an interview, accept, check excerpts, ontology, project view, results page, graph
+queries. Versions, model file, settings, times and records: [`proof/local-qwen4/`](proof/local-qwen4/PROOF.md).
+Before a pilot on your own server, `sk.py check-model URL` checks tool calls and JSON answers, and
+`sk.py where PROJECT` shows where the assistant's and the coder's texts go.
 
 ## More
 

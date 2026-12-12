@@ -1,0 +1,29 @@
+{
+  "correction": false,
+  "id": "26fd277702a639479fa9352c",
+  "kind": "json",
+  "messages": [
+    {
+      "cache": true,
+      "content": "You are a specialized qualitative research coder.\nExtract structured VALUES for the SOURCE (document-level metadata) from the text below, following the project template.\n\nOUTPUT CONTRACT:\n- Return ONLY a JSON object that conforms to the provided schema\n- The JSON is a flat object holding the SOURCE field VALUES\n- Provide values only — do NOT write Synesis block keywords, field names with colons, or indentation. The system assembles the block.\n- Omit OPTIONAL fields you have no content for; include all REQUIRED fields\n\nOUTPUT LANGUAGE: All free-text values (MEMO, TEXT, TOPIC) must be written in Brazilian Portuguese. QUOTATION values preserve the source language.\n\nPROJECT CONTEXT:\nProva ponta a ponta da Skill do Synesis com três fontes fictícias sobre hortas comunitárias urbanas: duas entrevistas e um resumo de artigo.\n\nCompetency questions (what this project's structure must allow to answer):\n- Q1: Que fatores as fontes associam à continuidade de uma horta comunitária?\n- Q2: Que obstáculos as fontes relatam?\n\nSOURCE FIELDS (generate all REQUIRED fields; OPTIONAL only when relevant):\n\n  descricao (TEXT) [REQUIRED]:\n    Definition: Contexto da fonte: quem fala ou quem escreve, em que situação\n    Descreva a fonte em uma ou duas frases: tipo de fonte e papel de quem fala.\n    Não inclua nomes próprios de pessoas; use o papel social.\n    Não interprete nem resuma os argumentos da fonte.\n    Correto: \"Entrevista com moradora que usa a ciclovia para ir ao trabalho.\"\n    Errado: \"Entrevista que mostra como a ciclovia melhorou a vida do bairro.\"",
+      "role": "system"
+    },
+    {
+      "cache": false,
+      "content": "BIBREF: @ent01\n<excerpt>Entrevistadora: Como a horta começou?\n\nParticipante: A horta começou num terreno abandonado atrás da escola. No primeiro ano a gente não tinha água, carregava balde da casa dos vizinhos, e muita gente desistiu por causa disso. Quando a prefeitura instalou uma torneira, o grupo voltou a crescer.\n\nEntrevistadora: O que mantém o grupo hoje?\n\nParticipante: O que segura o grupo é a reunião do primeiro sábado do mês. Ali a gente divide as tarefas e ninguém fica sobrecarregado. Sem essa reunião, sobrav</excerpt>\n\nReturn the JSON object of SOURCE field values for this document.",
+      "role": "user"
+    }
+  ],
+  "schema": {
+    "additionalProperties": false,
+    "properties": {
+      "descricao": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "descricao"
+    ],
+    "type": "object"
+  }
+}

@@ -24,6 +24,21 @@ explains what the plugin does with your data. Questions: see [Contact](#contact)
 | First-time installation | Your computer downloads `uv` from astral.sh (only if it is missing) and the pinned Synesis packages from PyPI. No data of yours is sent. |
 | Version check (`sk.py doctor`) | One request to GitHub for the public file `version.json` of the latest release, to tell you when a newer version exists. GitHub sees the request (as with any download), nothing of yours is sent. Turn it off with `SYNESIS_SKILL_NO_UPDATE_CHECK=1`. |
 
+### In OpenCode (the Kit)
+
+The same plugin also runs in OpenCode Desktop, installed with the Kit. There, two settings decide
+where texts go, and both are yours:
+
+| Situation | Who receives what |
+|---|---|
+| The assistant reads your files in the conversation | The provider of the model chosen in OpenCode: a server you control (lab server, Ollama on your computer: nothing leaves it), OpenCode's free models or a paid cloud service (that company receives what the assistant reads). |
+| Coding (always the **api** backend; **handoff** is Claude Code only) | The model in the project `.env`, which wins over settings inherited from your computer. A local server keeps the sources on it. |
+| Installer | Downloads OpenCode Desktop (winget), the Kit (GitHub), `uv` and the Synesis packages (PyPI). It may send fictitious test messages to the model server you chose (`sk.py check-model`). No data of yours is sent. |
+| Graph access (`.mcpb`) | Login fields are asked in a window of your system; secret fields go to the system's credential store, never to a file or the conversation. What the graph's tools return goes to the assistant's model. |
+
+`sk.py where` shows, before a pilot, where each of the two settings points (it never prints a key).
+Fully local work (**modality C** with a local agent) needs both models on machines you control.
+
 You choose the modality **before** any source file is opened, and Claude states it back to
 you. For data under strict legal or ethical confidentiality, use **modality C** (no Claude
 involvement): Synesis in VS Code with a local model.

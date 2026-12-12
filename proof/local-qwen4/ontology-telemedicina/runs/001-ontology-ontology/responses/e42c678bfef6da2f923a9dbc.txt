@@ -1,0 +1,1 @@
+{"definicao": "Prática de obter nova validade de medicação já prescrita sem necessidade de avaliação presencial. Aplica-se quando o entrevistado menciona especificamente a renovação de receitas ou medicamentos de uso contínuo como demanda que poderia ser atendida por atendimento remoto.", "grupo": "telemedicina"}

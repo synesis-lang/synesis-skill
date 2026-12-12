@@ -1,0 +1,1 @@
+{"definicao": "Condição de contar com orientação presencial em uma unidade de saúde para aprender a utilizar recursos digitais, incluindo o acesso a equipamentos e conexão adequados. Não se aplica a suporte remoto ou autônomo; requer a presença de um mediador no espaço físico da unidade.", "grupo": "facilitadores_de_telemedicina"}

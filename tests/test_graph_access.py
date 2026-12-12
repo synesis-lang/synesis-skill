@@ -122,7 +122,10 @@ def test_windows_credential_store_round_trip():
     key = "SYNESIS_MCP_TEST_" + uuid.uuid4().hex[:8].upper()
     store = graph.Store()
     try:
-        store.set(key, "ação-ü-" + SECRET)
+        try:
+            store.set(key, "ação-ü-" + SECRET)
+        except OSError as exc:  # no credential store in this session (e.g. error 1312, restricted logon)
+            pytest.skip(f"Windows Credential Manager unavailable here: {exc}")
         assert store.get(key) == "ação-ü-" + SECRET
     finally:
         store.delete(key)

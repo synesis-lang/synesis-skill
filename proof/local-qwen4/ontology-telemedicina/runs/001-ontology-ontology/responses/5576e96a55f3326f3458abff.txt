@@ -1,0 +1,1 @@
+{"definicao": "Capacidade do indivíduo de operar recursos tecnológicos (aplicativos, plataformas de vídeo, dispositivos digitais) necessária para acessar e utilizar serviços de saúde remotos. Não se aplica a restrições de infraestrutura como ausência de internet ou sinal, que constituem barreiras materiais distintas.", "grupo": "barreiras_tecnologicas"}
