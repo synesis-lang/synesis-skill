@@ -41,7 +41,7 @@ Commands
                                  graph database access (MCP) in OpenCode from a project's .mcpb;
                                  the fields are asked in a window, secrets go to the system's store
     desktop   [--config-dir DIR] start OpenCode Desktop with the graph secrets from the store
-    where     PROJECT            where the texts go: the assistant's model and the coder's model (no secrets)
+    where     PROJECT [--env-file F]  where the texts go: the assistant's model and the coder's model (no secrets)
     check-model URL [--model M]  can an OpenAI-compatible server act as assistant and coder? (fictitious tests)
     topics    PROJECT [--merge OLD NEW [--note TEXT]]
                                  ontology topics (TOPIC fields) and their concepts; merge two topics
@@ -464,7 +464,7 @@ def cmd_graph(a: argparse.Namespace) -> int:
 
 def cmd_where(a: argparse.Namespace) -> int:
     from sklib import where
-    print(where.report(_p(a.project)))
+    print(where.report(_p(a.project), _p(a.env_file) if a.env_file else None))
     return 0
 
 
@@ -518,7 +518,8 @@ def main() -> int:
     s = sub.add_parser("graph"); s.add_argument("action", choices=["add", "list", "remove"])
     s.add_argument("target", nargs="?"); s.add_argument("--config-dir"); s.set_defaults(fn=cmd_graph)
     s = sub.add_parser("desktop"); s.add_argument("--config-dir"); s.set_defaults(fn=cmd_desktop)
-    s = sub.add_parser("where"); s.add_argument("project"); s.set_defaults(fn=cmd_where)
+    s = sub.add_parser("where"); s.add_argument("project"); s.add_argument("--env-file")
+    s.set_defaults(fn=cmd_where)
     s = sub.add_parser("check-model"); s.add_argument("url"); s.add_argument("--model")
     s.add_argument("--timeout", type=float, default=120); s.set_defaults(fn=cmd_check_model)
     s = sub.add_parser("topics"); s.add_argument("project"); s.add_argument("--merge", nargs=2, metavar=("OLD", "NEW"))

@@ -30,6 +30,27 @@ def _get(base: str, path: str, timeout: float) -> dict:
         return json.loads(r.read().decode("utf-8"))
 
 
+def follows(data, schema: dict) -> bool:
+    """Does `data` follow this small JSON schema (object, array, string; required; no extra keys)?
+
+    Enough for the fictitious extraction above, without a new dependency."""
+    kind = schema.get("type")
+    if kind == "object":
+        if not isinstance(data, dict):
+            return False
+        props = schema.get("properties", {})
+        if any(k not in data for k in schema.get("required", [])):
+            return False
+        if schema.get("additionalProperties") is False and set(data) - set(props):
+            return False
+        return all(follows(v, props[k]) for k, v in data.items() if k in props)
+    if kind == "array":
+        return isinstance(data, list) and all(follows(v, schema.get("items", {})) for v in data)
+    if kind == "string":
+        return isinstance(data, str)
+    return True
+
+
 def run(url: str, model: Optional[str] = None, timeout: float = 120) -> List[Tuple[str, bool, str]]:
     base = url.rstrip("/")
     base = base[:-3] if base.endswith("/v1") else base
@@ -75,7 +96,8 @@ def run(url: str, model: Optional[str] = None, timeout: float = 120) -> List[Tup
             return False, "no tool call in the answer (tool calling may need the chat template enabled)"
         fn = calls[0].get("function", {})
         args = json.loads(fn.get("arguments") or "{}")
-        ok = fn.get("name") == "read_file" and "notas_ficticias.txt" in str(args.get("path", ""))
+        ok = fn.get("name") == "read_file" and isinstance(args, dict) \
+            and str(args.get("path", "")).strip() == "notas_ficticias.txt"
         return ok, f"{fn.get('name')}({args})"
 
     def structured():
@@ -88,9 +110,7 @@ def run(url: str, model: Optional[str] = None, timeout: float = 120) -> List[Tup
             "response_format": {"type": "json_schema", "json_schema": {
                 "name": "extraction", "strict": True, "schema": schema}}}, timeout)
         data = json.loads(r["choices"][0]["message"].get("content") or "")
-        ok = isinstance(data, dict) and isinstance(data.get("trecho"), str) and isinstance(data.get("codigos"), list) \
-            and set(data) == {"trecho", "codigos"}
-        return ok, json.dumps(data, ensure_ascii=False)[:120]
+        return follows(data, schema), json.dumps(data, ensure_ascii=False)[:120]
 
     step("chat", chat)
     step("tools", tools)

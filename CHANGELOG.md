@@ -15,11 +15,18 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `sk.py where PROJECT`: where the texts go before a pilot: the assistant's model (OpenCode settings,
   or Claude in Claude Code) and the coder's effective settings, each with where it came from
   (project `.env`, inherited from the computer, not set), whether keys are set (never their values),
-  and whether the address is this computer, the local network or the internet. SKILL.md asks for it
-  before the pilot.
+  and whether the address is this computer, the local network or the internet. The coder's
+  destination follows the coder's rules: the backend first (`openai` uses `SYNESIS_CODER_API_URL`;
+  any other value, or none, the Anthropic API, and then a leftover `API_URL` is flagged as unused).
+  Addresses are shown as scheme, host and port only (no user, password, query or fragment). The
+  agent's model is reported as found in the settings (global and project files, both settings
+  shapes), with "not confirmed" when no address is found; the model picked in the session can differ.
+  `--env-file F` matches `sk.py code`. Critique or per-phase models are named, not detailed. SKILL.md
+  asks for it before the pilot.
 - `sk.py check-model URL [--model M]`: four small requests with fictitious content check that an
   OpenAI-compatible server lists the model, answers, makes a tool call (the assistant) and returns an
-  object that follows a JSON schema (the coder). `/v1/models` alone only shows the server is up. The
+  object that follows a JSON schema (the coder), checked against the schema item by item, with the
+  exact tool argument. `/v1/models` alone only shows the server is up. The
   Windows installer runs it after a lab server or Ollama is chosen and reports the result.
 - `proof/local-qwen4/`: a second, reproducible proof with a local model (OpenCode, llama.cpp
   `b13151`, Qwen4-35B-A3B `IQ3_XXS` GGUF, 64k context): coding one interview and the ontology phase
@@ -41,7 +48,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **The Windows installer recovers when the model server did not answer the first time.** It wrote
   its settings without a model and, run again, skipped the model question because a settings file
   existed. Settings the Kit wrote whose model line is still empty are now completed on the next run;
-  settings written by the researcher are still never changed.
+  settings written by the researcher are still never changed: if a model was set by hand while the
+  marker line stayed (or in an `opencode.json` next to it), the file is kept as it is.
 - The Windows Credential Manager test is skipped where the store is unavailable (error 1312 in a
   restricted logon session) instead of failing.
 

@@ -70,6 +70,8 @@ def test_project_env_wins_over_inherited_variables(tmp_path, monkeypatch, capsys
 
 class _FakeServer(BaseHTTPRequestHandler):
     tool_calls = True
+    tool_path = "notas_ficticias.txt"
+    extraction = {"trecho": "Sem água encanada", "codigos": ["sem_agua"]}
 
     def log_message(self, *args):
         pass
@@ -89,10 +91,10 @@ class _FakeServer(BaseHTTPRequestHandler):
         req = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if "tools" in req:
             msg = {"content": "", "tool_calls": [{"type": "function", "function": {
-                "name": "read_file", "arguments": json.dumps({"path": "notas_ficticias.txt"})}}]} \
+                "name": "read_file", "arguments": json.dumps({"path": self.tool_path})}}]} \
                 if self.tool_calls else {"content": "I would read it."}
         elif "response_format" in req:
-            msg = {"content": json.dumps({"trecho": "Sem água encanada", "codigos": ["sem_agua"]})}
+            msg = {"content": json.dumps(self.extraction)}
         else:
             msg = {"content": "ready"}
         self._send({"choices": [{"message": msg}]})
@@ -121,3 +123,106 @@ def test_model_check_catches_a_server_without_tool_calls(fake_server, monkeypatc
 def test_model_check_stops_when_the_model_is_not_listed(fake_server):
     results = model_check.run(fake_server, "another-model", timeout=10)
     assert len(results) == 1 and not results[0][1]
+
+
+def test_model_check_rejects_json_that_breaks_its_schema(fake_server, monkeypatch):
+    monkeypatch.setattr(_FakeServer, "extraction", {"trecho": "x", "codigos": [123]})
+    s = model_check.summary(model_check.run(fake_server, None, timeout=10))
+    assert s["failed"] == ["json"]
+
+
+def test_model_check_wants_the_exact_tool_argument(fake_server, monkeypatch):
+    monkeypatch.setattr(_FakeServer, "tool_path", "/etc/notas_ficticias.txt.bak")
+    s = model_check.summary(model_check.run(fake_server, None, timeout=10))
+    assert s["failed"] == ["tools"]
+
+
+def test_follows_small_schemas():
+    schema = {"type": "object", "additionalProperties": False, "required": ["a"],
+              "properties": {"a": {"type": "array", "items": {"type": "string"}}}}
+    assert model_check.follows({"a": ["x"]}, schema)
+    assert not model_check.follows({"a": ["x"], "b": 1}, schema)
+    assert not model_check.follows({}, schema)
+    assert not model_check.follows({"a": "x"}, schema)
+
+
+# -- where: the backend decides the coder's destination; addresses never carry credentials --------
+
+def _env_project(tmp_path: Path, env: str) -> Path:
+    synp = tmp_path / "p.synp"
+    synp.write_text("PROJECT p\nEND PROJECT\n", encoding="utf-8")
+    (tmp_path / ".env").write_text(env, encoding="utf-8")
+    return synp
+
+
+@pytest.fixture
+def clean_env(monkeypatch, tmp_path):
+    for k in list(os.environ):
+        if k.startswith(("SYNESIS_CODER_", "ANTHROPIC_", "OPENCODE_")) or k == "CLAUDECODE":
+            monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("OPENCODE_CONFIG_DIR", str(tmp_path / "oc"))
+    (tmp_path / "oc").mkdir()
+    return monkeypatch
+
+
+def test_anthropic_backend_ignores_a_local_api_url(tmp_path, clean_env):
+    synp = _env_project(tmp_path, "SYNESIS_CODER_BACKEND=anthropic\nSYNESIS_CODER_API_URL=http://localhost:8080\n")
+    c = where.coder(synp)
+    assert c["place"] == "internet" and c["ignored"] == ["SYNESIS_CODER_API_URL"]
+    text = where.report(synp)
+    assert "api.anthropic.com" in text and "does not use it" in text
+
+
+def test_no_backend_means_anthropic_and_unknown_backend_too(tmp_path, clean_env):
+    synp = _env_project(tmp_path, "SYNESIS_CODER_API_URL=http://127.0.0.1:8080\n")
+    assert where.coder(synp)["place"] == "internet"
+    synp = _env_project(tmp_path, "SYNESIS_CODER_BACKEND=ollama\nSYNESIS_CODER_API_URL=http://127.0.0.1:8080\n")
+    assert where.coder(synp)["place"] == "internet"
+
+
+def test_openai_backend_without_url_is_local_ollama(tmp_path, clean_env):
+    synp = _env_project(tmp_path, "SYNESIS_CODER_BACKEND=openai\n")
+    assert where.coder(synp)["place"] == "this computer"
+
+
+def test_a_password_in_the_address_is_never_printed(tmp_path, clean_env):
+    synp = _env_project(tmp_path, "SYNESIS_CODER_BACKEND=openai\n"
+                                  "SYNESIS_CODER_API_URL=http://usuario:senha-ficticia@192.168.0.10:8080/v1?token=abc#x\n")
+    text = where.report(synp)
+    assert "senha-ficticia" not in text and "usuario" not in text and "token" not in text
+    assert "http://192.168.0.10:8080" in text
+    assert where.safe_url("http://u:p@[::1]:9/x") == "http://[::1]:9"
+
+
+def test_env_file_is_the_one_used(tmp_path, clean_env):
+    synp = _env_project(tmp_path, "SYNESIS_CODER_BACKEND=anthropic\n")
+    other = tmp_path / "lab.env"
+    other.write_text("SYNESIS_CODER_BACKEND=openai\nSYNESIS_CODER_API_URL=http://10.0.0.5:8080\n", encoding="utf-8")
+    c = where.coder(synp, other)
+    assert c["place"] == "local network"
+    assert "--env-file" in c["settings"]["SYNESIS_CODER_BACKEND"][1]
+
+
+def test_other_routes_are_named_not_shown(tmp_path, clean_env):
+    synp = _env_project(tmp_path, "SYNESIS_CODER_BACKEND=openai\nSYNESIS_CODER_CRITIQUE_MODEL=cloud-model\n")
+    text = where.report(synp)
+    assert "SYNESIS_CODER_CRITIQUE_MODEL" in text and "cloud-model" not in text
+
+
+def test_opencode_native_providers_shape_and_project_settings(tmp_path, clean_env):
+    synp = _env_project(tmp_path, "SYNESIS_CODER_BACKEND=openai\n")
+    (tmp_path / "oc" / "opencode.json").write_text(json.dumps({
+        "providers": {"mine": {"settings": {"baseURL": "http://localhost:8080/v1"}}},
+        "model": "mine/m"}), encoding="utf-8")
+    assert where.agent(tmp_path)[2].startswith("this computer")
+    # project settings win over the global ones
+    (tmp_path / "opencode.jsonc").write_text('{ "model": "anthropic/claude", } // project\n', encoding="utf-8")
+    who, model, where_, files = where.agent(tmp_path)
+    assert model == "anthropic/claude" and where_.startswith("internet") and len(files) == 2
+
+
+def test_opencode_unknown_provider_is_not_confirmed(tmp_path, clean_env):
+    (tmp_path / "oc" / "opencode.jsonc").write_text('{"model": "somewhere/m"}', encoding="utf-8")
+    assert where.agent(None)[2].startswith("not confirmed")
+    (tmp_path / "oc" / "opencode.jsonc").write_text('{}', encoding="utf-8")
+    assert where.agent(None)[2] == "not confirmed"

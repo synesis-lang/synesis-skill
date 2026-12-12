@@ -133,7 +133,17 @@ $hasConfig = (Test-Path $configFile) -or (Test-Path (Join-Path $ConfigDir "openc
 # Settings this kit wrote and whose model line is still empty (for example, the server did not answer
 # the first time): a new run completes them. Settings written by the researcher are never changed.
 $marker = "  // SYNESIS-MODEL: the installer writes the chosen model in place of this line.`n"
+function Test-HasModel($path) {
+    # A "model" or "provider" key outside a comment: someone already chose a model there.
+    if (-not (Test-Path $path)) { return $false }
+    return [bool]((Get-Content $path -Raw) -match '(?m)^\s*"(model|provider)"\s*:')
+}
 $ownIncomplete = (Test-Path $configFile) -and ((Get-Content $configFile -Raw) -replace "\r\n", "`n").Contains($marker)
+# If a model was set by hand (the marker line left in place), or in opencode.json next to it, the
+# file is no longer ours to complete: in doubt, keep it as it is.
+if ($ownIncomplete -and ((Test-HasModel $configFile) -or (Test-HasModel (Join-Path $ConfigDir "opencode.json")))) {
+    $ownIncomplete = $false
+}
 $userConfig = $hasConfig -and -not $ownIncomplete
 
 function Get-ServerModels($base) {

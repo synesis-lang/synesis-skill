@@ -61,3 +61,13 @@ def test_config_template_parses_and_holds_no_server_or_secret():
     assert "mcp" not in data and "provider" not in data
     assert not re.search(r"\b\d{1,3}(\.\d{1,3}){3}\b", text), "no fixed address"
     assert not re.search(r"(?i)authorization|password|api[_-]?key\s*[:=]", text)
+
+
+def test_installer_completes_only_its_own_settings_without_a_model():
+    """A model set by hand next to the marker (or in opencode.json) keeps the file as it is."""
+    ps1 = (KIT / "install" / "install-windows.ps1").read_text(encoding="utf-8")
+    assert "function Test-HasModel" in ps1
+    assert re.search(r"if \(\$ownIncomplete -and \(\(Test-HasModel \$configFile\)", ps1)
+    # the template's commented example must not count as a model
+    template = (KIT / "opencode.jsonc").read_text(encoding="utf-8")
+    assert not re.search(r'(?m)^\s*"(model|provider)"\s*:', template)
