@@ -95,7 +95,7 @@ A complete, small starter project with fictitious sources is in
 | What | When | Where it goes |
 |---|---|---|
 | Installs **`uv`** from `https://astral.sh/uv/install.ps1` (`irm … \| iex` with `-ExecutionPolicy ByPass` for that one command) or `https://astral.sh/uv/install.sh` (`curl … \| sh`); on Windows it falls back to `winget` | first use, **only if `uv` is not already installed**, after you approve the command | downloads from astral.sh and GitHub; to avoid it, install `uv` yourself first ([docs.astral.sh/uv](https://docs.astral.sh/uv/)) and the installer skips this step |
-| `uv tool install synesis==0.17.0` with `synesis-coder==0.16.0`, `synesis-help==0.4.1` (and `synesis-graph==0.13.1` only if you ask for it) | first use | downloads exact versions from PyPI |
+| `uv tool install synesis==0.17.1` with `synesis-coder==0.16.1`, `synesis-help==0.4.1` (and `synesis-graph==0.13.1` only if you ask for it) | first use | downloads exact versions from PyPI |
 | Runs `synesis`, `synesis-coder`, `synesis-help` and `scripts/sk.py` | during the work | local only |
 | `sk.py intake` | when you add sources | reads the files of the inbox folder on your computer, prints only counts, and writes `fontes/`, the bibliography and `view/`; no network |
 | `sk.py view` | when files change | writes `view/index.html` in your project; local only, no network |

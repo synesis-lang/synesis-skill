@@ -7,6 +7,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-11
+
+The installers pin **synesis 0.17.1** (Alpaca export with a space between field name and content)
+and **synesis-coder 0.16.1** (the ontology mode offers the project's existing topics).
+
 ### Added
 
 - `sk.py topics PROJECT`: the ontology topics (TOPIC fields) and their concepts; `--merge OLD NEW
