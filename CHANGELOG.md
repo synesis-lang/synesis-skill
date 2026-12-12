@@ -7,6 +7,15 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `sk.py topics PROJECT`: the ontology topics (TOPIC fields) and their concepts; `--merge OLD NEW
+  --note` unites two topics the researcher decided to merge, rewriting only those TOPIC lines in the
+  project's `.syno` files (line endings kept) and recording a `manual_edit` decision.
+- SKILL.md §3: right after the ontology run, the assistant shows the topics and proposes merging
+  near-synonyms; the first run sees no topics, so each concept invents its own theme (seen with
+  Qwen4 and with Claude). Later runs offer the existing topics to the model (synesis-coder 0.16.1+).
+
 ## [0.6.1] - 2026-12-11
 
 ### Fixed
