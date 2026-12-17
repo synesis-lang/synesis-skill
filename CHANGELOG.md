@@ -7,6 +7,24 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-16
+
+The installers pin **synesis 0.18.0** (values that start with a digit are no longer altered;
+`--until-phase`) and **synesis-coder 0.17.0** (annotation phases; excerpts checked during coding,
+and only the invalid ITEM is left out).
+
+### Changed
+
+- With the new versions, a text field written only with digits is compiled as text, not as a number.
+- The coder now asks for `null` in optional fields with no content: the same model can extract a
+  different number of ITEMs than before.
+- `references/coder.md` describes the excerpt check, the `.rejected` file and the annotation phases.
+
+### Fixed
+
+- Handoff: a correction waiting for an answer was written twice (as JSON and as free text). Now
+  there is one request.
+
 ## [0.6.2] - 2026-12-11
 
 The installers pin **synesis 0.17.1** (Alpaca export with a space between field name and content)

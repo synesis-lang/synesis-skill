@@ -76,6 +76,23 @@ def test_handoff_fix_async_carries_generation_messages(tmp_path, monkeypatch):
     assert "the community was consulted" in _request_text(tmp_path)
 
 
+def test_handoff_asks_a_pending_correction_only_once(tmp_path):
+    """The coder falls back to a free-text correction when the JSON one raises: one request, not two."""
+    from sklib.handoff import make_handoff_client
+
+    cls, queue = make_handoff_client(tmp_path, "m")
+
+    async def coder_like():
+        client = cls()
+        for schema in ({"type": "object"}, None):
+            with pytest.raises(PendingRequest):
+                await client.fix_async("ITEM @a\nEND ITEM", "E001", system="SYS", schema=schema)
+
+    asyncio.run(coder_like())
+    assert len(queue.pending) == 1
+    assert len(list((tmp_path / "requests").glob("*.json"))) == 1
+
+
 def _recording_instance(tmp_path):
     from sklib.handoff import make_recording_client
 

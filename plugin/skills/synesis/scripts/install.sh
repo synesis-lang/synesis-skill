@@ -8,8 +8,8 @@
 set -eu
 
 # Exact versions this skill was tested with. Raise them together at each release.
-SYNESIS_VERSION=0.17.1
-CODER_VERSION=0.16.1
+SYNESIS_VERSION=0.18.0
+CODER_VERSION=0.17.0
 HELP_VERSION=0.4.1
 GRAPH_VERSION=0.13.1
 

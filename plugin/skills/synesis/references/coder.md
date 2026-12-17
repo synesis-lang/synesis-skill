@@ -132,9 +132,23 @@ invalid template), `sk.py code` records the run as failed with `error_code: C020
 compiler's diagnostics in `error`. Fix the project first (`synesis compile` shows the same
 problems); nothing was coded.
 
+## Excerpts checked during coding (synesis-coder 0.17.0+)
+
+In `document` mode an excerpt that is not in the source text becomes a correction request (by
+handoff: one more pending request; copy the passage exactly). If it still fails, only that ITEM is
+left out: the valid ones go to the `.syn` and the others to `<name>.syn.rejected` in the run
+folder. The run can end as `complete` with rejected ITEMs: always tell the researcher how many and
+show them. A correction answer must return every ITEM it received, not fewer.
+
+## Annotation phases (SEP-0003)
+
+A project may declare `PHASE ANNOTATIONS` blocks. `sk.py` does not run them. Use synesis-coder with
+an API model (`synesis-coder phase <project> <name>`, or `document|abstract --phase <name>`), and
+`synesis compile --until-phase <name>` to check the project between phases.
+
 ## Issues of older versions the skill still guards against
 
-The installers pin synesis 0.17.0 and synesis-coder 0.16.0, which fix these. The skill detects
+The installers pin synesis 0.18.0 and synesis-coder 0.17.0, which fix these. The skill detects
 the installed version and only applies the guards below with older ones:
 
 - Before synesis 0.16.0, an empty `.syno` does not compile, so `synesis-coder ontology` cannot

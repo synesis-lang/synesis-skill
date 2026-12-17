@@ -163,12 +163,12 @@ def make_handoff_client(run_dir: Path, declared_model: str):
             rid, text = queue.lookup(kind, messages, schema, correction)
             if text is None:
                 task = _task_key()
-                if kind == "text" and task is not None and task in queue.json_pending:
+                if schema is None and task is not None and task in queue.json_pending:
                     # The coder falls back to free text, in the same task, when the
-                    # JSON call fails. A JSON request that is merely unanswered is
-                    # not a failure: do not ask the question a second time.
+                    # JSON call (generation or correction) fails. A JSON request that is
+                    # merely unanswered is not a failure: do not ask the question twice.
                     raise PendingRequest(rid)
-                if kind == "json" and task is not None:
+                if schema is not None and task is not None:
                     queue.json_pending.add(task)
                 queue.write_request(rid, kind, messages, schema, correction)
                 raise PendingRequest(rid)
