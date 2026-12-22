@@ -7,9 +7,9 @@ param([switch]$WithGraph)
 $ErrorActionPreference = "Stop"
 
 # Exact versions this skill was tested with. Raise them together at each release.
-$SynesisVersion = "0.18.0"
+$SynesisVersion = "0.19.0"
 $CoderVersion = "0.17.0"
-$HelpVersion = "0.4.1"
+$HelpVersion = "0.5.0"
 $GraphVersion = "0.13.1"
 $report = [ordered]@{}
 

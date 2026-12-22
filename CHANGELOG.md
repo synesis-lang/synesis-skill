@@ -7,6 +7,50 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-21
+
+The installers pin **synesis 0.19.0** (SEP-0005: a field declared `ON BIBLIOGRAPHY` or `ON DATASET`
+written in a SOURCE block is E300; a template with a syntax error is E076, no longer "template not
+found") and **synesis-help 0.5.0**; synesis-coder stays at 0.17.0. **Incompatible:** the guards for
+synesis and synesis-coder older than 0.16.0 are gone (see Removed).
+
+The compiler becomes the gate, and every project is asked which text and which edition it coded.
+Case behind it: a project approved with a `.bib` entry with no year and a "to be checked" note, and
+an empty SOURCE block, because `sk.py check` reported only the skill's own lints.
+
+### Changed
+
+- `sk.py check` prints `NOT OK` on any compiler error (`COMPILER ERROR file:line code`), as well as
+  on a field without GUIDELINES. Compiler warnings are counted and do not block.
+- SKILL.md: a compiler error blocks. `sk.py validate` runs right after each `accept` and before the
+  hand-over; it is no longer described as "never blocks".
+- SKILL.md §1b and §2, and `references/template_design.md` ("Declare the source"): ask the
+  researcher what the project states about each source (edition, year, preparation of the text), and
+  declare it in `SOURCE FIELDS ... ON BIBLIOGRAPHY` (or `ON DATASET`), with the names they choose.
+  Values come from the `.bib`, never from the model.
+
+### Removed (clean break: synesis >= 0.16.0 and synesis-coder >= 0.16.0 are required)
+
+The installers pin synesis 0.18.0 and synesis-coder 0.17.0. The guards for older versions are gone
+(study `Estudo_Fronteira_Skill_Modulos.md`, phase 1):
+
+- `sk.py check` no longer lists "multi-line values" (`find_continuation_lines`): the compiler keeps
+  continuation lines since 0.16.0. The `continuation_lines` key left the dashboard data.
+- `sk.py check` no longer lists "GUIDELINES lines altered by the parser": since synesis 0.13.3 they
+  arrive as written (reproduced with 0.18.0). The `altered` key left `check_template`. A GUIDELINES
+  line that starts with `End` is a syntax error: `check` prints `NOT OK`, and the template guide says
+  so.
+- The empty-`.syno` workaround of the ontology run (`_EmptySynoShim`) and `compiler_has_fixes`.
+- The fallback to the internal modules of synesis-coder 0.15: the skill imports only
+  `synesis_coder.api`, and builds corrections with the public `build_fix_messages`.
+- Notes about versions older than 0.16.0 in `coder.md`, `template_design.md` and `language.md`.
+
+### Fixed (in the compiler, synesis 0.19.0)
+
+- A value typed in a SOURCE block for a field declared `ON BIBLIOGRAPHY` was accepted without a
+  warning and replaced the `.bib` value in the compiled output. It is now E300; the template guide
+  says so.
+
 ## [0.6.3] - 2026-12-16
 
 The installers pin **synesis 0.18.0** (values that start with a digit are no longer altered;
