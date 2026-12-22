@@ -9,16 +9,61 @@ falls back to the DESCRIPTION alone, or to nothing).
 
 - **GUIDELINES in every field**, including fields filled by hand (they document the
   criterion for the human who decides). `sk.py check` blocks coding otherwise.
+- **The template compiles.** `sk.py check` prints `NOT OK` on any compiler error, not only on
+  the rules below.
+- **Declare the source** (next section): every template has `SOURCE FIELDS`.
 - **One atomic instruction per field**: what to extract, what not to, in what form.
 - **Correct / Wrong pairs** instead of dense prose; rules that prose loses, a pair keeps.
 - **Examples from another topic**, never from the sources to be coded (the model copies them).
 - **No `#` inside GUIDELINES**: there a comment reaches the model. Use `#` only for section titles.
-- **No language keyword at the start of a GUIDELINES line** (Include, Topic, Item,
-  Source, Field, End, Bundle...). The parser alters such lines; `sk.py check` lists them.
+- **No GUIDELINES line that starts with `End`**: the compiler reads it as the end of a block,
+  and the template does not compile (`sk.py check` prints `NOT OK`). Other keywords at the start
+  of a line (Include, Item, Source, Field, Topic, Bundle) are kept as written.
 - **DESCRIPTION defines, GUIDELINES instruct.** The coder sends both.
-- **One-line values in hand-written .syn/.syno** when the compiler is older than 0.16.0:
-  synesis 0.13.4–0.15.0 silently drop indented continuation lines, and `sk.py check` lists them.
-  From 0.16.0 (the version the installers pin) a value may continue on indented lines.
+- A field value may continue on indented lines.
+
+## Declare the source
+
+A quotation is evidence only if a reader can tell which text it came from: which edition, which
+transcription, which version of the file. The `SOURCE FIELDS` block is where the project says
+this. Without it the SOURCE blocks come out empty and the project can be checked only by whoever
+still has the folder.
+
+Ask the researcher **what the project states about each source**, and separate two uses:
+
+- **Declared metadata**: facts about the source that the researcher knows (edition, year,
+  publisher, date of an interview, kind of document, how the text was prepared). Declare them
+  `ON BIBLIOGRAPHY` (or `ON DATASET` for TOML records). The value comes from the `.bib` entry,
+  typed by the researcher, **never from the model**; the compiler refuses the project
+  (`SYNESIS_E079`) while the `.bib` entry lacks it. Never write these fields in a SOURCE block:
+  the compiler refuses a value written there (`SYNESIS_E300`), even one equal to the `.bib`.
+- **Descriptions of the source**: what the model writes about the source as a whole, when the
+  research asks for it (a summary, the genre the model identifies). An ordinary SOURCE field,
+  with GUIDELINES like any other.
+
+Field names are the researcher's choice. A book chapter, for example:
+
+    SOURCE FIELDS
+        REQUIRED year ON BIBLIOGRAPHY
+        REQUIRED publisher ON BIBLIOGRAPHY
+    END SOURCE FIELDS
+
+    FIELD year TYPE TEXT
+        SCOPE SOURCE
+        DESCRIPTION Year of the edition that was read and paginated
+        GUIDELINES
+            Taken from the title page of the copy that was coded, through the .bib entry.
+            Correct: 2019 (the reprint whose pages the annotations cite)
+            Wrong: 1867 (the year of the first edition, when the copy is a later reprint)
+        END GUIDELINES
+    END FIELD
+
+`publisher` needs its own `FIELD` block in the same way, with GUIDELINES.
+
+The compiler checks these values only once SOURCE blocks exist, that is, after the first run.
+Before that, read each `.bib` entry with the researcher: no missing year, no note saying something
+is still to be checked. Which file holds the text of each source is not yet something the template
+can declare; the run records keep the exact text sent to the model and its hash.
 
 ## Project file
 

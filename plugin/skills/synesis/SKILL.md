@@ -152,6 +152,13 @@ Researchers rarely know which format their material needs. If the texts are alre
 (one `.txt`/`.md` per source), skip the inbox: show the **Your sources** tab, check the encoding, and
 write the `.bib` entry of each text yourself (key = file name). Otherwise, once the modality is agreed:
 
+**Which text, which edition.** A quotation can only be checked against the text that was coded, and a
+page number only against the edition it came from. For every source, ask the researcher where the
+text comes from (edition and year of a book, date of an interview, URL and access date of a page) and
+how it was prepared (OCR and by whom, revision, labels added by hand, transcription). Write what they
+say in the `.bib` entry (`year`, `publisher`, `edition`, `note`...); **never fill it in yourself**, and
+never leave a note like "to be checked" in place of a value.
+
 1. `PY sk.py intake FOLDER --lang <page language> --open` (in modality B without `--open`: give the
    path). It creates an inbox folder and `view/index.html`, whose **Your sources** tab explains the
    formats and how to turn PDF into text. Tell the researcher to put the raw files in the inbox.
@@ -202,7 +209,9 @@ modality B or C, do not offer it. Never install it yourself; the researcher deci
 ## 2. Design (read `references/template_design.md`)
 
 1. Interview the researcher: research questions, the sources received (§1b), what to
-   extract (free codes, closed categories, causal relations, scales).
+   extract (free codes, closed categories, causal relations, scales), and **what the project
+   states about each source** (edition, year, kind of document, how the text was prepared). The
+   last answer becomes `SOURCE FIELDS` (`references/template_design.md`, "Declare the source").
 2. **Consult `synesis-help` before writing or fixing any construct** (it matches
    the installed compiler; see `references/help.md`):
    - `PY sk.py help <words>`: full-text search, JSON (e.g. `help bundle status`);
@@ -219,7 +228,10 @@ modality B or C, do not offer it. Never install it yourself; the researcher deci
 4. Write the template: **GUIDELINES in every field**, Correct/Wrong pairs,
    examples from another topic, one-line values. Show the researcher one example
    ITEM before the full template.
-5. `PY sk.py check project.synp` must print `OK`. Then the researcher approves:
+5. `PY sk.py check project.synp` must print `OK`. It is the gate: it prints `NOT OK` on any compiler
+   error (`COMPILER ERROR`) as well as on a field without GUIDELINES. Fix every error before going on;
+   never approve a template, accept a run or hand the project over with compiler errors. Then the
+   researcher approves:
    `PY sk.py decide project.synp --type template_approved --note "<who/what>"`.
 
 ## 2b. Let the researcher read the files: the project view (read `references/view.md`)
@@ -249,6 +261,7 @@ One run per source, **one at a time**, accepting each before starting the next
     PY sk.py code project.synp --backend ... --mode abstract --target <bibref>     # .bib abstract
     PY sk.py code project.synp --backend ... --mode dataset --target <record id> --input fontes/<file>.toml   # one record
     PY sk.py accept project.synp --run <run-id>
+    PY sk.py validate project.synp          # a compiler error stops here, before the next source (§4)
     ...after all sources:
     PY sk.py code project.synp --backend ... --mode ontology --target ontology
 
@@ -287,10 +300,14 @@ One run per source, **one at a time**, accepting each before starting the next
 
 ## 4. Validate and audit
 
-    PY sk.py validate project.synp      # diagnostics as JSON-able report; never blocks
+    PY sk.py validate project.synp      # every compiler diagnostic; exit 1 unless ready
     PY sk.py anchor project.synp        # found / not_found / unverifiable per quotation
     PY sk.py dashboard project.synp     # dashboard/dashboard.html, offline, one file
 
+The compiler has the last word. **A compiler error blocks**: run `validate` right after each `accept`
+(a proposal enters the compiled project only when accepted) and before the hand-over (§6). While it
+reports an error, do not start the next source and do not hand over; triage it with the researcher
+(§5) and fix it. Warnings are relayed and settled with the researcher.
 "Ready" means: 0 errors, 0 warnings, every quotation `found`, nothing stale.
 Do not say quotations "were verified" unless `anchor` printed `verified=True`, and do not
 announce what `anchor` will find before running it.
@@ -370,6 +387,7 @@ researcher installs it with a double-click. In OpenCode:
 
 ## 6. Hand-over
 
+First `PY sk.py check project.synp` and `PY sk.py validate project.synp`: no compiler errors.
 Tell the researcher which guarantee they have (`references/coder.md` §Reproducibility):
 re-running the protocol gives *similar* results; the run records reconstruct
 *these* results exactly (`PY sk.py rebuild project.synp --out <dir>`).

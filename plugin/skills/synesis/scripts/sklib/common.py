@@ -22,21 +22,6 @@ INBOX_MARKER = ".synesis-inbox.json"
 EXCLUDED_DIRS = {"runs", "saida", "output", "dashboard", ".git", "__pycache__", "_skill", "view", "review"}
 
 
-def synesis_version() -> tuple:
-    """Installed compiler version as a tuple of ints, (0, 0, 0) when it cannot be read."""
-    try:
-        from importlib.metadata import version
-
-        return tuple(int(x) for x in re.findall(r"\d+", version("synesis"))[:3])
-    except Exception:  # noqa: BLE001
-        return (0, 0, 0)
-
-
-def compiler_has_fixes() -> bool:
-    """True from synesis 0.16.0: continuation lines are kept (C-1) and an empty file is not an error (C-2)."""
-    return synesis_version() >= (0, 16, 0)
-
-
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 

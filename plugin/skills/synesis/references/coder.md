@@ -145,17 +145,3 @@ show them. A correction answer must return every ITEM it received, not fewer.
 A project may declare `PHASE ANNOTATIONS` blocks. `sk.py` does not run them. Use synesis-coder with
 an API model (`synesis-coder phase <project> <name>`, or `document|abstract --phase <name>`), and
 `synesis compile --until-phase <name>` to check the project between phases.
-
-## Issues of older versions the skill still guards against
-
-The installers pin synesis 0.18.0 and synesis-coder 0.17.0, which fix these. The skill detects
-the installed version and only applies the guards below with older ones:
-
-- Before synesis 0.16.0, an empty `.syno` does not compile, so `synesis-coder ontology` cannot
-  create a first ontology. During `sk.py code --mode ontology` only, empty content is treated as
-  "no blocks".
-- Before synesis 0.16.0, continuation lines of field values are dropped by the compiler
-  (`sk.py check` lists them; see `template_design.md`).
-- Before synesis-coder 0.15.1, `anchor` skips sources without an abstract and checks only the
-  first QUOTATION field. `sk.py anchor` is still the one to use: it reads the sources from the
-  inputs of the run that produced each accepted file.

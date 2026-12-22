@@ -29,11 +29,6 @@ is derived from it and includes nine case studies (complete projects):
     synesis-help list --category case_study --format=json
     synesis help-field <FIELD_TYPE>
 
-Known compiler defect (synesis 0.13.4 to 0.15.0, fixed in 0.16.0): a field value
-continued on an indented second line compiles WITHOUT the continuation,
-silently. With those versions write every value on a single line; `sk.py check`
-reports violations.
-
 """
 
 

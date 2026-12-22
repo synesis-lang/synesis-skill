@@ -7,8 +7,8 @@
 
 Commands
     doctor                       versions and environment
-    check     PROJECT            GUIDELINES in every field; multi-line values (only for synesis < 0.16.0)
-    validate  PROJECT [--out F]  diagnostics as JSON (never blocks on errors)
+    check     PROJECT            the gate: NOT OK on any compiler error or field without GUIDELINES
+    validate  PROJECT [--out F]  every compiler diagnostic; exit 1 unless ready (0 errors, 0 warnings)
     anchor    PROJECT [--out F] [--literal]
     code      PROJECT --backend api|handoff --mode document|abstract|dataset|ontology --target KEY
               [--input FILE] [--model M] [--env-file F] [--run ID] [--language L] [--verify]
@@ -71,7 +71,7 @@ from sklib import intake  # noqa: E402
 from sklib import runs  # noqa: E402
 from sklib import view as viewer  # noqa: E402
 from sklib.common import read_json, write_json  # noqa: E402
-from sklib.project import check_template, compile_project, find_continuation_lines  # noqa: E402
+from sklib.project import check_template, compile_project  # noqa: E402
 
 
 def _refresh_view(synp: Path) -> None:
@@ -116,17 +116,24 @@ def cmd_doctor(_: argparse.Namespace) -> int:
 
 
 def cmd_check(a: argparse.Namespace) -> int:
+    """The gate before the researcher approves the template, and before hand-over.
+
+    NOT OK on any compiler error, as well as on the skill's own template lints. Compiler
+    warnings are counted, not blocking (before the ontology run every code is undefined).
+    """
     synp = _p(a.project)
     t = check_template(synp)
-    cont = find_continuation_lines(synp)
+    v = t["validation"]
     print(f"template fields: {t.get('fields', 0)}")
+    if t.get("error"):
+        print(f"  TEMPLATE            {t['error']}")
     for m in t["missing"]:
         print(f"  MISSING GUIDELINES  {m['field']} ({m['type']}, {m['scope']})")
-    for x in t["altered"]:
-        print(f"  ALTERED BY PARSER   {x['field']}: {x['line']}")
-    for c in cont:
-        print(f"  MULTI-LINE VALUE    {c['file']}:{c['line']}  (synesis drops this line) {c['text']}")
-    ok = t["ok"] and not cont
+    for d in v["diagnostics"]:
+        if d["severity"] == "error":
+            print(f"  COMPILER ERROR      {d['file']}:{d['line']}  {d['code']}")
+    print(f"compiler: errors={v['errors']} warnings={v['warnings']}  (sk.py validate lists them)")
+    ok = t["ok"] and v["errors"] == 0
     print("OK" if ok else "NOT OK")
     _refresh_view(synp)
     return 0 if ok else 1

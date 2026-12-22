@@ -85,12 +85,17 @@ def compile_project(synp: Path, check_codes: bool = True) -> Dict[str, Any]:
 
 
 def check_template(synp: Path) -> Dict[str, Any]:
-    """Fields without GUIDELINES and GUIDELINES lines altered by the parser."""
+    """Fields without GUIDELINES, and the compiler's diagnostics.
+
+    `ok` covers only the template lints; the caller gates on `validation` too (compiler errors).
+    Codes are not checked against the ontology here: before the ontology run they are all undefined.
+    """
     synp = Path(synp).resolve()
     compiled = compile_project(synp, check_codes=False)
     template = compiled["template"]
     if template is None:
-        return {"ok": False, "error": "template could not be loaded", "missing": [], "altered": []}
+        return {"ok": False, "error": "template could not be loaded", "missing": [],
+                "validation": compiled["validation"]}
     missing = []
     for name in sorted(template.field_specs):
         spec = template.field_specs[name]
@@ -100,66 +105,8 @@ def check_template(synp: Path) -> Dict[str, Any]:
                 "type": _enum_name(getattr(spec, "type", "")),
                 "scope": _enum_name(getattr(spec, "scope", "")),
             })
-    altered: List[Dict[str, str]] = []
-    try:
-        from .coder_api import coder
-
-        altered_guideline_lines = coder().altered_guideline_lines
-        template_file = _template_path(synp)
-        if template_file is not None:
-            content = template_file.read_text(encoding="utf-8")
-            altered = [{"field": f, "line": line}
-                       for f, line in altered_guideline_lines(content, template.field_specs)]
-    except Exception as exc:  # the lint is advisory
-        altered = [{"field": "?", "line": f"lint unavailable: {exc}"}]
-    return {"ok": not missing and not altered, "missing": missing, "altered": altered,
-            "fields": len(template.field_specs)}
-
-
-def find_continuation_lines(synp: Path) -> List[Dict[str, Any]]:
-    """Field values whose continuation lines the compiler drops.
-
-    synesis 0.13.4-0.15.0 parse `field: value` followed by an indented line as a
-    `continuation_block`, but the transformer has no rule for that node and the
-    continuation is DROPPED without error (reproduced 2026-11-20). The block form
-    (`field:` alone, value on the following lines) is not affected. Detection uses
-    the compiler's own parser, so it reports exactly the nodes that are lost.
-
-    Fixed in synesis 0.16.0 (C-1): from that version nothing is dropped and this returns [].
-    """
-    from synesis.parser.lexer import parse_string
-
-    from .common import compiler_has_fixes, iter_state_files
-
-    if compiler_has_fixes():
-        return []
-
-    found: List[Dict[str, Any]] = []
-    base = Path(synp).resolve().parent
-    for path in iter_state_files(base):
-        if path.suffix.lower() not in {".syn", ".syno"}:
-            continue
-        try:
-            tree = parse_string(path.read_text(encoding="utf-8"), str(path))
-        except Exception:
-            continue  # syntax errors are reported by `validate`
-        for node in tree.iter_subtrees():
-            if getattr(node, "data", None) != "continuation_block":
-                continue
-            tokens = [t for t in node.scan_values(lambda v: getattr(v, "type", "") == "TEXT_LINE")]
-            for tok in tokens:
-                found.append({"file": rel(path, base), "line": getattr(tok, "line", None),
-                              "text": str(tok).strip()[:80]})
-    found.sort(key=lambda x: (x["file"], x["line"] or 0))
-    return found
-
-
-def _template_path(synp: Path) -> Optional[Path]:
-    import re
-
-    text = synp.read_text(encoding="utf-8")
-    m = re.search(r'^\s*TEMPLATE\s+"([^"]+)"', text, re.MULTILINE | re.IGNORECASE)
-    return (synp.parent / m.group(1)) if m else None
+    return {"ok": not missing, "missing": missing,
+            "fields": len(template.field_specs), "validation": compiled["validation"]}
 
 
 def include_target(synp: Path, kind: str) -> Optional[Path]:

@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from .common import (PROTOCOL_VERSION, append_jsonl, compiler_has_fixes, die, project_state, read_json,
+from .common import (PROTOCOL_VERSION, append_jsonl, die, project_state, read_json,
                      read_jsonl, rel, sha256_file, write_json)
 from .coder_api import coder, last_run_summary
 from .handoff import PendingRequest, make_handoff_client, make_recording_client
@@ -302,43 +302,6 @@ def code(synp: Path, backend: str, mode: str, target: str, input_path: Optional[
     return manifest
 
 
-class _EmptySynoShim:
-    """Workaround for synesis before 0.16.0: empty or comment-only content does not parse.
-    From 0.16.0 (C-2) the compiler accepts it, and this does nothing.
-
-    `synesis-coder ontology` validates the previous state of the destination
-    .syno before writing; for a first ontology that state is empty and the
-    compiler raises "Unexpected token <EOF>", so no ontology can be created
-    from scratch. During a run only, content without any non-comment text
-    compiles to "no blocks". Remove when the compiler accepts empty files.
-    """
-
-    def __enter__(self):
-        import synesis.api as api
-
-        self._api = api
-        self._original = api.compile_string
-        if compiler_has_fixes():          # synesis >= 0.16.0 accepts an empty file: change nothing
-            self._active = False
-            return self
-        self._active = True
-
-        def compile_string(content: str, filename: str = "<string>"):
-            meaningful = [ln for ln in content.splitlines()
-                          if ln.strip() and not ln.lstrip().startswith("#")]
-            if not meaningful:
-                return []
-            return self._original(content, filename)
-
-        api.compile_string = compile_string
-        return self
-
-    def __exit__(self, *exc):
-        if getattr(self, "_active", False):
-            self._api.compile_string = self._original
-        return False
-
-
 def _codebook_state() -> Dict[str, Any]:
     """Effective setting of the coder's internal codebook for this run."""
     try:
@@ -379,9 +342,8 @@ def _run_mode(mode: str, synp: Path, run_dir: Path, staging: Path, manifest: Dic
         coder().process_dataset(synp, staging, concurrent=concurrent, model=model,
                         dataset_glob=str((run_dir / info["path"]).resolve()), **client_kw)
     else:
-        with _EmptySynoShim():
-            coder().process_ontology(synp, staging / "ontology.syno", update=True, concurrent=concurrent,
-                             model=model, overwrite=True, **client_kw)
+        coder().process_ontology(synp, staging / "ontology.syno", update=True, concurrent=concurrent,
+                                 model=model, overwrite=True, **client_kw)
 
 
 def accept(synp: Path, run_id: str, note: str = "") -> Dict[str, Any]:

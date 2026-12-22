@@ -124,16 +124,10 @@ class _Queue:
 
 def _fix_messages(previous_output: str, errors: str, system: Optional[str],
                   generation_messages: Optional[List[dict]] = None) -> List[dict]:
-    LLMClient = coder().LLMClient
-
-    # A @staticmethod in synesis-coder 0.15.0: the same messages the API path sends.
-    # From synesis-coder 0.16.0 the free-text correction can also carry the messages of the
-    # generation (the source text): the coder passes them only when it supports them, so
-    # an older coder never receives the extra argument.
-    if generation_messages is not None:
-        return LLMClient._build_fix_messages(previous_output, errors, system,
-                                             generation_messages=generation_messages)
-    return LLMClient._build_fix_messages(previous_output, errors, system)
+    # The public builder of the coder: the same messages the API path sends, with the messages
+    # of the generation (the source text) when the coder passes them.
+    return coder().build_fix_messages(previous_output, errors, system,
+                                      generation_messages=generation_messages)
 
 
 def make_handoff_client(run_dir: Path, declared_model: str):

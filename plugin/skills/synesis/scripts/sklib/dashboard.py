@@ -19,7 +19,7 @@ from typing import Any, Dict, List, Optional
 from . import anchor as anchor_mod
 from . import runs as runs_mod
 from .common import dumps, read_json, sha256_bytes, sha256_file, write_json
-from .project import check_template, compile_project, find_continuation_lines
+from .project import check_template, compile_project
 
 ASSET = Path(__file__).resolve().parents[2] / "assets" / "dashboard.html"
 PLACEHOLDER = "/*__SYNESIS_DATA__*/null"
@@ -82,7 +82,6 @@ def gather(synp: Path) -> Dict[str, Any]:
             stale.append({"what": f"mark on {mk.get('target')}", "why": "made on an earlier project state"})
             break
     template_check = check_template(synp)
-    continuation = find_continuation_lines(synp)
     reviews = []                     # summaries of the reviews imported with sk.py review --import
     from . import review as review_mod
 
@@ -103,7 +102,6 @@ def gather(synp: Path) -> Dict[str, Any]:
         "marks": marks.get("marks", []),
         "reviews": reviews,
         "template_check": template_check,
-        "continuation_lines": continuation,
         "stale": stale,
     }
 

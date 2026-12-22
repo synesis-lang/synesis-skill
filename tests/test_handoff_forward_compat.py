@@ -1,9 +1,10 @@
 # Copyright 2026 Christian Maciel De Britto
 # SPDX-License-Identifier: Apache-2.0
-"""The correction (fix) of the injected clients works with synesis-coder 0.15 and with a newer coder.
+"""The correction (fix) of the injected clients carries the messages of the generation.
 
-synesis-coder 0.16.0 passes the messages of the generation (the source text) to the free-text
-correction, as `generation_messages=`. A client with a fixed signature would break every handoff
+synesis-coder (0.16.0 and later) passes the messages of the generation (the source text) to the
+free-text correction, as `generation_messages=`, and the skill builds the correction with the
+coder's public `build_fix_messages`. A client with a fixed signature would break every handoff
 run on the first correction (TypeError), so the clients accept it, and any further keyword.
 """
 
@@ -26,15 +27,6 @@ GEN = [{"role": "system", "content": "SYS"},
        {"role": "user", "content": "SOURCE TEXT: the community was consulted."}]
 
 
-def _newer_build_fix_messages(previous_output, errors, system=None, generation_messages=None):
-    """Stand-in for the 0.16 builder: the generation messages come first, then the request."""
-    msgs = [dict(m) for m in (generation_messages or [])]
-    if not msgs and system:
-        msgs.append({"role": "system", "content": system})
-    msgs.append({"role": "user", "content": f"FIX:\n{previous_output}\nERRORS:\n{errors}"})
-    return msgs
-
-
 def _request_text(tmp_path):
     files = sorted((tmp_path / "requests").glob("*.json"))
     assert len(files) == 1
@@ -50,10 +42,9 @@ def test_handoff_fix_accepts_unknown_keywords_with_current_coder(tmp_path):
     assert len(queue.pending) == 1
 
 
-def test_handoff_fix_carries_generation_messages(tmp_path, monkeypatch):
+def test_handoff_fix_carries_generation_messages(tmp_path):
     from sklib.handoff import make_handoff_client
 
-    monkeypatch.setattr(LLMClient, "_build_fix_messages", staticmethod(_newer_build_fix_messages))
     cls, queue = make_handoff_client(tmp_path, "m")
     with pytest.raises(PendingRequest):
         cls().fix("ITEM @a\nEND ITEM", "E001", system="SYS", generation_messages=GEN)
@@ -65,10 +56,9 @@ def test_handoff_fix_carries_generation_messages(tmp_path, monkeypatch):
     assert again == "corrected"
 
 
-def test_handoff_fix_async_carries_generation_messages(tmp_path, monkeypatch):
+def test_handoff_fix_async_carries_generation_messages(tmp_path):
     from sklib.handoff import make_handoff_client
 
-    monkeypatch.setattr(LLMClient, "_build_fix_messages", staticmethod(_newer_build_fix_messages))
     cls, _queue = make_handoff_client(tmp_path, "m")
     with pytest.raises(PendingRequest):
         asyncio.run(cls().fix_async("ITEM @a\nEND ITEM", "E001", context=(0, 1), system="SYS",
@@ -122,7 +112,6 @@ def test_recording_fix_forwards_generation_messages(tmp_path, monkeypatch):
         return "ok"
 
     monkeypatch.setattr(LLMClient, "fix", fake_fix)
-    monkeypatch.setattr(LLMClient, "_build_fix_messages", staticmethod(_newer_build_fix_messages))
     client, _queue = _recording_instance(tmp_path)
     assert client.fix("ITEM @a\nEND ITEM", "E001", system="SYS", generation_messages=GEN) == "ok"
     assert seen["gen"] == GEN
