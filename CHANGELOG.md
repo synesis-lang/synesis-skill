@@ -7,6 +7,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-29
+
 The skill no longer carries a copy of the language: the guide installed with the compiler
 (**synesis-help 0.6.0**, now pinned) is the only reference, so the syntax it teaches is always the
 one that compiles.
