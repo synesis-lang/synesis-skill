@@ -7,6 +7,23 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+The skill no longer carries a copy of the language: the guide installed with the compiler
+(**synesis-help 0.6.0**, now pinned) is the only reference, so the syntax it teaches is always the
+one that compiles.
+
+### Changed
+
+- `references/help.md` and SKILL.md §2: look up `AGENT_START`, `AGENT_PITFALLS` and
+  `AGENT_FIELD_TYPES` before the first template of a session; any keyword, command, option or
+  environment variable is found with `sk.py help --lookup`.
+- `requirements-dev.txt` follows the installers again (it still had synesis 0.18.0 and
+  synesis-help 0.4.1).
+
+### Removed
+
+- `references/language.md`, a static copy of the documentation that taught outdated syntax, and
+  `tools/build_references.py`, which generated it.
+
 ## [0.7.0] - 2026-12-21
 
 The installers pin **synesis 0.19.0** (SEP-0005: a field declared `ON BIBLIOGRAPHY` or `ON DATASET`

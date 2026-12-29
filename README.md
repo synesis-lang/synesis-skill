@@ -84,8 +84,7 @@ plugin/                the plugin folder (the only one submitted to the Claude p
 opencode/              the Kit's own files: agent, /synesis command, settings template, Windows installer
 tests/                 pytest
 tools/                 build_dist.py (the plugin zip), build_kit.py (the Kit, the installer .cmd and
-                       version.json), check_plugin.py (the directory checklist),
-                       build_references.py (regenerates references/language.md)
+                       version.json), check_plugin.py (the directory checklist)
 proof/prova/           the end-to-end proof, with the full run record
 ```
 
