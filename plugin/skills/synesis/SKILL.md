@@ -219,8 +219,9 @@ modality B or C, do not offer it. Never install it yourself; the researcher deci
    - `PY sk.py help --category case_study`: the nine **case studies**, complete
      projects adapted from real research. Start the design from the closest one
      (`GUIDE_CASE_STUDIES` picks by research design) and adapt its vocabulary.
-   `synesis help-field <TYPE>` gives the field matrix; `references/language.md`
-   is the static fallback. `SKILL_DIR/examples/prova` is a small complete project.
+   Before the first template of a session, look up `AGENT_START`, `AGENT_PITFALLS` and
+   `AGENT_FIELD_TYPES`. This skill carries no copy of the language: do not write syntax from
+   memory. `SKILL_DIR/examples/prova` is a small complete project.
 3. Create the project: `.synp` with `QUESTIONS` and an `EXPORT JSON` block with
    a fixed `GENERATED_AT`; `INCLUDE ANNOTATIONS` and `INCLUDE ONTOLOGY` pointing
    to **folders**; `INCLUDE BIBLIOGRAPHY` to one `.bib`; `fontes/` with the source texts

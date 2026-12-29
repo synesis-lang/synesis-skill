@@ -4,6 +4,7 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -81,3 +82,26 @@ def test_sk_help_returns_the_json_contract():
     if "help_version" not in data:
         pytest.skip("synesis-help older than 0.4.0")
     assert data["id"] == "TYPE_CHAIN" and data["locale"] == "en"
+
+
+def test_every_guide_entry_the_skill_cites_exists():
+    """The guide is the only language reference: a dead ID leaves the agent guessing."""
+    index = pytest.importorskip("synesis_help.index")
+    import synesis_help
+
+    entries = Path(synesis_help.__file__).parent / "entries"
+    known = {p.stem for p in entries.rglob("*.md")} | {"INDEX_AZ"}
+    assert len(known) > 200 and index
+    skill = ROOT / "plugin" / "skills" / "synesis"
+    cited = {}
+    for doc in [skill / "SKILL.md", *(skill / "references").glob("*.md")]:
+        for m in re.finditer(r"\b(?:AGENT|REF|GUIDE|TYPE|MOD|BLOCK|CASE|SYNESIS_[EWI]\d+)(?:_[A-Z_]+)?\b",
+                             doc.read_text(encoding="utf-8")):
+            if "_" in m.group():
+                cited.setdefault(m.group(), doc.name)
+    assert "AGENT_START" in cited
+    assert {k: v for k, v in cited.items() if k not in known and not k.endswith("_")} == {}
+
+
+def test_the_skill_carries_no_copy_of_the_language():
+    assert not (ROOT / "plugin" / "skills" / "synesis" / "references" / "language.md").exists()
