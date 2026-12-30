@@ -1,0 +1,9 @@
+# Changes to these files need the approval of the language decider.
+# Everything else: any core maintainer merges once CI passes.
+/.github/CODEOWNERS @debritto
+
+# Licence and CLA
+/.github/workflows/cla.yml @debritto
+/LICENSE @debritto
+/plugin/LICENSE @debritto
+/plugin/NOTICE @debritto
